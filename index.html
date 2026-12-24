@@ -129,7 +129,7 @@ body.set-nojoy #joy,body.set-noact #act,body.set-nozoom #zoomc,body.nojoy #joy,b
 #st-opts{flex:1;overflow:auto;padding:4px 12px 16px}
 .coin{display:inline-block;width:14px;height:14px;vertical-align:-2px;image-rendering:pixelated}.pay .coin{width:22px;height:22px;vertical-align:-3px}.pay{font:400 28px 'Russo One';color:#2b7d4f;margin:6px 0}.pay small{font:500 14px 'IBM Plex Sans';color:var(--mut)}.gift{background:#fff3c4;border:2px solid #e0c060;border-radius:10px;padding:8px;font-weight:600}
 @media (prefers-reduced-motion:reduce){#mapname.show{animation:none;opacity:1}}
-</style>
+#pf{position:absolute;inset:0;z-index:86;background:#2b1a22;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#pf-top{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#ffe9b0;font:400 15px 'Russo One',sans-serif}#pf-top b{flex:1}#pf-st{color:#ffd24d;font-size:18px}#pf-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;padding:6px 12px;font:600 13px 'IBM Plex Sans'}#pf-body{flex:1;overflow:auto;padding:8px 12px 20px}.pfc{background:var(--cream,#fdf3d8);border:3px solid #a8843a;border-radius:16px;padding:14px;color:#3a2a1c;text-align:center}.pf-ico{font-size:54px;line-height:1.1}.pf-h{font:400 19px 'Russo One',sans-serif;margin:4px 0 6px}.pf-o{width:100%;margin-top:8px;min-height:46px}.btn.ok{background:#3aa070!important;color:#fff!important}.btn.no{background:#c8503a!important;color:#fff!important}.pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pf-prog{height:18px;background:#d8bf86;border-radius:9px;overflow:hidden;margin-top:10px}.pf-prog i{display:block;height:100%;width:0;background:#3aa070}.tb{position:relative;height:30px;background:#d8bf86;border-radius:15px;margin-top:14px;overflow:hidden}.tz{position:absolute;top:0;bottom:0;background:#3aa070;opacity:.85}.tm{position:absolute;top:0;bottom:0;width:6px;background:#2a160c;border-radius:3px;margin-left:-3px}.pf-stars{font-size:30px;color:#e8a020;margin:4px 0}</style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b1a22"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <div id="wrap"><div id="stage">
@@ -1673,6 +1673,9 @@ const NPCS = [
   { id: 'serik', name: 'Михалыч', role: 'Продавец деталей', map: 'shop', x: 4, y: 3, dir: 'd', shop: true,
     look: { skin: SKINS[0], hair: '#9a9aa0', shirt: '#3f6a52', pants: '#5a4a3a', style: 'cap', cap: '#3f6fb5', acc: 'glasses', top: 'jacket', bottom: 'baggy', shoe: '#3a2a22', eye: '#4a5a6a' }, devs: ['radio', 'tv', 'speaker'],
     lines: ['Деталей у меня на любой вкус. Только не трогай паяльник за кончик, дружок.', 'Раньше я сам всё чинил. Теперь глаза не те, а руки помнят.', 'Новый кулер? Конденсатор? Бери, не стесняйся.'], gifts: ['robot', 'console_tv'] },
+  { id: 'volkova', name: 'Доктор Волкова', role: 'Главврач', map: 'hospital', x: 5, y: 3, dir: 'd',
+    look: { skin: SKINS[0], hair: '#6a3a2a', shirt: '#f2f2f2', inner: '#6aa8c8', pants: '#3a4a5a', style: 'bun', acc: 'glasses', top: 'jacket', bottom: 'slim', shoe: '#e8e8e8', eye: '#3a5a7a' }, devs: [],
+    lines: ['Здоровье — это тоже ремонт, только тоньше.', 'Нужны руки и внимательность. Хочешь помочь с пациентами?', 'Главное — слушать, что говорят симптомы.'], gifts: [] },
   { id: 'aigul', name: 'Анна', role: 'Хозяйка кафе', map: 'cafe', x: 2, y: 3, dir: 'd',
     look: { skin: SKINS[0], hair: '#3a2a2a', shirt: '#d98a4a', pants: '#7a4a3a', style: 'bun', acc: 'apron', top: 'tee', bottom: 'skirt', shoe: '#5a3a2a', eye: '#3a2a22' }, devs: ['micro', 'tv', 'speaker'],
     lines: ['Чай с пирожками? Садись, я угощаю.', 'В кафе без работающей техники никак. Спасибо, что ты у нас есть.', 'Ты ведь учишься на техника? Мой племянник тоже мечтает.'], gifts: ['kettle', 'wshelf'] },
@@ -1727,6 +1730,7 @@ const BLD = [
   { id: 'nurlan', x: 31, y: 9, w: 4, h: 4, dx: 1, to: 'nurlan', roof: '#7a58b0', roofHi: '#a083d4', roofLo: '#563c85', trim: '#e9dff6', wall: '#c9d9ee', wallLo: '#b2c6e0', awn1: '#7a58b0', awn2: '#fff3d6', door: '#3d3a4a', wins: [3], glow: true },
   { id: 'college', gable: true, x: 4, y: 23, w: 9, h: 5, dx: 4, to: 'college', roof: '#3f8f6a', roofHi: '#69b890', roofLo: '#2b6b4e', trim: '#f3e3c3', wall: '#efe2c0', wallLo: '#dccd9f', awn1: '#2b6b4e', awn2: '#fff3d6', door: '#8c5a31', wins: [1, 2, 6, 7], sign: 'КОЛЛЕДЖ', signBg: '#2b6b4e', signFg: '#fff3d6', chimney: 7 },
   { id: 'pcclub', gable: true, x: 5, y: 34, w: 8, h: 6, dx: 3, to: 'pcclub', roof: '#4a3a8a', roofHi: '#7a66c4', roofLo: '#2e2260', trim: '#cfc4ff', wall: '#3a3556', wallLo: '#2c2845', awn1: '#ff5d9a', awn2: '#58e0ff', door: '#2a2a3a', wins: [1, 2, 5, 6], sign: 'ПК-КЛУБ', signBg: '#1a1230', signFg: '#58e0ff', glow: true, chimney: 6 },
+  { id: 'hospital', gable: true, x: 30, y: 34, w: 7, h: 6, dx: 3, to: 'hospital', roof: '#3f9ab0', roofHi: '#6cc4d8', roofLo: '#27707f', trim: '#ffffff', wall: '#f2f4f5', wallLo: '#d8dde0', awn1: '#d84a4a', awn2: '#ffffff', door: '#6aa8c8', wins: [1, 2, 4, 5], sign: 'БОЛЬНИЦА', signBg: '#ffffff', signFg: '#d84a4a', glow: true },
   { id: 'kasym', x: 27, y: 24, w: 4, h: 4, dx: 1, to: 'kasym', roof: '#a9683f', roofHi: '#c98a5f', roofLo: '#7d4a2a', trim: '#f3e3c3', wall: '#f0d9a8', wallLo: '#dfc48b', awn1: '#8c5a31', awn2: '#fff3d6', door: '#4f8a6a', wins: [3], chimney: 2 },
   { id: 'saule', x: 33, y: 24, w: 4, h: 4, dx: 1, to: 'saule', roof: '#df6d9a', roofHi: '#f396b9', roofLo: '#b04a75', trim: '#fff3d6', wall: '#d9efe0', wallLo: '#bddfc9', awn1: '#df6d9a', awn2: '#fff3d6', door: '#f3c64f', wins: [3], glow: true }
 ];
@@ -1738,7 +1742,7 @@ function makeTown() {
   const rect = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, v); };
   // улицы
   rect(0, 14, 39, 15, 'c'); rect(0, 29, 39, 30, 'c'); rect(19, 14, 20, 30, 'c'); rect(19, 31, 20, 40, 'c');
-  rect(1, 13, 38, 13, 's'); rect(1, 16, 38, 16, 's'); rect(1, 28, 38, 28, 's'); rect(1, 31, 38, 31, 's'); rect(1, 41, 38, 41, 's'); rect(4, 40, 13, 40, 's');
+  rect(1, 13, 38, 13, 's'); rect(1, 16, 38, 16, 's'); rect(1, 28, 38, 28, 's'); rect(1, 31, 38, 31, 's'); rect(1, 41, 38, 41, 's'); rect(4, 40, 13, 40, 's'); rect(29, 40, 37, 40, 's');
   // площадь с мозаикой
   rect(13, 18, 26, 26, 's');
   for (let y = 18; y <= 26; y++) for (let x = 13; x <= 26; x++) { const d = Math.abs(x - 19.5) + Math.abs(y - 22.5); if (d >= 3 && d <= 5.5) set(x, y, 'm'); }
@@ -1786,7 +1790,7 @@ function makeTown() {
   add('bush', 14, 27); add('bush_f', 25, 27); add('barrel', 31, 27); add('crates', 37, 27); add('flowerbed', 31, 25); add('tree', 38, 25); add('bush', 13, 24);
   // клуб
   [4, 15, 25, 35].forEach((x) => add('lamp', x, 31, { street: true })); [4, 15, 25].forEach((x) => add('lamp', x, 41, { street: true }));
-  add('bench', 14, 33); add('bush', 2, 32); add('bush_f', 14, 36); add('flowerbed', 15, 34); add('bush', 23, 33); add('flowerbed', 24, 36); add('bench', 26, 33); add('tree', 30, 34); add('tree_b', 34, 33); add('pine', 36, 36); add('bush_f', 32, 38); add('rock', 28, 37); add('signpost', 17, 32); add('bush', 3, 40); add('bush_f', 12, 40); add('mailbox', 13, 39); add('haybale', 29, 38); add('stall_a', 22, 37);
+  add('bench', 14, 33); add('bush', 2, 32); add('bush_f', 14, 36); add('flowerbed', 15, 34); add('bush', 23, 33); add('flowerbed', 24, 36); add('bench', 26, 33); add('signpost', 17, 32); add('bush', 3, 40); add('bush_f', 12, 40); add('mailbox', 13, 39); add('stall_a', 22, 37); add('lamp', 29, 40); add('lamp', 37, 40); add('flowerbed', 31, 33); add('flowerbed', 35, 33); add('tree', 28, 35); add('tree_b', 38, 36); add('bush_f', 38, 39); add('bench', 28, 39);
   const bl = BLD.map((b) => Object.assign({}, b));
   return { w: W, h: H, ground: g, objs: objs, blds: bl, outdoor: true };
 }
@@ -1804,6 +1808,8 @@ const INT = {
     fixed: [['whiteboard', 4, 0], ['projector', 1, 2], ['globe', 10, 2], ['window', 1, 0], ['window', 10, 0], ['schooldesk', 2, 5], ['schooldesk', 4, 5], ['schooldesk', 7, 5], ['schooldesk', 9, 5], ['schooldesk', 2, 7], ['schooldesk', 4, 7], ['schooldesk', 7, 7], ['schooldesk', 9, 7], ['bigplant', 0, 3], ['bookshelf', 11, 3], ['clock_wall', 8, 0], ['coat', 0, 1], ['rug_blue', 5, 3], ['clock_wall', 3, 0], ['poster3', 8, 0], ['rug_red', 4, 3], ['lantern', 0, 0], ['cabinet', 0, 6], ['books_stack', 11, 6], ['flowerpot', 10, 8]] },
   pcclub: { w: 12, h: 9, wall: 4, floor: 5, door: 5, name: 'ПК-клуб «Пиксель»',
     fixed: [['club_neon', 4, 0], ['window', 1, 0], ['window', 8, 0], ['club_sign', 0, 0], ['club_pc', 1, 2], ['club_pc', 4, 2], ['club_pc', 7, 2], ['club_pc', 10, 2], ['club_pc', 1, 5], ['club_pc', 4, 5], ['club_pc', 7, 5], ['arcade', 11, 6], ['plant', 0, 7], ['sofa_purple', 9, 7], ['rug_round', 5, 7], ['lantern', 11, 0], ['bigplant', 0, 4]] },
+  hospital: { w: 12, h: 9, wall: 3, floor: 5, door: 5, name: 'Больница',
+    fixed: [['window', 1, 0], ['window', 4, 0], ['window', 11, 0], ['whiteboard', 7, 0], ['counter', 3, 4], ['cabinet', 10, 2], ['cabinet', 0, 2], ['fridge', 11, 2], ['bed_blue', 1, 5], ['bed_blue', 9, 5], ['bed_blue', 7, 3], ['chair', 4, 6], ['chair', 8, 7], ['plant', 0, 7], ['plant', 11, 7], ['rug_green', 6, 7]] },
   kasym: { w: 9, h: 8, wall: 3, floor: 0, door: 4, name: 'Дом деда Матвея',
     fixed: [['bed_red', 6, 2], ['radio_old', 3, 2], ['window', 2, 0], ['window', 5, 0], ['table', 1, 5], ['stool', 3, 5], ['rug_red', 3, 4], ['kettle', 2, 5], ['bookshelf', 0, 2], ['plant', 8, 6], ['tapestry', 6, 0], ['guitar', 8, 3], ['frame1', 4, 0], ['lantern', 8, 0], ['cabinet', 7, 5], ['barrel', 1, 7], ['sacks', 7, 7], ['herbs', 0, 0]] },
   nurlan: { w: 10, h: 9, wall: 4, floor: 3, door: 4, name: 'Дом Никиты',
@@ -1893,7 +1899,7 @@ function newJob(def) {
 }
 function refreshJobs(force) {
   const cap = 3 + Math.min(3, Math.floor(S.repairs / 6));
-  const ids = NPCS.map((n) => n.id).sort(() => Math.random() - 0.5);
+  const ids = NPCS.filter((n) => n.devs && n.devs.length).map((n) => n.id).sort(() => Math.random() - 0.5);
   ids.forEach((id) => {
     if (S.jobs[id] || activeJobs() >= cap) return;
     if (force || Math.random() < 0.55) S.jobs[id] = newJob(NPCS.find((n) => n.id === id));
@@ -2639,6 +2645,7 @@ function talk(n) {
   const job = S.jobs[d.id]; const ch = [];
   const sub = d.role + '  ' + hearts(d.id);
   if (d.shop) ch.push({ t: '🛒 Купить детали', cls: 'go', f: openShop });
+  profChoices(d, ch);
   if (job) { ch.push({ t: '🔧 Взяться за ремонт', cls: 'go', f: () => startRepair(job, d.id) }); ch.push({ t: 'Позже', cls: 'ghost' }); say(d.name, jobIntro(job), ch, sub); }
   else { ch.push({ t: 'Пока', cls: 'ghost' }); say(d.name, pick(d.lines), ch, sub); }
 }
@@ -2667,7 +2674,7 @@ function openSettings() {
   openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка ✋', 'Взаимодействие с тем, на что смотрит герой') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
   document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); openSettings(); }; });
 }
-function openJournal() { openSheet('Журнал техника', '<button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
+function openJournal() { openSheet('Журнал техника', '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
 const LOOK_HAIR = ['#1a1517', '#2e2119', '#4a3022', '#6b4429', '#8b5a2b', '#b07a3a', '#d4a85a', '#e8d08a', '#9a3a22', '#8a8a8e', '#d8d8d8'];
 const LOOK_SHIRT = ['#f0ead8', '#2a2f4a', '#4a4a5a', '#6e7a5a', '#b84a3a', '#d98c3d', '#4f7fb5', '#3f8a7f', '#8a5a7a', '#d8b04a', '#5a8a5a', '#c9a98a', '#7a3a3a'];
 const LOOK_PANTS = ['#1f2438', '#2e2e46', '#3a4a6a', '#5a4a3a', '#4a5a3a', '#7a7a86', '#c8b88a', '#6a2e3a', '#e8e0d0'];
@@ -2838,6 +2845,8 @@ function mapTap(wx, wy) {
       if (o.t === 'fountain' || o.t === 'clocktower' || d.lamp && S.repairs >= 0 && M.outdoor && o.street) { projectTap(o.t === 'fountain' ? 'fountain' : o.t === 'clocktower' ? 'clock' : 'lamps', cells.length ? cells : [[o.x, o.y + d.h - 1]]); return; }
       if (o.t === 'club_pc') { goInteract(cells, openArcade); return; }
       if (o.t === 'workbench') { goInteract([[o.x, o.y], [o.x + 1, o.y], [o.x + 2, o.y]], openJournal); return; }
+      if (M.id === 'hospital' && /^bed_/.test(o.t)) { goInteract(cells, workDoctor); return; }
+      if (M.id === 'cafe' && o.t === 'stove') { goInteract(cells, workCook); return; }
       if (/^bed_/.test(o.t) && M.deco) { goInteract(cells, sleepAsk); return; }
       if (o.t === 'counter' && M.id === 'shop') { const n = NP.find((n) => n.def.id === 'serik'); if (n) goInteract([[n.x, n.y]], () => talk(n)); return; }
       if (d.say || d.name) { if (cells.length) goInteract(cells, () => toast(d.say || d.name)); else toast(d.name); return; }
@@ -2855,7 +2864,7 @@ function projectTap(id, cells) {
 }
 
 /* ---- boot ---- */
-function intro() {
+function introOld() {
   S.tut = 1;
   say('Городок', 'Добро пожаловать! Ты — городской техник. Это твой дом. Двигайся джойстиком слева или тапай по земле. Тап по человеку или вещи — поговорить, кнопка ✋ работает с тем, что перед тобой. Карту можно двигать пальцем и приближать двумя пальцами.', [{
     t: 'Дальше', f: () => say('Городок', 'Над теми, у кого что-то сломалось, горит жёлтый «!». Чини технику, зарабатывай, дружи с жителями и обустраивай дом: вещи покупаются в каталоге (кнопка «Обустроить» дома) и дарятся друзьями.', [{ t: 'Начать', cls: 'go', f: () => { save(); } }])
@@ -2863,7 +2872,7 @@ function intro() {
 }
 function boot() {
   load();
-  const fresh = !S.tut;
+  migrateProf(); const fresh = !S.tut;
   if (fresh) { ['liza', 'aigul', 'serik'].forEach((id) => { S.jobs[id] = newJob(NPCS.find((n) => n.id === id)); }); }
   resize(); loadMap(S.map, S.x, S.y, 'd');
   window.addEventListener('resize', resize);
@@ -3206,7 +3215,158 @@ function gCroc() {
   return g;
 }
 
+/* ===== профессии: врач, повар, образование, квесты ===== */
+const PROFS = { tech: { n: 'Цифровой техник', ico: '🔧', d: 'Чинить технику жителей.' }, doctor: { n: 'Врач', ico: '🩺', d: 'Принимать пациентов в больнице.' }, cook: { n: 'Повар', ico: '🍳', d: 'Готовить заказы в кафе «Уют».' } };
+const PRICE_COURSE = 1200, PRICE_DIPLOMA = 3000;
+function migrateProf() {
+  S.cnt = S.cnt || { doctor: 0, cook: 0 }; S.cnt3 = S.cnt3 || { doctor: 0, cook: 0 }; S.edu = S.edu || {}; S.qd = S.qd || {};
+  if (!S.prof && S.tut) { S.prof = 'tech'; S.edu.tech = 1; }
+  if (S.repairs > 0 && !S.edu.tech) S.edu.tech = 1;
+}
+function nDone(p) { return p === 'tech' ? S.repairs : (S.cnt[p] || 0); }
+function profLevel(p) { const n = nDone(p); return 1 + (n >= 3) + (n >= 8) + (n >= 16) + (n >= 28); }
+function effLevel(p) { return Math.min(profLevel(p), (S.edu[p] || 0) >= 2 ? 5 : 3); }
+function payMult(p) { return 1 + 0.2 * (effLevel(p) - 1) + ((S.edu[p] || 0) >= 2 ? 0.25 : 0); }
+function eduCount() { return Object.keys(PROFS).filter((p) => S.edu[p] >= 1).length; }
+/* ---- квесты ---- */
+const QUESTS = [
+  { id: 't1', p: 'tech', t: 'Почини 3 устройства', k: 'rep', n: 3, pay: 300 }, { id: 't2', p: 'tech', t: 'Почини 10 устройств', k: 'rep', n: 10, pay: 900 }, { id: 't3', p: 'tech', t: 'Диплом техника', k: 'dip_tech', n: 1, pay: 2000 },
+  { id: 'd1', p: 'doctor', t: 'Прими первого пациента', k: 'doctor', n: 1, pay: 400 }, { id: 'd2', p: 'doctor', t: 'Прими 5 пациентов', k: 'doctor', n: 5, pay: 900 }, { id: 'd3', p: 'doctor', t: 'Вылечи 3 пациентов на 3 звезды', k: 'doctor3', n: 3, pay: 1200 }, { id: 'd4', p: 'doctor', t: 'Получи диплом врача', k: 'dip_doctor', n: 1, pay: 2000 },
+  { id: 'c1', p: 'cook', t: 'Приготовь первое блюдо', k: 'cook', n: 1, pay: 400 }, { id: 'c2', p: 'cook', t: 'Приготовь 5 блюд', k: 'cook', n: 5, pay: 900 }, { id: 'c3', p: 'cook', t: 'Приготовь 3 блюда на 3 звезды', k: 'cook3', n: 3, pay: 1200 }, { id: 'c4', p: 'cook', t: 'Получи диплом повара', k: 'dip_cook', n: 1, pay: 2000 },
+  { id: 'g1', p: 'all', t: 'Освой вторую профессию', k: 'edu', n: 2, pay: 800 }, { id: 'g2', p: 'all', t: 'Освой все три профессии', k: 'edu', n: 3, pay: 1500 }, { id: 'g3', p: 'all', t: 'Прими 10 пациентов и приготовь 10 блюд', k: 'both10', n: 1, pay: 2500 }
+];
+function qval(k) {
+  if (k === 'rep') return S.repairs; if (k === 'doctor') return S.cnt.doctor || 0; if (k === 'cook') return S.cnt.cook || 0; if (k === 'doctor3') return S.cnt3.doctor || 0; if (k === 'cook3') return S.cnt3.cook || 0;
+  if (k.indexOf('dip_') === 0) return S.edu[k.slice(4)] >= 2 ? 1 : 0; if (k === 'edu') return eduCount(); if (k === 'both10') return ((S.cnt.doctor || 0) >= 10 && (S.cnt.cook || 0) >= 10) ? 1 : 0; return 0;
+}
+function checkQuests() {
+  if (!S || !S.qd) return;
+  QUESTS.forEach((q) => { if (!S.qd[q.id] && qval(q.k) >= q.n) { S.qd[q.id] = 1; S.money += q.pay; toast('Квест выполнен: ' + q.t + ' · +' + q.pay); save(); } });
+}
+setInterval(() => { try { if (typeof S !== 'undefined' && S && S.qd) checkQuests(); } catch (e) { } }, 2500);
+/* ---- выбор профессии ---- */
+function chooseProfDialog(first) {
+  const ch = Object.keys(PROFS).map((p) => ({ t: PROFS[p].ico + ' ' + PROFS[p].n, cls: 'go', f: () => { S.prof = p; S.edu[p] = Math.max(S.edu[p] || 0, 1); save(); toast('Основная профессия: ' + PROFS[p].n); if (first) introOld(); } }));
+  say('Мама', first ? 'Сынок, ты закончил колледж! Я так горжусь тобой. Теперь пора работать. Кем ты хочешь стать? Остальным профессиям можно научиться на курсах в колледже.' : 'Кем будешь работать теперь?', ch, 'сообщение от мамы');
+}
+function intro() { say('Мама', 'Доброе утро! Ты уже взрослый, выпускник колледжа. Ключи от дома у тебя, в городке тебя ждут.', [{ t: 'Дальше', cls: 'go', f: () => chooseProfDialog(true) }], 'сообщение от мамы'); }
+/* ---- реплики в диалогах ---- */
+function profChoices(d, ch) {
+  if (d.id === 'aigul') ch.push({ t: '🍳 Работать поваром', cls: 'go', f: workCook });
+  if (d.id === 'volkova') ch.push({ t: '🩺 Принять пациента', cls: 'go', f: workDoctor });
+  if (d.id === 'marat') ch.push({ t: '🎓 Курсы и дипломы', cls: 'go', f: openEdu });
+}
+function needEdu(p) { if ((S.edu[p] || 0) >= 1) return false; say('Нужен курс', 'Чтобы работать по профессии «' + PROFS[p].n + '», нужно пройти курс в колледже у Игоря Власова. Стоит ' + fmt(PRICE_COURSE) + '.', [{ t: 'Понятно' }]); return true; }
+function workDoctor() { if (needEdu('doctor')) return; startPF('doctor'); }
+function workCook() { if (needEdu('cook')) return; startPF('cook'); }
+/* ---- обучение ---- */
+const QUIZ = {
+  doctor: [['Какая температура тела у здорового человека?', ['36,6', '39,5', '33'], 0], ['Что делают при небольшом порезе?', ['Промывают и обрабатывают', 'Заклеивают грязным пластырем', 'Ничего'], 0], ['Чем измеряют давление?', ['Тонометром', 'Термометром', 'Весами'], 0], ['Что нельзя при подозрении на перелом?', ['Нагружать конечность', 'Давать покой', 'Прикладывать холод'], 0], ['Когда врач моет руки?', ['Перед каждым пациентом', 'Раз в неделю', 'Только утром'], 0], ['Что делают при ожоге?', ['Охлаждают водой', 'Мажут маслом', 'Прокалывают пузыри'], 0]],
+  cook: [['Что нужно сделать перед готовкой?', ['Вымыть руки', 'Включить музыку', 'Надеть шапку'], 0], ['Где хранят сырое мясо?', ['В холодильнике', 'На столе', 'На солнце'], 0], ['Сколько варят яйцо вкрутую?', ['Около 10 минут', '30 секунд', '2 часа'], 0], ['Доски для сырого мяса и овощей:', ['Нужны разные', 'Одна и та же', 'Не моют'], 0], ['Что делают с картофелем перед варкой?', ['Моют и чистят', 'Ничего', 'Замораживают'], 0], ['Масло на сковороде задымило:', ['Убавить огонь', 'Добавить воды', 'Накрыть пледом'], 0]],
+  tech: [['Чем измеряют напряжение?', ['Мультиметром', 'Линейкой', 'Весами'], 0], ['Что делают перед вскрытием прибора?', ['Отключают от сети', 'Включают на полную', 'Ничего'], 0], ['Для чего нужен предохранитель?', ['Защищает от перегрузки', 'Греет плату', 'Светит'], 0], ['Чем паяют контакты?', ['Паяльником', 'Молотком', 'Отвёрткой'], 0], ['Что нельзя лить на плату?', ['Воду', 'Спирт для чистки', 'Ничего'], 0], ['Что делает термопаста?', ['Передаёт тепло от чипа', 'Склеивает корпус', 'Красит плату'], 0]]
+};
+function quizRun(title, p, nq, need, onpass) {
+  const qs = QUIZ[p].slice().sort(() => Math.random() - 0.5).slice(0, nq); let i = 0, ok = 0;
+  const step = () => {
+    if (i >= qs.length) { const pass = ok >= need; $('sheet-b').innerHTML = '<h4>' + (pass ? 'Экзамен сдан!' : 'Не сдал') + '</h4><p>Правильных ответов: ' + ok + ' из ' + qs.length + '. Нужно: ' + need + '.</p><button class="btn go" id="qz-ok" style="width:100%">' + (pass ? 'Отлично' : 'Назад') + '</button>'; $('qz-ok').onclick = () => { if (pass) { onpass(); } openEdu(); }; return; }
+    const q = qs[i], idx = q[1].map((t, k) => k).sort(() => Math.random() - 0.5);
+    $('sheet-b').innerHTML = '<p class="mut">Вопрос ' + (i + 1) + ' из ' + qs.length + '</p><h4 style="margin:6px 0 10px">' + q[0] + '</h4>' + idx.map((k) => '<button class="btn ghost" data-k="' + k + '" style="width:100%;margin-bottom:8px;text-align:left">' + q[1][k] + '</button>').join('');
+    $('sheet-b').querySelectorAll('button[data-k]').forEach((b) => { b.onclick = () => { if (+b.dataset.k === q[2]) ok++; i++; step(); }; });
+  };
+  openSheet(title, ''); step();
+}
+function openEdu() {
+  const rows = Object.keys(PROFS).map((p) => {
+    const e = S.edu[p] || 0, n = nDone(p); let btn = '';
+    if (e === 0) btn = '<button class="btn go small" data-c="' + p + '">Курс · ' + fmt(PRICE_COURSE) + '</button>';
+    else if (e === 1) btn = '<button class="btn go small" data-d="' + p + '" ' + (n >= 8 ? '' : 'disabled') + '>Диплом · ' + fmt(PRICE_DIPLOMA) + (n >= 8 ? '' : ' (нужно ' + 8 + ' дел)') + '</button>';
+    else btn = '<b>Диплом получен ✓</b>';
+    return '<div class="row"><b>' + PROFS[p].ico + ' ' + PROFS[p].n + '</b><span>' + (e === 0 ? 'не изучено' : e === 1 ? 'курс пройден' : 'диплом') + ' · уровень ' + effLevel(p) + ' из ' + (e >= 2 ? 5 : 3) + ' · дел: ' + n + '</span>' + btn + '</div>';
+  }).join('');
+  openSheet('Колледж: образование', '<p class="mut">Курс открывает профессию (уровни 1–3). Диплом даёт уровни до 5 и доплату 25%. Деньги: <b>' + fmt(S.money) + '</b></p>' + rows);
+  document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const p = b.dataset.c; if (S.money < PRICE_COURSE) { toast('Не хватает денег'); return; } S.money -= PRICE_COURSE; quizRun('Курс: ' + PROFS[p].n, p, 3, 2, () => { S.edu[p] = 1; save(); toast('Курс пройден: ' + PROFS[p].n); }); }; });
+  document.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { const p = b.dataset.d; if (S.money < PRICE_DIPLOMA) { toast('Не хватает денег'); return; } S.money -= PRICE_DIPLOMA; quizRun('Диплом: ' + PROFS[p].n, p, 5, 4, () => { S.edu[p] = 2; save(); toast('Диплом получен: ' + PROFS[p].n); }); }; });
+}
+function openProfSheet() {
+  const q = QUESTS.filter((x) => x.p === S.prof || x.p === 'all');
+  let h = '<div class="stat"><b>' + PROFS[S.prof || 'tech'].ico + ' ' + PROFS[S.prof || 'tech'].n + '</b><span>основная профессия</span></div><h4>Сменить основную</h4><div>' + Object.keys(PROFS).map((p) => '<button class="btn ' + (S.prof === p ? 'go' : 'ghost') + ' small" data-p="' + p + '" ' + (S.edu[p] ? '' : 'disabled') + ' style="margin:0 6px 6px 0">' + PROFS[p].ico + ' ' + PROFS[p].n + '</button>').join('') + '</div>';
+  h += '<h4>Квесты</h4>' + QUESTS.filter((x) => x.p === 'all' || S.edu[x.p]).map((x) => { const v = Math.min(x.n, qval(x.k)); return '<div class="row ' + (S.qd[x.id] ? 'done' : '') + '"><b>' + (S.qd[x.id] ? '✓ ' : '') + x.t + '</b><span>' + (S.qd[x.id] ? 'награда получена' : v + ' из ' + x.n + ' · награда ' + x.pay) + '</span></div>'; }).join('');
+  openSheet('Профессии и квесты', h);
+  document.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { S.prof = b.dataset.p; save(); openProfSheet(); }; });
+}
+/* ---- рабочая мини-игра ---- */
+const DOCS = [
+  { lv: 1, who: 'Школьник', ico: '🧒', sym: ['Кашель', 'Насморк', 'Температура 37,5'], dx: 'ОРВИ', rx: 'Тёплое питьё и покой', proc: 'Измерь температуру', pay: 260 },
+  { lv: 1, who: 'Бабушка', ico: '👵', sym: ['Скачет давление', 'Болит голова', 'Шумит в ушах'], dx: 'Гипертония', rx: 'Таблетка от давления', proc: 'Измерь давление', pay: 280 },
+  { lv: 1, who: 'Спортсмен', ico: '🏃', sym: ['Опухла лодыжка', 'Больно наступать'], dx: 'Растяжение', rx: 'Тугая повязка и холод', proc: 'Наложи повязку', pay: 280 },
+  { lv: 2, who: 'Дачник', ico: '🧑‍🌾', sym: ['Красная сыпь', 'Зуд', 'Чихает на цветы'], dx: 'Аллергия', rx: 'Антигистаминное', proc: 'Поставь укол точно', pay: 340 },
+  { lv: 2, who: 'Мальчик', ico: '👦', sym: ['Болит горло', 'Больно глотать', 'Температура 38'], dx: 'Ангина', rx: 'Антибиотик и полоскание', proc: 'Осмотри горло', pay: 340 },
+  { lv: 2, who: 'Повар', ico: '👨‍🍳', sym: ['Покраснение кожи', 'Волдырь на руке'], dx: 'Ожог', rx: 'Мазь от ожога', proc: 'Обработай рану', pay: 360 },
+  { lv: 3, who: 'Турист', ico: '🧳', sym: ['Тошнота', 'Слабость', 'Болит живот'], dx: 'Отравление', rx: 'Сорбент и много воды', proc: 'Поставь капельницу', pay: 440 },
+  { lv: 3, who: 'Велосипедист', ico: '🚴', sym: ['Сильная боль в руке', 'Отёк', 'Рука согнута странно'], dx: 'Перелом', rx: 'Гипс и покой', proc: 'Наложи шину', pay: 460 }
+];
+const DISHES = [
+  { lv: 1, n: 'Омлет', ing: ['Яйца', 'Молоко', 'Соль'], m: 'Жарим', pay: 240 }, { lv: 1, n: 'Овощной салат', ing: ['Помидоры', 'Огурцы', 'Масло'], m: 'Перемешиваем', pay: 230 }, { lv: 1, n: 'Чай с лимоном', ing: ['Чай', 'Лимон', 'Сахар'], m: 'Завариваем', pay: 220 },
+  { lv: 2, n: 'Блины', ing: ['Мука', 'Молоко', 'Яйца', 'Масло'], m: 'Жарим', pay: 320 }, { lv: 2, n: 'Яблочный пирог', ing: ['Мука', 'Яблоки', 'Сахар', 'Масло'], m: 'Печём', pay: 340 }, { lv: 2, n: 'Борщ', ing: ['Свёкла', 'Капуста', 'Картофель', 'Морковь', 'Мясо'], m: 'Варим', pay: 380 },
+  { lv: 3, n: 'Куриный суп', ing: ['Курица', 'Картофель', 'Морковь', 'Лук'], m: 'Варим', pay: 420 }, { lv: 3, n: 'Пицца', ing: ['Тесто', 'Сыр', 'Помидоры', 'Мясо'], m: 'Печём', pay: 460 }
+];
+const PANTRY = ['Яйца', 'Молоко', 'Соль', 'Мука', 'Сахар', 'Масло', 'Картофель', 'Морковь', 'Лук', 'Свёкла', 'Капуста', 'Мясо', 'Тесто', 'Яблоки', 'Сыр', 'Помидоры', 'Огурцы', 'Курица', 'Чай', 'Лимон'];
+let PF = null;
+const shuf = (a) => a.slice().sort(() => Math.random() - 0.5);
+function startPF(kind) {
+  const lv = effLevel(kind); const pool = (kind === 'doctor' ? DOCS : DISHES).filter((c) => c.lv <= lv); const cs = pick(pool);
+  PF = { kind, cs, lv, m: 0, raf: 0, done: false }; UI.busy = true; S.lock = true; closeDlg && 0;
+  const el = document.createElement('div'); el.id = 'pf';
+  el.innerHTML = '<div id="pf-top"><b id="pf-t"></b><span id="pf-st"></span><button id="pf-x">Выйти</button></div><div id="pf-body"></div>';
+  $('stage').appendChild(el); $('pf-x').onclick = closePF; PF.el = el; PFstars();
+  (kind === 'doctor' ? docStage1 : cookStage1)();
+}
+function closePF() { if (!PF) return; cancelAnimationFrame(PF.raf); PF.el.remove(); PF = null; UI.busy = false; S.lock = false; save(); }
+function PFstars() { const s = Math.max(1, 3 - Math.floor(PF.m / 2)); $('pf-st').textContent = '★'.repeat(s) + '☆'.repeat(3 - s); }
+function PFbad(msg) { PF.m++; PFstars(); toast(msg || 'Неверно'); }
+function body(h) { $('pf-body').innerHTML = h; }
+function choiceStage(title, hint, right, opts, next) {
+  body('<div class="pfc"><div class="pf-h">' + title + '</div><p>' + hint + '</p>' + opts.map((o) => '<button class="btn ghost pf-o" data-o="' + o.replace(/"/g, '&quot;') + '">' + o + '</button>').join('') + '</div>');
+  $('pf-body').querySelectorAll('.pf-o').forEach((b) => { b.onclick = () => { if (b.dataset.o === right) { b.classList.add('ok'); setTimeout(next, 350); } else { b.classList.add('no'); b.disabled = true; PFbad('Не то. Подумай ещё'); } }; });
+}
+function timingStage(title, label, rounds, next) {
+  let r = 0; const speed = 0.7 + PF.lv * 0.22, zone = Math.max(0.14, 0.34 - PF.lv * 0.035);
+  const go = () => {
+    body('<div class="pfc"><div class="pf-h">' + title + '</div><p>' + label + ' · ' + (r + 1) + ' из ' + rounds + '</p><div class="tb"><i class="tz"></i><b class="tm"></b></div><button class="btn go big" id="tb-go" style="width:100%;margin-top:14px">Сейчас!</button></div>');
+    const z = $('pf-body').querySelector('.tz'), m = $('pf-body').querySelector('.tm'), zs = 0.1 + Math.random() * (0.8 - zone);
+    z.style.left = zs * 100 + '%'; z.style.width = zone * 100 + '%'; let p = Math.random() * 0.3, dir = 1, last = performance.now(), run = true;
+    const step = (ts) => { if (!run || !PF) return; const dt = Math.min(0.05, (ts - last) / 1000); last = ts; p += dir * speed * dt; if (p > 1) { p = 1; dir = -1; } if (p < 0) { p = 0; dir = 1; } m.style.left = p * 100 + '%'; PF.raf = requestAnimationFrame(step); };
+    PF.raf = requestAnimationFrame(step);
+    $('tb-go').onclick = () => { run = false; cancelAnimationFrame(PF.raf); if (p >= zs && p <= zs + zone) toast('Точно!'); else PFbad('Мимо'); r++; setTimeout(() => (r >= rounds ? next() : go()), 350); };
+  };
+  go();
+}
+function docStage1() { const c = PF.cs; body('<div class="pfc"><div class="pf-ico">' + c.ico + '</div><div class="pf-h">' + c.who + ' пришёл на приём</div><p>Жалобы: ' + c.sym.join(', ') + '.</p><button class="btn go big" id="pf-go" style="width:100%">Поставить диагноз</button></div>'); $('pf-go').onclick = () => { const wrong = shuf(DOCS.filter((d) => d.dx !== c.dx).map((d) => d.dx)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3); choiceStage('Диагноз', 'Что с пациентом? ' + c.sym.join(', ') + '.', c.dx, shuf([c.dx].concat(wrong)), docStage2); }; }
+function docStage2() { const c = PF.cs; const wrong = shuf(DOCS.filter((d) => d.rx !== c.rx).map((d) => d.rx)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 2); choiceStage('Лечение', 'Диагноз: ' + c.dx + '. Что назначить?', c.rx, shuf([c.rx].concat(wrong)), docStage3); }
+function docStage3() { timingStage('Процедура', PF.cs.proc, 3, pfFinish); }
+function cookStage1() {
+  const c = PF.cs; const extra = shuf(PANTRY.filter((x) => c.ing.indexOf(x) < 0)).slice(0, 9 - c.ing.length); const items = shuf(c.ing.concat(extra)); const got = [];
+  body('<div class="pfc"><div class="pf-ico">🧾</div><div class="pf-h">Заказ: ' + c.n + '</div><p>Нужно: <b>' + c.ing.join(', ') + '</b>. Выбери ингредиенты.</p><div class="pf-grid">' + items.map((x) => '<button class="btn ghost" data-i="' + x + '">' + x + '</button>').join('') + '</div></div>');
+  $('pf-body').querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const x = b.dataset.i; if (c.ing.indexOf(x) >= 0) { b.classList.add('ok'); b.disabled = true; got.push(x); if (got.length === c.ing.length) setTimeout(cookStage2, 350); } else { b.classList.add('no'); b.disabled = true; PFbad('Этого в рецепте нет'); } }; });
+}
+function cookStage2() {
+  const need = 10 + PF.lv * 2; let n = 0, left = 6.5, tries = 0, run = true, last = performance.now();
+  body('<div class="pfc"><div class="pf-ico">🔪</div><div class="pf-h">Нарезка</div><p>Жми «Резать» быстро, пока не заполнится полоска!</p><div class="pf-prog"><i id="pf-bar"></i></div><button class="btn go big" id="pf-cut" style="width:100%;margin-top:12px">🔪 Резать</button><p id="pf-tm" class="mut"></p></div>');
+  const upd = () => { $('pf-bar').style.width = Math.min(100, n / need * 100) + '%'; $('pf-tm').textContent = 'Осталось ' + Math.max(0, left).toFixed(1) + ' с'; };
+  const step = (ts) => { if (!run || !PF) return; left -= Math.min(0.05, (ts - last) / 1000); last = ts; upd(); if (left <= 0) { if (tries < 1) { tries++; PFbad('Не успел, ещё раз'); n = 0; left = 7; } else { run = false; PFbad('Нарезал кое-как'); return cookStage3(); } } PF.raf = requestAnimationFrame(step); };
+  PF.raf = requestAnimationFrame(step);
+  $('pf-cut').onclick = () => { n++; upd(); if (n >= need) { run = false; cancelAnimationFrame(PF.raf); cookStage3(); } };
+}
+function cookStage3() { timingStage(PF.cs.m, 'Следи за огнём: жми в зелёной зоне', 2, pfFinish); }
+function pfFinish() {
+  const c = PF.cs, k = PF.kind, stars = Math.max(1, 3 - Math.floor(PF.m / 2)), pay = Math.round(c.pay * payMult(k) * (0.55 + 0.15 * stars));
+  S.money += pay; S.cnt[k] = (S.cnt[k] || 0) + 1; if (stars === 3) S.cnt3[k] = (S.cnt3[k] || 0) + 1; S.stars += stars;
+  const fid = k === 'doctor' ? 'volkova' : 'aigul'; S.fr[fid] = (S.fr[fid] || 0) + 1; save(); checkQuests();
+  body('<div class="pfc"><div class="pf-ico">' + (k === 'doctor' ? c.ico : '🍽️') + '</div><div class="pf-h">' + (k === 'doctor' ? 'Пациент вылечен' : 'Заказ готов: ' + c.n) + '</div><div class="pf-stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div><p>Награда: <b>' + fmt(pay) + '</b> монет. Всего дел: ' + S.cnt[k] + ' · уровень ' + effLevel(k) + '</p><button class="btn go big" id="pf-next" style="width:100%;margin-bottom:8px">Следующий</button><button class="btn ghost" id="pf-out" style="width:100%">Выйти</button></div>');
+  $('pf-next').onclick = () => { closePF(); setTimeout(() => startPF(k), 60); }; $('pf-out').onclick = closePF;
+}
+
 
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script></body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body>
 </html>
