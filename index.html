@@ -129,7 +129,13 @@ body.set-nojoy #joy,body.set-noact #act,body.set-nozoom #zoomc,body.nojoy #joy,b
 #st-opts{flex:1;overflow:auto;padding:4px 12px 16px}
 .coin{display:inline-block;width:14px;height:14px;vertical-align:-2px;image-rendering:pixelated}.pay .coin{width:22px;height:22px;vertical-align:-3px}.pay{font:400 28px 'Russo One';color:#2b7d4f;margin:6px 0}.pay small{font:500 14px 'IBM Plex Sans';color:var(--mut)}.gift{background:#fff3c4;border:2px solid #e0c060;border-radius:10px;padding:8px;font-weight:600}
 @media (prefers-reduced-motion:reduce){#mapname.show{animation:none;opacity:1}}
-#pf{position:absolute;inset:0;z-index:86;background:#2b1a22;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#pf-top{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#ffe9b0;font:400 15px 'Russo One',sans-serif}#pf-top b{flex:1}#pf-st{color:#ffd24d;font-size:18px}#pf-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;padding:6px 12px;font:600 13px 'IBM Plex Sans'}#pf-body{flex:1;overflow:auto;padding:8px 12px 20px}.pfc{background:var(--cream,#fdf3d8);border:3px solid #a8843a;border-radius:16px;padding:14px;color:#3a2a1c;text-align:center}.pf-ico{font-size:54px;line-height:1.1}.pf-h{font:400 19px 'Russo One',sans-serif;margin:4px 0 6px}.pf-o{width:100%;margin-top:8px;min-height:46px}.btn.ok{background:#3aa070!important;color:#fff!important}.btn.no{background:#c8503a!important;color:#fff!important}.pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pf-prog{height:18px;background:#d8bf86;border-radius:9px;overflow:hidden;margin-top:10px}.pf-prog i{display:block;height:100%;width:0;background:#3aa070}.tb{position:relative;height:30px;background:#d8bf86;border-radius:15px;margin-top:14px;overflow:hidden}.tz{position:absolute;top:0;bottom:0;background:#3aa070;opacity:.85}.tm{position:absolute;top:0;bottom:0;width:6px;background:#2a160c;border-radius:3px;margin-left:-3px}.pf-stars{font-size:30px;color:#e8a020;margin:4px 0}</style>
+#pf{position:absolute;inset:0;z-index:86;background:#2b1a22;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#pf-top{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#ffe9b0;font:400 15px 'Russo One',sans-serif}#pf-top b{flex:1}#pf-st{color:#ffd24d;font-size:18px}#pf-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;padding:6px 12px;font:600 13px 'IBM Plex Sans'}#pf-body{flex:1;overflow:auto;padding:8px 12px 20px}.pfc{background:var(--cream,#fdf3d8);border:3px solid #a8843a;border-radius:16px;padding:14px;color:#3a2a1c;text-align:center}.pf-ico{font-size:54px;line-height:1.1}.pf-h{font:400 19px 'Russo One',sans-serif;margin:4px 0 6px}.pf-o{width:100%;margin-top:8px;min-height:46px}.btn.ok{background:#3aa070!important;color:#fff!important}.btn.no{background:#c8503a!important;color:#fff!important}.pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pf-prog{height:18px;background:#d8bf86;border-radius:9px;overflow:hidden;margin-top:10px}.pf-prog i{display:block;height:100%;width:0;background:#3aa070}.tb{position:relative;height:30px;background:#d8bf86;border-radius:15px;margin-top:14px;overflow:hidden}.tz{position:absolute;top:0;bottom:0;background:#3aa070;opacity:.85}.tm{position:absolute;top:0;bottom:0;width:6px;background:#2a160c;border-radius:3px;margin-left:-3px}.pf-stars{font-size:30px;color:#e8a020;margin:4px 0}#st-ch{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:8px}
+#st-ch.hidden{display:none}
+.stc-h{font:400 15px 'Russo One',sans-serif;color:#ffe9b0;text-align:center;text-shadow:0 2px 6px #000}
+.stc{display:flex;gap:10px;align-items:center;text-align:left;background:#fff8e8;border:3px solid #5a3216;border-radius:14px;padding:9px 12px;color:#3a2016;font-family:inherit}
+.stc:active{background:#ffe9b0;transform:translateY(1px)}
+.stc-i{font-size:28px}.stc-t b{display:block;font:400 15px 'Russo One',sans-serif;color:#b3541c}.stc-t i{display:block;font-style:normal;font-size:12px;line-height:1.3;color:#6a5040}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b1a22"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <div id="wrap"><div id="stage">
@@ -1942,7 +1948,10 @@ function loadMap(id, tx, ty, dir, quiet) {
   M = m;
   // npcs
   NP = [];
-  NPCS.filter((d) => d.map === id).forEach((d) => {
+  S.at = S.at || {}; S.calls = S.calls || {}; cleanAt(); const usedSp = [];
+  NPCS.filter((d) => (S.at[d.id] ? S.at[d.id] === id : d.map === id)).forEach((d0) => {
+    let d = d0;
+    if (S.at[d0.id] === id && !isTown) { const sp = visitSpot(id, m, usedSp); usedSp.push(sp); d = Object.assign({}, d0, { map: id, x: sp[0], y: sp[1], dir: 'd', wander: 0 }); }
     const n = { def: d, x: d.x, y: d.y, px: d.x * T, py: d.y * T, dir: d.dir, fr: 0, path: [], wait: 1 + Math.random() * 3, mv: null };
     NP.push(n);
   });
@@ -2674,7 +2683,7 @@ function openSettings() {
   openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка ✋', 'Взаимодействие с тем, на что смотрит герой') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
   document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); openSettings(); }; });
 }
-function openJournal() { openSheet('Журнал техника', '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
+function openJournal() { openSheet(journalTitle(), '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; if ($('btn-story')) $('btn-story').onclick = replayStory; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
 const LOOK_HAIR = ['#1a1517', '#2e2119', '#4a3022', '#6b4429', '#8b5a2b', '#b07a3a', '#d4a85a', '#e8d08a', '#9a3a22', '#8a8a8e', '#d8d8d8'];
 const LOOK_SHIRT = ['#f0ead8', '#2a2f4a', '#4a4a5a', '#6e7a5a', '#b84a3a', '#d98c3d', '#4f7fb5', '#3f8a7f', '#8a5a7a', '#d8b04a', '#5a8a5a', '#c9a98a', '#7a3a3a'];
 const LOOK_PANTS = ['#1f2438', '#2e2e46', '#3a4a6a', '#5a4a3a', '#4a5a3a', '#7a7a86', '#c8b88a', '#6a2e3a', '#e8e0d0'];
@@ -2921,10 +2930,9 @@ function boot() {
   setInterval(save, 8000);
   window.__g = { S: () => S, M: () => M, P: () => P, NP: () => NP, startRepair, talk, mapTap, walkTo, loadMap, say, openShop, openJournal, startEdit, endEdit, editTap, finishRepair: () => R && finishRepair(), R: () => R, setStage, fixDone, giveItem, refreshJobs, UI, solderTap, wireClick, partClick, scrub, renderEdit, projectTap };
   requestAnimationFrame((t) => { last = t; frame(t); });
-  if (fresh) intro();
+  if (fresh) intro(); else if (!S.story) setTimeout(() => { if (!UI.busy) intro(); }, 700);
   cloudInit();
 }
-boot();
 
 /* ===== friendship cutscenes (4 hearts) ===== */
 const SCENES = {
@@ -3219,7 +3227,7 @@ function gCroc() {
 const PROFS = { tech: { n: 'Цифровой техник', ico: '🔧', d: 'Чинить технику жителей.' }, doctor: { n: 'Врач', ico: '🩺', d: 'Принимать пациентов в больнице.' }, cook: { n: 'Повар', ico: '🍳', d: 'Готовить заказы в кафе «Уют».' } };
 const PRICE_COURSE = 1200, PRICE_DIPLOMA = 3000;
 function migrateProf() {
-  S.cnt = S.cnt || { doctor: 0, cook: 0 }; S.cnt3 = S.cnt3 || { doctor: 0, cook: 0 }; S.edu = S.edu || {}; S.qd = S.qd || {};
+  S.calls = S.calls || {}; S.at = S.at || {}; S.cnt = S.cnt || { doctor: 0, cook: 0 }; S.cnt3 = S.cnt3 || { doctor: 0, cook: 0 }; S.edu = S.edu || {}; S.qd = S.qd || {};
   if (!S.prof && S.tut) { S.prof = 'tech'; S.edu.tech = 1; }
   if (S.repairs > 0 && !S.edu.tech) S.edu.tech = 1;
 }
@@ -3249,7 +3257,6 @@ function chooseProfDialog(first) {
   const ch = Object.keys(PROFS).map((p) => ({ t: PROFS[p].ico + ' ' + PROFS[p].n, cls: 'go', f: () => { S.prof = p; S.edu[p] = Math.max(S.edu[p] || 0, 1); save(); toast('Основная профессия: ' + PROFS[p].n); if (first) introOld(); } }));
   say('Мама', first ? 'Сынок, ты закончил колледж! Я так горжусь тобой. Теперь пора работать. Кем ты хочешь стать? Остальным профессиям можно научиться на курсах в колледже.' : 'Кем будешь работать теперь?', ch, 'сообщение от мамы');
 }
-function intro() { say('Мама', 'Доброе утро! Ты уже взрослый, выпускник колледжа. Ключи от дома у тебя, в городке тебя ждут.', [{ t: 'Дальше', cls: 'go', f: () => chooseProfDialog(true) }], 'сообщение от мамы'); }
 /* ---- реплики в диалогах ---- */
 function profChoices(d, ch) {
   if (d.id === 'aigul') ch.push({ t: '🍳 Работать поваром', cls: 'go', f: workCook });
@@ -3365,6 +3372,514 @@ function pfFinish() {
   body('<div class="pfc"><div class="pf-ico">' + (k === 'doctor' ? c.ico : '🍽️') + '</div><div class="pf-h">' + (k === 'doctor' ? 'Пациент вылечен' : 'Заказ готов: ' + c.n) + '</div><div class="pf-stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div><p>Награда: <b>' + fmt(pay) + '</b> монет. Всего дел: ' + S.cnt[k] + ' · уровень ' + effLevel(k) + '</p><button class="btn go big" id="pf-next" style="width:100%;margin-bottom:8px">Следующий</button><button class="btn ghost" id="pf-out" style="width:100%">Выйти</button></div>');
   $('pf-next').onclick = () => { closePF(); setTimeout(() => startPF(k), 60); }; $('pf-out').onclick = closePF;
 }
+
+/* ===== work.js: вызовы, визиты в здания, журнал под профессию, разнообразные мини-игры ===== */
+const FIXED_NPC = ['serik', 'marat', 'volkova', 'aigul'];
+const VISIT_MAP = { tech: 'home', doctor: 'hospital', cook: 'cafe' };
+function callCases(kind) { return kind === 'doctor' ? DOCS : DISHES; }
+function activeTasks() { return Object.keys(S.jobs).filter((k) => S.jobs[k]).length + Object.keys(S.calls || {}).filter((k) => S.calls[k]).length; }
+function cleanAt() { S.at = S.at || {}; S.calls = S.calls || {}; Object.keys(S.at).forEach((id) => { if (!S.jobs[id] && !S.calls[id]) delete S.at[id]; }); }
+function refreshJobs(force) {
+  S.calls = S.calls || {}; S.at = S.at || {}; cleanAt();
+  const cap = 3 + Math.min(3, Math.floor((S.repairs + (S.cnt ? (S.cnt.doctor || 0) + (S.cnt.cook || 0) : 0)) / 6));
+  const kinds = Object.keys(PROFS).filter((p) => (S.edu && S.edu[p] >= 1) || (p === 'tech' && !S.prof));
+  if (!kinds.length) kinds.push('tech');
+  const kw = []; kinds.forEach((k) => { kw.push(k); if (k === S.prof) kw.push(k, k); });
+  const ids = NPCS.filter((n) => n.devs && n.devs.length).map((n) => n.id).sort(() => Math.random() - 0.5);
+  ids.forEach((id) => {
+    if (S.jobs[id] || S.calls[id] || activeTasks() >= cap) return;
+    if (!(force || Math.random() < 0.6)) return;
+    const kind = pick(kw), d = NPCS.find((n) => n.id === id);
+    if (kind === 'tech') S.jobs[id] = newJob(d);
+    else { const lv = effLevel(kind); const pool = callCases(kind).map((c, i) => [c, i]).filter((x) => x[0].lv <= lv); S.calls[id] = { kind, ci: pick(pool)[1] }; }
+    if (FIXED_NPC.indexOf(id) < 0 && Math.random() < 0.5) S.at[id] = VISIT_MAP[kind];
+  });
+}
+function visitSpot(mapId, m, used) {
+  const I = INT[mapId], door = I.door, rows = [I.h - 3, I.h - 4, I.h - 5, I.h - 6];
+  for (const y of rows) for (const dx of [0, 2, -2, 1, -1, 3, -3, 4, -4]) { const x = door + dx; if (x < 0 || x >= m.w) continue; if (!m.blk[y][x] && !used.some((u) => u[0] === x && u[1] === y)) return [x, y]; }
+  return [door, I.h - 3];
+}
+function taskText(id) {
+  const d = NPCS.find((n) => n.id === id), job = S.jobs[id], call = S.calls && S.calls[id];
+  if (job) return DEVICES[job.dev].n;
+  if (call) { const c = callCases(call.kind)[call.ci]; return call.kind === 'doctor' ? 'жалуется: ' + c.sym[0].toLowerCase() : 'заказ: ' + c.n; }
+  return '';
+}
+function whereNow(n) { const at = S.at && S.at[n.id]; return at ? 'пришёл: ' + INT[at].name : n.map === 'town' ? 'гуляет по городку' : INT[n.map].name; }
+function callIntro(d, call) {
+  const c = callCases(call.kind)[call.ci], at = S.at && S.at[d.id];
+  if (call.kind === 'doctor') return pick(['Доктор, мне нездоровится.', 'Хорошо, что вы пришли. Что-то мне нехорошо.', 'Здравствуйте! Помогите, пожалуйста.']) + ' ' + c.sym.join(', ') + '.';
+  return (at ? 'Я как раз зашёл за обедом. ' : 'Ты не мог бы приготовить мне ') + (at ? 'Приготовишь' : '') + ' ' + c.n.toLowerCase() + (at ? '?' : '? Хочу домашнее.');
+}
+function talk(n) {
+  const d = n.def; n.talking = true; n.path = [];
+  const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
+  const job = S.jobs[d.id], call = S.calls && S.calls[d.id], at = S.at && S.at[d.id]; const ch = [];
+  const sub = d.role + '  ' + hearts(d.id);
+  if (d.shop) ch.push({ t: '🛒 Купить детали', cls: 'go', f: openShop });
+  profChoices(d, ch);
+  if (job) {
+    ch.push({ t: '🔧 Взяться за ремонт', cls: 'go', f: () => startRepair(job, d.id) }); ch.push({ t: 'Позже', cls: 'ghost' });
+    say(d.name, (at === 'home' ? 'Зашёл к тебе в мастерскую. ' : '') + jobIntro(job), ch, sub);
+  } else if (call) {
+    const lab = call.kind === 'doctor' ? '🩺 Осмотреть' : '🍳 Приготовить заказ';
+    ch.push({ t: lab, cls: 'go', f: () => startPF(call.kind, { owner: d.id, ci: call.ci }) }); ch.push({ t: 'Позже', cls: 'ghost' });
+    say(d.name, callIntro(d, call), ch, sub);
+  } else { ch.push({ t: 'Пока', cls: 'ghost' }); say(d.name, pick(d.lines), ch, sub); }
+}
+function bubbleFor(n) {
+  const id = n.def.id, j = S.jobs[id], c = S.calls && S.calls[id]; if (!j && !c) return;
+  const x = Math.round(n.px) + 4, y = Math.round(n.py) - 17 + Math.round(Math.sin(clock * 5 + n.x) * 1.5);
+  const col = j ? '#ffe27a' : c.kind === 'doctor' ? '#ff8a8a' : '#ffb870';
+  ctx.fillStyle = OL; ctx.fillRect(x, y, 9, 11); ctx.fillRect(x + 3, y + 11, 3, 2);
+  ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, 7, 9); ctx.fillRect(x + 3, y + 10, 3, 2);
+  if (j) { ctx.fillStyle = OL; ctx.fillRect(x + 4, y + 2, 2, 4); ctx.fillRect(x + 4, y + 7, 2, 2); }
+  else if (c.kind === 'doctor') { ctx.fillStyle = '#fff'; ctx.fillRect(x + 4, y + 2, 2, 7); ctx.fillRect(x + 2, y + 4, 6, 2); }
+  else { ctx.fillStyle = OL; ctx.fillRect(x + 2, y + 5, 6, 3); ctx.fillRect(x + 1, y + 5, 1, 1); ctx.fillRect(x + 8, y + 5, 1, 1); ctx.fillStyle = '#fff'; ctx.fillRect(x + 3, y + 3, 1, 1); ctx.fillRect(x + 5, y + 2, 1, 1); }
+}
+/* ---- журнал по профессии ---- */
+const RANKS_P = { doctor: ['Практикант', 'Фельдшер', 'Терапевт', 'Хирург', 'Главный врач'], cook: ['Помощник', 'Повар', 'Су-шеф', 'Шеф-повар', 'Мастер кухни'] };
+function profRank(p) { if (p === 'tech') return rankName(); return RANKS_P[p][effLevel(p) - 1]; }
+function journalTitle() { return { tech: 'Журнал техника', doctor: 'Журнал врача', cook: 'Журнал повара' }[S.prof || 'tech']; }
+function journalHtml() {
+  const mp = S.prof || 'tech'; S.calls = S.calls || {};
+  const learned = Object.keys(PROFS).filter((p) => S.edu[p] >= 1 || p === mp);
+  let h = '<div class="stat"><b>' + PROFS[mp].ico + ' ' + profRank(mp) + '</b><span>' + (mp === 'tech' ? 'починено: ' + S.repairs : mp === 'doctor' ? 'принято пациентов: ' + (S.cnt.doctor || 0) : 'приготовлено блюд: ' + (S.cnt.cook || 0)) + ' · звёзд: ' + S.stars + '</span></div>';
+  const rows = (ids, empty) => ids.length ? ids.map((n) => '<div class="row"><b>' + n.name + '</b><span>' + taskText(n.id) + ' · ' + whereNow(n) + '</span></div>').join('') : '<p class="mut">' + empty + '</p>';
+  learned.sort((a, b) => (a === mp ? -1 : b === mp ? 1 : 0)).forEach((p) => {
+    const ids = NPCS.filter((n) => (p === 'tech' ? S.jobs[n.id] : S.calls[n.id] && S.calls[n.id].kind === p));
+    h += '<h4>' + PROFS[p].ico + ' ' + (p === 'tech' ? 'Заказы на ремонт' : p === 'doctor' ? 'Пациенты и вызовы' : 'Заказы на кухню') + '</h4>' + rows(ids, p === 'tech' ? 'Пока заказов нет. Жители скоро что-нибудь сломают.' : p === 'doctor' ? 'Пациентов нет. Загляни в больницу или подожди вызова.' : 'Заказов нет. Загляни в кафе «Уют» к Анне.');
+  });
+  if (S.edu.tech >= 1) h += '<h4>Городок оживает</h4>' + PROJECTS.map((p) => '<div class="row ' + (S.proj[p.id] ? 'done' : '') + '"><b>' + (S.proj[p.id] ? '✓ ' : '') + p.name + '</b><span>' + (S.proj[p.id] ? 'готово' : S.repairs >= p.need ? 'можно начинать, ищи ★ в городе' : 'нужно ремонтов: ' + p.need + ' (сейчас ' + S.repairs + ')') + '</span></div>').join('');
+  if (mp === 'tech' || S.edu.tech >= 1) h += '<h4>Сумка с деталями</h4><div class="parts">' + Object.keys(PARTS).map((k) => '<div class="part"><i style="background:' + PARTS[k].c + '"></i>' + PARTS[k].n + ' <b>×' + (S.parts[k] || 0) + '</b></div>').join('') + '</div>';
+  h += '<h4>Друзья</h4>' + NPCS.map((n) => '<div class="row"><b>' + n.name + '</b><span>' + hearts(n.id) + (S.cs && S.cs[n.id] ? ' <button class="btn tiny" data-cs="' + n.id + '">★ сцена</button>' : '') + '</span></div>').join('');
+  h += '<button class="btn ghost" id="btn-story" style="width:100%;margin-top:10px">🎬 Пересмотреть вступление</button>';
+  return h;
+}
+/* ---- стадии: новые мини-игры ---- */
+function holdStage(title, label, rounds, next, unit) {
+  let r = 0; const speed = 0.55 + PF.lv * 0.12, zone = Math.max(0.12, 0.26 - PF.lv * 0.025);
+  const go = () => {
+    const zs = 0.35 + Math.random() * (0.55 - zone);
+    body('<div class="pfc"><div class="pf-h">' + title + '</div><p>' + label + ' · ' + (r + 1) + ' из ' + rounds + '</p><div class="pf-prog hold" style="height:26px;position:relative"><i id="hd-b" style="width:0"></i><u id="hd-z" style="position:absolute;top:0;bottom:0;left:' + zs * 100 + '%;width:' + zone * 100 + '%;background:rgba(80,200,120,.55);border:2px solid #2f8a4f;box-sizing:border-box"></u></div><button class="btn go big" id="hd-go" style="width:100%;margin-top:14px;touch-action:none">Держи, потом отпусти</button><p class="mut" style="margin-top:6px">' + (unit || 'Отпусти кнопку в зелёной зоне') + '</p></div>');
+    let p = 0, down = false, last = performance.now(), done = false;
+    const b = $('hd-b'), btn = $('hd-go');
+    const step = (ts) => { if (!PF || done) return; const dt = Math.min(0.05, (ts - last) / 1000); last = ts; if (down) p = Math.min(1.05, p + speed * dt); b.style.width = Math.min(100, p * 100) + '%'; PF.raf = requestAnimationFrame(step); };
+    PF.raf = requestAnimationFrame(step);
+    const rel = () => { if (!down || done) return; done = true; cancelAnimationFrame(PF.raf); if (p >= zs && p <= zs + zone) toast('Точно!'); else PFbad(p > zs + zone ? 'Перелил' : 'Мало'); r++; setTimeout(() => (r >= rounds ? next() : go()), 400); };
+    btn.onpointerdown = (e) => { e.preventDefault(); down = true; }; btn.onpointerup = rel; btn.onpointerleave = rel; btn.onpointercancel = rel;
+  };
+  go();
+}
+function pulseStage(title, label, beats, next) {
+  let n = 0, hit = 0;
+  body('<div class="pfc"><div class="pf-h">' + title + '</div><p>' + label + '</p><div style="position:relative;height:150px"><div id="pu-t" style="position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border:4px solid #2f8a4f;border-radius:50%"></div><div id="pu-r" style="position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border:4px solid #d84a4a;border-radius:50%"></div><b id="pu-c" style="position:absolute;left:0;right:0;top:50%;margin-top:-10px;text-align:center;font-size:20px">♥</b></div><button class="btn go big" id="pu-go" style="width:100%">Удар!</button></div>');
+  const ring = $('pu-r'); let t0 = performance.now(), dur = 1.4 - PF.lv * 0.1, tapped = false, run = true;
+  const step = (ts) => { if (!run || !PF) return; const k = (ts - t0) / 1000 / dur; const sc = 3 - 2 * Math.min(1.3, k); ring.style.transform = 'scale(' + Math.max(0.4, sc) + ')'; ring.style.opacity = k > 1.25 ? 0.2 : 1; if (k > 1.3) { if (!tapped) PFbad('Пропустил'); beat(); return; } PF.raf = requestAnimationFrame(step); };
+  const beat = () => { n++; if (n >= beats) { run = false; setTimeout(next, 300); return; } t0 = performance.now(); tapped = false; PF.raf = requestAnimationFrame(step); };
+  PF.raf = requestAnimationFrame(step);
+  $('pu-go').onclick = () => { if (tapped || !run) return; tapped = true; const k = (performance.now() - t0) / 1000 / dur; if (Math.abs(k - 1) < 0.17) { hit++; toast('В такт!'); } else PFbad(k < 1 ? 'Рано' : 'Поздно'); };
+}
+function orderStage(title, hint, steps, next) {
+  const shuffled = shuf(steps); let k = 0;
+  body('<div class="pfc"><div class="pf-h">' + title + '</div><p>' + hint + '</p><div id="od">' + shuffled.map((s) => '<button class="btn ghost pf-o" data-o="' + s.replace(/"/g, '&quot;') + '">' + s + '</button>').join('') + '</div></div>');
+  $('pf-body').querySelectorAll('.pf-o').forEach((b) => { b.onclick = () => { if (b.dataset.o === steps[k]) { b.classList.add('ok'); b.disabled = true; k++; b.insertAdjacentHTML('afterbegin', k + '. '); if (k >= steps.length) setTimeout(next, 400); } else { b.classList.add('no'); PFbad('Не в том порядке'); setTimeout(() => b.classList.remove('no'), 400); } }; });
+}
+function memoStage(title, items, askQ, right, wrong, next) {
+  body('<div class="pfc"><div class="pf-h">' + title + '</div><p>Запомни:</p><div class="pf-ico" style="font-size:20px;line-height:1.4">' + items.join('<br>') + '</div><div class="pf-prog"><i id="mm-b" style="width:100%"></i></div></div>');
+  const t0 = performance.now(), T = 3200; const st = (ts) => { if (!PF) return; const k = (ts - t0) / T; const b = $('mm-b'); if (b) b.style.width = Math.max(0, 100 - k * 100) + '%'; if (k >= 1) { choiceStage(title, askQ, right, shuf([right].concat(wrong)), next); return; } PF.raf = requestAnimationFrame(st); };
+  PF.raf = requestAnimationFrame(st);
+}
+function alterStage(title, label, need, secs, next) {
+  let n = 0, left = secs, side = 0, run = true, last = performance.now();
+  body('<div class="pfc"><div class="pf-h">' + title + '</div><p>' + label + '</p><div class="pf-prog"><i id="al-b"></i></div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn go big" id="al-l" style="flex:1;height:64px">◀</button><button class="btn go big" id="al-r" style="flex:1;height:64px">▶</button></div><p class="mut" id="al-t"></p></div>');
+  const upd = () => { $('al-b').style.width = Math.min(100, n / need * 100) + '%'; $('al-t').textContent = 'Осталось ' + Math.max(0, left).toFixed(1) + ' с'; };
+  const step = (ts) => { if (!run || !PF) return; left -= Math.min(0.05, (ts - last) / 1000); last = ts; upd(); if (left <= 0) { run = false; PFbad('Не успел'); setTimeout(next, 300); return; } PF.raf = requestAnimationFrame(step); };
+  PF.raf = requestAnimationFrame(step);
+  const tap = (s) => () => { if (!run) return; if (s === side) { n++; side = 1 - side; $('al-l').style.opacity = side === 0 ? 1 : 0.55; $('al-r').style.opacity = side === 1 ? 1 : 0.55; upd(); if (n >= need) { run = false; cancelAnimationFrame(PF.raf); toast('Готово!'); setTimeout(next, 350); } } else { left -= 0.5; } };
+  $('al-l').onclick = tap(0); $('al-r').onclick = tap(1); $('al-r').style.opacity = 0.55;
+}
+/* ---- врач: осмотр → диагноз → лечение → процедура (разные варианты) ---- */
+function startPF(kind, opt) {
+  opt = opt || {};
+  const lv = effLevel(kind), cases = callCases(kind);
+  const cs0 = opt.ci != null ? cases[opt.ci] : pick(cases.filter((c) => c.lv <= lv));
+  const cs = Object.assign({}, cs0); if (opt.owner) { const d = NPCS.find((n) => n.id === opt.owner); cs.who = d.name; }
+  PF = { kind, cs, lv, m: 0, raf: 0, done: false, owner: opt.owner || null }; UI.busy = true; S.lock = true;
+  const el = document.createElement('div'); el.id = 'pf';
+  el.innerHTML = '<div id="pf-top"><b id="pf-t">' + (kind === 'doctor' ? '🩺 Приём' : '🍳 Кухня') + '</b><span id="pf-st"></span><button id="pf-x">Выйти</button></div><div id="pf-body"></div>';
+  $('stage').appendChild(el); $('pf-x').onclick = closePF; PF.el = el; PFstars();
+  (kind === 'doctor' ? docStage1 : cookStage1)();
+}
+function docStage1() {
+  const c = PF.cs; const where = PF.owner ? (S.at && S.at[PF.owner] ? 'на приёме' : 'ждёт дома') : 'на приёме';
+  body('<div class="pfc"><div class="pf-ico">' + c.ico + '</div><div class="pf-h">' + c.who + ' ' + where + '</div><p>Осмотри пациента. Сначала нужно выяснить, что его беспокоит.</p><button class="btn go big" id="pf-go" style="width:100%">Начать осмотр</button></div>');
+  $('pf-go').onclick = () => {
+    const mode = PF.exam = pick(['listen', 'pulse', 'thermo']);
+    if (mode === 'listen') { const others = shuf(DOCS.filter((d) => d !== PF.cs && d.dx !== c.dx).reduce((a, d) => a.concat(d.sym), [])).filter((s) => c.sym.indexOf(s) < 0).slice(0, 3); memoStage('Выслушай пациента', c.sym, 'Что беспокоило пациента?', c.sym[0], others, docStage2); }
+    else if (mode === 'pulse') pulseStage('Пульс', 'Жми «Удар!», когда красное кольцо совпадёт с зелёным', 4, docStage2);
+    else holdStage('Градусник', 'Держи, пока ртуть не дойдёт до отметки', 2, docStage2, 'Отпусти кнопку в зелёной зоне');
+  };
+}
+function docStage2() { const c = PF.cs; const wrong = shuf(DOCS.filter((d) => d.dx !== c.dx).map((d) => d.dx)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3); choiceStage('Диагноз', 'Жалобы: ' + c.sym.join(', ').toLowerCase() + '. Что с пациентом?', c.dx, shuf([c.dx].concat(wrong)), docStage2b); }
+function docStage2b() { const c = PF.cs; const wrong = shuf(DOCS.filter((d) => d.rx !== c.rx).map((d) => d.rx)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 2); choiceStage('Лечение', 'Диагноз: ' + c.dx + '. Что назначить?', c.rx, shuf([c.rx].concat(wrong)), docStage3); }
+function docStage3() {
+  const c = PF.cs, m = pick(['timing', 'dose', 'steps']);
+  if (m === 'timing') timingStage('Процедура', c.proc, 3, pfFinish);
+  else if (m === 'dose') holdStage('Дозировка', c.proc + ': набери нужную дозу', 3, pfFinish, 'Отпусти кнопку в зелёной зоне');
+  else orderStage('Порядок действий', 'Нажимай шаги по порядку', ['Помыть руки', 'Надеть перчатки', c.proc, 'Записать в карту'], pfFinish);
+}
+/* ---- повар: ингредиенты → заготовка → готовка (разные варианты) ---- */
+function cookStage1() {
+  const c = PF.cs; const extra = shuf(PANTRY.filter((x) => c.ing.indexOf(x) < 0)).slice(0, 9 - c.ing.length); const items = shuf(c.ing.concat(extra)); const got = [];
+  const who = PF.owner ? 'Заказ для ' + c.who : 'Заказ';
+  body('<div class="pfc"><div class="pf-ico">🧾</div><div class="pf-h">' + who + ': ' + c.n + '</div><p>Нужно: <b>' + c.ing.join(', ') + '</b>. Собери ингредиенты.</p><div class="pf-grid">' + items.map((x) => '<button class="btn ghost" data-i="' + x + '">' + x + '</button>').join('') + '</div></div>');
+  $('pf-body').querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const x = b.dataset.i; if (c.ing.indexOf(x) >= 0) { b.classList.add('ok'); b.disabled = true; got.push(x); if (got.length === c.ing.length) setTimeout(cookStage2, 350); } else { b.classList.add('no'); b.disabled = true; PFbad('Этого нет в рецепте'); } }; });
+}
+function cookStage2() {
+  const mode = pick(['chop', 'knead', 'season']);
+  if (mode === 'chop') cookChop(); else if (mode === 'knead') alterStage('Замес', 'Попеременно жми ◀ и ▶, не сбивайся', 8 + PF.lv * 2, 7, cookStage3); else holdStage('Приправа', 'Досыпь ровно столько, сколько нужно', 2, cookStage3, 'Отпусти в зелёной зоне, иначе пересолишь');
+}
+function cookChop() {
+  const need = 10 + PF.lv * 2; let n = 0, left = 6.5, tries = 0, run = true, last = performance.now();
+  body('<div class="pfc"><div class="pf-ico">🔪</div><div class="pf-h">Нарезка</div><p>Жми «Резать» быстро, пока не заполнится полоска!</p><div class="pf-prog"><i id="pf-bar"></i></div><button class="btn go big" id="pf-cut" style="width:100%;height:64px;margin-top:12px">Резать!</button><p class="mut" id="pf-tm"></p></div>');
+  const upd = () => { $('pf-bar').style.width = Math.min(100, n / need * 100) + '%'; $('pf-tm').textContent = 'Осталось ' + Math.max(0, left).toFixed(1) + ' с'; };
+  const step = (ts) => { if (!run || !PF) return; left -= Math.min(0.05, (ts - last) / 1000); last = ts; upd(); if (left <= 0) { if (tries < 1) { tries++; PFbad('Не успел, ещё раз'); n = 0; left = 7; } else { run = false; PFbad('Нарезал криво'); cookStage3(); return; } } PF.raf = requestAnimationFrame(step); };
+  PF.raf = requestAnimationFrame(step);
+  $('pf-cut').onclick = () => { n++; upd(); if (n >= need) { run = false; cancelAnimationFrame(PF.raf); cookStage3(); } };
+}
+function cookStage3() {
+  const c = PF.cs, m = pick(['fire', 'heat', 'steps']);
+  if (m === 'fire') timingStage(c.m, 'Следи за огнём: жми в зелёной зоне', 2, pfFinish);
+  else if (m === 'heat') holdStage('Температура', c.m + ': нагрей до нужной', 2, pfFinish, 'Отпусти в зелёной зоне');
+  else orderStage('Готовим: ' + c.n, 'Нажимай шаги в правильном порядке', ['Разогреть сковороду', 'Положить: ' + c.ing[0], 'Добавить: ' + c.ing[c.ing.length - 1], 'Подать на стол'], pfFinish);
+}
+function pfFinish() {
+  const c = PF.cs, k = PF.kind, stars = Math.max(1, 3 - Math.floor(PF.m / 2)), own = PF.owner;
+  const pay = Math.round(c.pay * payMult(k) * (0.55 + 0.15 * stars) * (own ? 1.15 : 1));
+  S.money += pay; S.cnt[k] = (S.cnt[k] || 0) + 1; if (stars === 3) S.cnt3[k] = (S.cnt3[k] || 0) + 1; S.stars += stars;
+  const fid = own || (k === 'doctor' ? 'volkova' : 'aigul'); S.fr[fid] = (S.fr[fid] || 0) + (own ? (stars === 3 ? 2 : 1) : 1);
+  if (own) { const vis = S.at && S.at[own]; S.calls[own] = null; if (S.at) delete S.at[own]; if (vis && M.id === vis) NP = NP.filter((n) => n.def.id !== own); }
+  save(); checkQuests();
+  body('<div class="pfc"><div class="pf-ico">' + (k === 'doctor' ? c.ico : '🍽️') + '</div><div class="pf-h">' + (k === 'doctor' ? 'Пациент вылечен' : 'Заказ готов: ' + c.n) + '</div><div class="pf-stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div><p>Награда: <b>' + fmt(pay) + '</b> монет. Всего дел: ' + S.cnt[k] + ' · уровень ' + effLevel(k) + '</p>' + (own ? '' : '<button class="btn go big" id="pf-next" style="width:100%;margin-bottom:8px">Следующий ' + (k === 'doctor' ? 'пациент' : 'заказ') + '</button>') + '<button class="btn ghost" id="pf-out" style="width:100%">Закончить</button></div>');
+  if (!own) $('pf-next').onclick = () => { closePF(); setTimeout(() => startPF(k), 60); };
+  $('pf-out').onclick = closePF;
+}
+
+/* ===== story.js: многосценные анимированные кат-сцены и сюжет ===== */
+const ST_NAME = { mom: 'Мама', hero: 'Ты', teacher: 'Игорь Власов', n: '' };
+const MOM_LOOK = { skin: '#f6d3b3', hair: '#7a4a2a', shirt: '#c8584a', pants: '#4a3a5a', style: 'bun', acc: 'apron', top: 'sweater', bottom: 'skirt', shoe: '#5a3a2a', eye: '#3a2a22' };
+const GRAD_LOOKS = [
+  { skin: '#e8b894', hair: '#2a1a14', shirt: '#4a8f6a', pants: '#2e3342', style: 'short', top: 'jacket', bottom: 'slim', shoe: '#2a2220', eye: '#3a2a22' },
+  { skin: '#f6d3b3', hair: '#d8a040', shirt: '#d8689a', pants: '#3a3a5a', style: 'twin', top: 'tee', bottom: 'skirt', shoe: '#5a3a2a', eye: '#3a7a4a' },
+  { skin: '#d49a74', hair: '#1a1a1e', shirt: '#6a4ab0', pants: '#26263a', style: 'spiky', top: 'hoodie', bottom: 'baggy', shoe: '#e8e0d0', eye: '#3a2a22' }
+];
+let ST = null;
+
+/* ---------- фоны ---------- */
+function stWindow(c, x, y, w, h, t, sky) {
+  rc(c, x - 2, y - 2, w + 4, h + 4, '#7a4a2a'); rc(c, x, y, w, h, sky[0]); rc(c, x, y + h / 2, w, h / 2, sky[1]);
+  rc(c, x + w / 2 - 1, y, 2, h, '#7a4a2a'); rc(c, x, y + h / 2 - 1, w, 2, '#7a4a2a');
+  circ(c, x + w - 8, y + 9, 4, '#fff6c0');
+  for (let i = 0; i < 2; i++) { const cx = (x + ((t * 3 + i * 18) % (w + 12))) - 6; rc(c, cx, y + 6 + i * 8, 8, 2, '#fff'); rc(c, cx + 2, y + 5 + i * 8, 4, 1, '#fff'); }
+  rc(c, x - 4, y + h + 2, w + 8, 2, '#a8794d');
+}
+function bgBedroom(c, t, ST) {
+  rc(c, 0, 0, 128, 63, '#ecd5ae'); for (let x = 0; x < 128; x += 8) rc(c, x, 0, 4, 60, '#e6cca2');
+  rc(c, 0, 58, 128, 5, '#b98a5a'); rc(c, 0, 58, 128, 1, '#d8a878');
+  rc(c, 0, 63, 128, 37, '#a8683c'); for (let y = 63; y < 100; y += 6) rc(c, 0, y, 128, 1, '#8f5530'); for (let y = 63, r = 0; y < 100; y += 6, r++) for (let x = (r % 2) * 14; x < 128; x += 28) rc(c, x, y, 1, 6, '#8f5530');
+  // полка и постер
+  rc(c, 2, 20, 28, 2, '#7a4a2a'); [['#c8584a', 3], ['#4a7ac4', 4], ['#e0b040', 3], ['#4a9a64', 5], ['#8a5ab0', 3]].forEach((b, i) => { rc(c, 4 + i * 4, 20 - b[1] * 2, 3, b[1] * 2, b[0]); });
+  rc(c, 36, 8, 18, 24, '#7a4a2a'); rc(c, 37, 9, 16, 22, '#f6e8c8'); rc(c, 39, 12, 12, 8, '#8ad0ea'); rc(c, 39, 22, 12, 2, '#c8584a'); rc(c, 39, 26, 8, 1, '#8a7a6a');
+  stWindow(c, 74, 8, 30, 36, t, ['#ffe9b0', '#bfe6ff']);
+  // шторы
+  rc(c, 68, 6, 8, 40, '#d8789a'); rc(c, 102, 6, 8, 40, '#d8789a'); for (let i = 0; i < 4; i++) { rc(c, 69 + i * 2, 6, 1, 40, '#b85a7a'); rc(c, 103 + i * 2, 6, 1, 40, '#b85a7a'); } rc(c, 66, 4, 46, 3, '#7a4a2a');
+  // лучи света
+  c.fillStyle = 'rgba(255,240,170,.16)'; c.beginPath(); c.moveTo(74, 44); c.lineTo(104, 44); c.lineTo(96, 100); c.lineTo(34, 100); c.closePath(); c.fill();
+  for (let i = 0; i < 9; i++) { const x = 40 + ((i * 29 + t * 4) % 56), y = 46 + ((i * 17 + t * 6) % 50); px(c, x, y, 'rgba(255,255,220,.8)'); }
+  // ковёр
+  ellipse(c, 78, 90, 26, 6, '#c8584a', '#8a3a30'); ellipse(c, 78, 90, 20, 4, '#e07a6a', null);
+  // дверь
+  const od = ST.fl.door || 0; rc(c, 106, 12, 22, 51, '#7a4a2a');
+  if (od < 0.05) { rc(c, 108, 14, 18, 49, '#a8794d'); rc(c, 110, 16, 6, 20, '#bf8e5f'); rc(c, 118, 16, 6, 20, '#bf8e5f'); circ(c, 111, 40, 1, '#f0d070'); }
+  else { rc(c, 108, 14, 18, 49, '#3a2a28'); rc(c, 108, 14, 18, 49, 'rgba(255,225,160,.25)'); rc(c, 108, 14, 4, 49, '#8f5f3a'); }
+  // тумбочка + будильник
+  rc(c, 4, 50, 14, 20, '#7a4a2a'); rc(c, 5, 51, 12, 8, '#a8794d'); rc(c, 5, 61, 12, 8, '#a8794d'); rc(c, 10, 55, 2, 1, '#f0d070'); rc(c, 10, 65, 2, 1, '#f0d070');
+  const ring = ST.fl.alarm !== false; const sh = ring ? ((t * 24) | 0) % 2 : 0;
+  circ(c, 11 + sh, 45, 4, '#c8584a'); circ(c, 11 + sh, 45, 3, '#fff8e8'); px(c, 11 + sh, 43, '#3a2a28'); px(c, 11 + sh, 45, '#3a2a28'); px(c, 12 + sh, 45, '#3a2a28'); rc(c, 7 + sh, 41, 2, 2, '#e0b040'); rc(c, 13 + sh, 41, 2, 2, '#e0b040');
+  if (ring) for (let i = 0; i < 3; i++) { const a = ((t * 8 + i) % 3); rc(c, 2 - (a | 0), 38 + i * 3, 2, 1, '#ffd24d'); rc(c, 18 + (a | 0), 38 + i * 3, 2, 1, '#ffd24d'); }
+  // кровать
+  rc(c, 14, 38, 4, 32, '#7a4a2a'); rc(c, 14, 38, 4, 2, '#a8794d'); rc(c, 18, 56, 56, 16, '#7a4a2a'); rc(c, 18, 54, 56, 13, '#f4f0e6'); rc(c, 18, 54, 56, 2, '#fff'); rc(c, 72, 50, 3, 24, '#7a4a2a');
+  rc(c, 20, 51, 16, 8, '#fff'); rc(c, 20, 57, 16, 2, '#dcd6c8');
+  rc(c, 16, 70, 3, 5, '#5a3216'); rc(c, 70, 70, 3, 5, '#5a3216');
+  // растение
+  rc(c, 93, 54, 8, 8, '#c8784a'); rc(c, 94, 52, 6, 3, '#a85a30'); for (let i = 0; i < 5; i++) { rc(c, 95 + i - 2, 44 - Math.abs(i - 2) * 2 + 4, 2, 9 + Math.abs(i - 2), '#4a9a52'); }
+}
+function bgKitchen(c, t, ST) {
+  rc(c, 0, 0, 128, 62, '#f6ecd8'); for (let x = 0; x < 128; x += 8) rc(c, x, 0, 1, 62, '#ecdfc6');
+  rc(c, 0, 36, 128, 26, '#6aa8a0'); for (let y = 36; y < 62; y += 6) rc(c, 0, y, 128, 1, '#5a9690'); for (let y = 36, r = 0; y < 62; y += 6, r++) for (let x = (r % 2) * 5; x < 128; x += 10) rc(c, x, y, 1, 6, '#5a9690');
+  rc(c, 0, 36, 128, 2, '#fff');
+  rc(c, 0, 62, 128, 38, '#c9a878'); for (let y = 62, r = 0; y < 100; y += 8, r++) for (let x = (r % 2) * 8; x < 128; x += 16) { rc(c, x, y, 1, 8, '#b08e5e'); rc(c, x, y, 16, 1, '#b08e5e'); }
+  // верхние шкафы
+  rc(c, 0, 6, 44, 20, '#a8794d'); rc(c, 2, 8, 19, 16, '#bf8e5f'); rc(c, 23, 8, 19, 16, '#bf8e5f'); rc(c, 19, 14, 1, 4, '#f0d070'); rc(c, 24, 14, 1, 4, '#f0d070');
+  stWindow(c, 56, 8, 32, 26, t, ['#ffe9b0', '#bfe6ff']);
+  rc(c, 94, 10, 20, 20, '#7a4a2a'); circ(c, 104, 20, 8, '#fff8e8'); const a = t * 0.2; rc(c, 104, 14, 1, 6, '#3a2a28'); rc(c, 104, 20, 4, 1, '#3a2a28');
+  // столешница, плита, кастрюля
+  rc(c, 0, 52, 46, 4, '#e8dcc0'); rc(c, 0, 56, 46, 16, '#8f5f3a'); rc(c, 2, 58, 20, 12, '#a8794d'); rc(c, 24, 58, 20, 12, '#a8794d');
+  rc(c, 8, 44, 18, 8, '#e8e8ec'); rc(c, 8, 44, 18, 1, '#fff'); rc(c, 10, 46, 5, 3, '#4a4a52'); rc(c, 18, 46, 5, 3, '#4a4a52');
+  rc(c, 11, 38, 12, 8, '#8a8a96'); rc(c, 10, 38, 14, 2, '#aaaab6'); rc(c, 24, 40, 4, 2, '#8a8a96');
+  for (let i = 0; i < 6; i++) { const ph = (t * 0.9 + i / 6) % 1; px(c, 17 + Math.round(Math.sin(ph * 7 + i) * 3), 36 - Math.round(ph * 22), 'rgba(255,255,255,' + (0.7 - ph * 0.6).toFixed(2) + ')'); rc(c, 17 + Math.round(Math.sin(ph * 7 + i) * 3), 36 - Math.round(ph * 22), 2, 1, 'rgba(255,255,255,' + (0.5 - ph * 0.45).toFixed(2) + ')'); }
+  // чайник
+  rc(c, 34, 44, 8, 8, '#c8584a'); rc(c, 33, 43, 10, 2, '#a83c34'); rc(c, 42, 46, 3, 2, '#c8584a'); rc(c, 35, 41, 6, 2, '#3a2a28');
+  // лучи
+  c.fillStyle = 'rgba(255,240,170,.13)'; c.beginPath(); c.moveTo(56, 34); c.lineTo(88, 34); c.lineTo(100, 100); c.lineTo(50, 100); c.closePath(); c.fill();
+}
+function stKitchenFg(c, t, ST) {
+  // стол впереди персонажа
+  rc(c, 52, 70, 64, 4, '#e8dcc0'); rc(c, 52, 74, 64, 12, '#c8584a'); for (let x = 52; x < 116; x += 6) rc(c, x, 74, 3, 12, '#a83c34'); rc(c, 56, 86, 3, 10, '#7a4a2a'); rc(c, 109, 86, 3, 10, '#7a4a2a');
+  // тарелки
+  ellipse(c, 70, 70, 7, 2, '#fff', '#c8c0b0'); ellipse(c, 70, 69, 4, 1, '#f0c050', null); rc(c, 66, 67, 3, 2, '#c8584a');
+  ellipse(c, 98, 70, 7, 2, '#fff', '#c8c0b0'); ellipse(c, 98, 69, 4, 1, '#f0d070', null);
+  rc(c, 82, 64, 6, 6, '#fff'); rc(c, 82, 64, 6, 1, '#8ad0ea'); rc(c, 88, 66, 2, 3, '#fff');
+  const p = ST.fl.bag || 0; if (p > 0) { const y = 62 - Math.round(Math.sin(Math.min(1, p) * 3.14) * 6); rc(c, 76, y, 12, 8, '#e0b040'); rc(c, 76, y, 12, 2, '#f4d070'); rc(c, 80, y - 2, 4, 2, '#8a5a1a'); rc(c, 79, y + 4, 6, 2, '#c8584a'); }
+}
+const ST_BLD = [['#d98a6a', '#8a3a30'], ['#e8c070', '#a8762a'], ['#8ac0d8', '#3f7fa8'], ['#d8a0b8', '#a8507a'], ['#a8c890', '#4a8f5a'], ['#e0d0a0', '#7a5a3a']];
+function stBuilding(c, x, y, w, h, i, t) {
+  const col = ST_BLD[i % ST_BLD.length];
+  rc(c, x, y, w, h, col[0]); rc(c, x, y, w, 2, 'rgba(255,255,255,.35)'); rc(c, x + w - 3, y, 3, h, 'rgba(0,0,0,.12)');
+  for (let k = 0; k < 6; k++) rc(c, x - 2 + k * ((w + 4) / 6 | 0), y - 6 + Math.abs(k - 3) * 1, (w + 4) / 6 | 0, 6, col[1]);
+  rc(c, x - 2, y - 6, w + 4, 2, col[1]);
+  for (let r = 0; r < 2; r++) for (let q = 0; q < ((w / 12) | 0); q++) { const wx = x + 3 + q * 12, wy = y + 5 + r * 14; rc(c, wx, wy, 8, 9, '#6a4a2a'); rc(c, wx + 1, wy + 1, 6, 7, ((i + q + r) % 3 === 0) ? '#ffe9a0' : '#9ad0ea'); rc(c, wx + 3, wy + 1, 1, 7, '#6a4a2a'); }
+  rc(c, x + (w >> 1) - 3, y + h - 12, 7, 12, '#5a3216'); rc(c, x + (w >> 1) - 2, y + h - 11, 5, 11, '#7a4a2a'); px(c, x + (w >> 1) + 2, y + h - 6, '#f0d070');
+}
+function bgStreet(c, t, ST) {
+  const cam = ST.cam;
+  const sky = ['#ffd9a0', '#ffe4b0', '#cfeaff', '#a8d8f8']; sky.forEach((col, i) => rc(c, 0, i * 12, 128, 13, col));
+  circ(c, 100 - cam * 0.02, 22, 8, '#fff2b8'); circ(c, 100 - cam * 0.02, 22, 6, '#ffe27a');
+  for (let i = 0; i < 4; i++) { const x = ((i * 70 - cam * 0.12 + 1000) % 300) - 40; rc(c, x, 14 + i * 6, 24, 5, 'rgba(255,255,255,.85)'); rc(c, x + 5, 11 + i * 6, 14, 4, 'rgba(255,255,255,.85)'); }
+  c.fillStyle = '#9ac8a0'; for (let x = 0; x < 128; x++) { const y = 50 + Math.round(Math.sin((x + cam * 0.2) / 16) * 5); c.fillRect(x, y, 1, 40); }
+  for (let i = 0; i < 16; i++) { const wx = i * 46 - cam * 0.45, h = 22 + ((i * 7) % 4) * 6; const sx = ((wx % 736) + 736) % 736 - 60; if (sx < 130) stBuilding(c, Math.round(sx), 78 - h - 4, 30 + (i % 3) * 6, h, i, t); }
+  rc(c, 0, 78, 128, 4, '#8a8a8a'); rc(c, 0, 82, 128, 18, '#c9b79a'); for (let x = -((cam * 1) % 16); x < 128; x += 16) rc(c, x, 82, 1, 18, '#b5a384');
+  rc(c, 0, 82, 128, 1, '#e8dcc0');
+  // фонари и деревья спереди
+  for (let i = 0; i < 6; i++) { const wx = i * 90 - cam, sx = ((wx % 540) + 540) % 540 - 40; if (sx < 130) { if (i % 2) { rc(c, sx, 52, 2, 30, '#2a2a38'); rc(c, sx - 2, 48, 6, 5, '#2a2a38'); rc(c, sx - 1, 49, 4, 3, '#ffe9a0'); } else { rc(c, sx, 62, 4, 20, '#6a4a2a'); circ(c, sx + 2, 56, 9, '#4a9a52'); circ(c, sx - 2, 58, 6, '#5ab062'); circ(c, sx + 6, 59, 6, '#3f8a48'); } } }
+  // колледж
+  const cx = 330 - cam;
+  if (cx < 140) {
+    rc(c, cx, 28, 74, 50, '#efe2c0'); rc(c, cx, 28, 74, 3, '#fff'); rc(c, cx - 3, 22, 80, 6, '#3f8f6a'); rc(c, cx + 20, 12, 34, 10, '#3f8f6a'); rc(c, cx + 34, 6, 6, 6, '#e8dcc0'); rc(c, cx + 36, 2, 2, 5, '#6a4a2a');
+    for (let r = 0; r < 2; r++) for (let q = 0; q < 5; q++) { const wx = cx + 5 + q * 14, wy = 35 + r * 20; if (q === 2 && r === 1) continue; rc(c, wx, wy, 9, 12, '#6a4a2a'); rc(c, wx + 1, wy + 1, 7, 10, '#9ad0ea'); rc(c, wx + 4, wy + 1, 1, 10, '#6a4a2a'); }
+    rc(c, cx + 31, 58, 12, 20, '#5a3216'); rc(c, cx + 32, 59, 10, 19, '#8f5f3a'); rc(c, cx + 36, 59, 1, 19, '#5a3216'); rc(c, cx + 23, 54, 28, 4, '#c8584a');
+    rc(c, cx + 10, 40, 54, 8, '#fff8e8'); rc(c, cx + 10, 40, 54, 1, '#c8584a');
+    c.fillStyle = '#c8584a'; c.font = 'bold 6px monospace'; c.fillText('ВЫПУСК', cx + 20, 46);
+    for (let i = 0; i < 5; i++) { const bx = cx - 10 + i * 20, by = 40 - Math.round(Math.sin(t * 2 + i) * 3) - (i % 2) * 6; circ(c, bx, by, 4, ['#ff7aa8', '#ffd24d', '#8ad0ea', '#b99cf0', '#7ad08a'][i]); rc(c, bx, by + 4, 1, 14, '#e8e8e8'); }
+  }
+  // птицы
+  for (let i = 0; i < 3; i++) { const x = ((t * 14 + i * 40) % 150) - 10, y = 10 + i * 7 + Math.round(Math.sin(t * 6 + i) * 2); px(c, x, y, '#3a3a4a'); px(c, x + 1, y + 1, '#3a3a4a'); px(c, x + 2, y, '#3a3a4a'); }
+}
+function bgHall(c, t, ST) {
+  rc(c, 0, 0, 128, 64, '#f2e6c8'); for (let x = 0; x < 128; x += 16) { rc(c, x, 0, 2, 64, '#e4d4aa'); }
+  rc(c, 0, 56, 128, 8, '#8a5a3a'); rc(c, 0, 56, 128, 1, '#b88a5a');
+  rc(c, 0, 64, 128, 36, '#d9c49a'); for (let y = 64, r = 0; y < 100; y += 9, r++) for (let x = (r % 2) * 9; x < 128; x += 18) { rc(c, x, y, 9, 9, '#cdb78a'); }
+  // окна
+  [[6, 8], [100, 8]].forEach((w) => { stWindow(c, w[0], w[1], 20, 34, t, ['#cfeaff', '#e8f6ff']); });
+  // баннер
+  const sw = Math.round(Math.sin(t * 1.6) * 1);
+  rc(c, 30, 4, 68, 3, '#7a4a2a'); rc(c, 34 + sw, 7, 60, 16, '#c8584a'); rc(c, 34 + sw, 21, 60, 2, '#a83c34'); for (let i = 0; i < 6; i++) rc(c, 36 + i * 10 + sw, 23, 4, 3, '#c8584a');
+  c.fillStyle = '#fff8e8'; c.font = 'bold 9px monospace'; c.fillText('ВЫПУСК', 44 + sw, 18);
+  // доска с тремя плакатами
+  rc(c, 20, 28, 88, 28, '#5a3a22'); rc(c, 22, 30, 84, 24, '#2f5a4a');
+  const pc = [['#4a7ac4', 0], ['#e8f0f4', 1], ['#e0a040', 2]]; const pick = ST.fl.hl;
+  pc.forEach((p, i) => { const x = 26 + i * 26, y = 33 + (pick === i ? -1 : 0); rc(c, x, y, 22, 18, p[0]); rc(c, x, y, 22, 1, 'rgba(255,255,255,.5)'); if (pick === i) rc(c, x - 1, y - 1, 24, 20, 'rgba(255,240,150,.35)');
+    if (i === 0) { rc(c, x + 5, y + 5, 12, 2, '#2a3a5a'); rc(c, x + 5, y + 5, 3, 8, '#2a3a5a'); rc(c, x + 14, y + 5, 3, 8, '#2a3a5a'); rc(c, x + 9, y + 9, 4, 5, '#f0d070'); }
+    else if (i === 1) { rc(c, x + 9, y + 4, 4, 12, '#d84a4a'); rc(c, x + 5, y + 8, 12, 4, '#d84a4a'); }
+    else { rc(c, x + 5, y + 7, 12, 6, '#fff8e8'); circ(c, x + 7, y + 6, 3, '#fff8e8'); circ(c, x + 11, y + 5, 3, '#fff8e8'); circ(c, x + 15, y + 6, 3, '#fff8e8'); rc(c, x + 6, y + 13, 10, 2, '#c8c0b0'); } });
+  // трибуна
+  rc(c, 100, 60, 24, 30, '#7a4a2a'); rc(c, 98, 58, 28, 4, '#a8794d'); rc(c, 102, 66, 20, 20, '#8f5f3a'); rc(c, 108, 70, 8, 6, '#e0b040');
+  // шарики
+  for (let i = 0; i < 3; i++) { const bx = 6 + i * 6, by = 50 - Math.round(Math.sin(t * 2 + i) * 2) - i * 3; circ(c, bx, by, 3, ['#ff7aa8', '#ffd24d', '#8ad0ea'][i]); rc(c, bx, by + 3, 1, 12, '#ddd'); }
+}
+function stDraw(c, t, ST) {
+  const A = ST.A, s = ST.shots[ST.si];
+  c.clearRect(0, 0, 128, 100); const bg = { bedroom: bgBedroom, kitchen: bgKitchen, street: bgStreet, hall: bgHall }[s.bg]; bg(c, t, ST);
+  const list = Object.keys(A).map((k) => A[k]).filter((a) => a.vis).sort((a, b) => a.y - b.y);
+  c.save(); c.scale(2, 2);
+  list.forEach((a) => {
+    const bob = a.hop ? -Math.abs(Math.sin(ST.t * 9 + a.hop)) * 3 : 0;
+    if (a.pose === 'sleep' || a.pose === 'sit') { c.restore(); drawBedHero(c, t, a, ST); c.save(); c.scale(2, 2); return; }
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(a.x / 2 - 6, a.y / 2 - 1, 12, 2);
+    person(c, a.x / 2, (a.y - 48) / 2 + bob, a.dir, a.fr, a.look);
+    if (a.cap) { const cx = a.x / 2, cy = (a.y - 48) / 2 + bob; c.fillStyle = '#1a1a22'; c.fillRect(cx - 4, cy + 1, 8, 1); c.fillRect(cx - 2, cy, 4, 1); c.fillStyle = '#e0b040'; c.fillRect(cx + 4, cy + 1, 1, 3); }
+  });
+  c.restore();
+  if (s.fg) s.fg(c, t, ST);
+  // конфетти / фейерверк / шапки
+  ST.parts.forEach((p) => { if (p.k === 'conf') { c.fillStyle = p.col; c.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); } else if (p.k === 'cap') { c.fillStyle = '#1a1a22'; c.fillRect(Math.round(p.x) - 3, Math.round(p.y), 7, 1); c.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 1, 5, 1); c.fillStyle = '#e0b040'; c.fillRect(Math.round(p.x) + 3, Math.round(p.y), 1, 2); } });
+  // эмоция
+  if (ST.emote && ST.em < 1.6) { const a = A[ST.sp]; if (a && a.vis) { const yy = a.y - 60 - Math.min(5, ST.em * 10), xx = Math.round(a.x); c.fillStyle = ST.emote === '♥' ? '#ff4f7a' : ST.emote === '…' ? '#9a9aaa' : '#ffd24d'; if (ST.emote === '♥') { rc(c, xx - 3, yy, 2, 1, '#ff4f7a'); rc(c, xx + 1, yy, 2, 1, '#ff4f7a'); rc(c, xx - 4, yy + 1, 8, 2, '#ff4f7a'); rc(c, xx - 3, yy + 3, 6, 1, '#ff4f7a'); rc(c, xx - 1, yy + 4, 2, 1, '#ff4f7a'); } else if (ST.emote === '…') { rc(c, xx - 4, yy + 2, 2, 2, '#9a9aaa'); rc(c, xx, yy + 2, 2, 2, '#9a9aaa'); rc(c, xx + 4, yy + 2, 2, 2, '#9a9aaa'); } else { rc(c, xx - 1, yy, 3, 6, '#ffd24d'); rc(c, xx - 1, yy + 7, 3, 2, '#ffd24d'); } } }
+  // затемнение переходов
+  if (ST.fa > 0) { c.fillStyle = 'rgba(8,6,16,' + Math.min(1, ST.fa).toFixed(2) + ')'; c.fillRect(0, 0, 128, 100); }
+}
+/* герой в кровати */
+function drawBedHero(c, t, a, ST) {
+  const L = a.look, br = Math.round(Math.sin(t * 2) * 0.6);
+  if (a.pose === 'sleep') {
+    circ(c, 27, 53 + br, 5, L.skin); rc(c, 21, 47 + br, 12, 4, L.hair); rc(c, 21, 49 + br, 3, 5, L.hair); rc(c, 24, 53 + br, 3, 1, '#3a2a28'); rc(c, 29, 53 + br, 3, 1, '#3a2a28'); rc(c, 27, 56 + br, 2, 1, '#c88a74');
+    for (let i = 0; i < 3; i++) { const ph = (t * 0.7 + i / 3) % 1; c.fillStyle = 'rgba(255,255,255,' + (1 - ph).toFixed(2) + ')'; c.font = 'bold ' + (5 + i * 2) + 'px monospace'; c.fillText('z', 34 + ph * 14 + i * 3, 44 - ph * 18); }
+  } else {
+    const st = a.stretch ? Math.sin(t * 8) * 0.5 : 0;
+    rc(c, 27, 49, 12, 12, L.shirt); rc(c, 27, 49, 12, 1, 'rgba(255,255,255,.3)');
+    circ(c, 32, 42, 5, L.skin); rc(c, 26, 36, 12, 4, L.hair); rc(c, 26, 38, 3, 5, L.hair); rc(c, 36, 38, 2, 3, L.hair);
+    if (a.eyes) { rc(c, 30, 42, 1, 2, '#3a2a28'); rc(c, 34, 42, 1, 2, '#3a2a28'); } else { rc(c, 29, 43, 3, 1, '#3a2a28'); rc(c, 33, 43, 3, 1, '#3a2a28'); }
+    if (a.stretch) { rc(c, 24, 34 - (st | 0), 3, 14, L.skin); rc(c, 38, 34 + (st | 0), 3, 14, L.skin); rc(c, 31, 46, 3, 2, '#7a3a30'); } else { rc(c, 24, 51, 3, 9, L.skin); rc(c, 39, 51, 3, 9, L.skin); }
+  }
+  if (!ST.fl.bl || ST.fl.bl < 1) { const bl = ST.fl.bl || 0, ox = Math.round(bl * 34), oy = -Math.round(Math.sin(bl * 3.14) * 18); rc(c, 32 + ox, (a.pose === 'sit' ? 58 : 54) + br + oy, 42, 16, '#4a7ac4'); rc(c, 32 + ox, (a.pose === 'sit' ? 58 : 54) + br + oy, 42, 2, '#6a9ae0'); for (let i = 0; i < 4; i++) rc(c, 38 + i * 9 + ox, (a.pose === 'sit' ? 60 : 56) + br + oy, 3, 12, '#3f68a8'); }
+}
+/* ---------- движок ---------- */
+function stPlay(shots, onend) {
+  const wrap = $('stage'); UI.busy = true; S.lock = true;
+  const el = document.createElement('div'); el.id = 'cs';
+  el.innerHTML = '<div id="cs-title"></div><button id="cs-skip">Пропустить ▸▸</button><canvas id="cs-cv"></canvas><div id="cs-box"><div id="cs-name"></div><div id="cs-txt"></div><div id="cs-hint">нажми, чтобы продолжить</div></div><div id="st-ch" class="hidden"></div>';
+  wrap.appendChild(el);
+  const cv = $('cs-cv'), W = 128, H = 100; cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+  const fit = () => { const sw = wrap.clientWidth, sh = wrap.clientHeight; const k = Math.max(1, Math.min(sw / W, sh * 0.52 / H)); cv.style.width = (W * k) + 'px'; cv.style.height = (H * k) + 'px'; };
+  fit(); const onr = () => fit(); window.addEventListener('resize', onr);
+  ST = { shots, si: -1, li: -1, t: 0, A: {}, fl: {}, parts: [], cam: 0, camV: 0, camMax: 0, text: '', n: 0, tw: 0, fa: 1, fd: -1, emote: null, em: 0, sp: 'n', done: false, ch: false, c, el, wait: 0 };
+  const startShot = (i) => {
+    const s = shots[i]; ST.si = i; ST.li = -1; ST.A = {}; ST.fl = {}; ST.parts = []; ST.cam = 0; ST.camV = 0; ST.camMax = 0; ST.t = 0;
+    s.actors.forEach((a) => { ST.A[a.k] = Object.assign({ x: 64, y: 94, dir: 'r', fr: 0, tx: null, spd: 30, vis: true, pose: 'stand' }, a); });
+    $('cs-title').textContent = s.title || ''; $('cs-title').classList.remove('out'); setTimeout(() => { const t = $('cs-title'); t && t.classList.add('out'); }, 2200);
+    $('cs-box').classList.add('hidden'); s.init && s.init(ST); ST.fd = -1; ST.fa = 1; ST.pend = setTimeout(next, 900);
+  };
+  const busyA = () => Object.keys(ST.A).some((k) => ST.A[k].tx != null && Math.abs(ST.A[k].x - ST.A[k].tx) > 0.6) || (ST.camMax && ST.cam < ST.camMax - 1);
+  const typing = () => ST.n < ST.text.length;
+  const nextShot = () => { clearTimeout(ST.pend); ST.fd = 1; ST.pend = setTimeout(() => { if (ST.si + 1 >= shots.length) finish(); else startShot(ST.si + 1); }, 650); };
+  const next = () => {
+    if (!ST || ST.done || ST.ch) return;
+    if (typing()) { ST.n = ST.text.length; $('cs-txt').textContent = ST.text; return; }
+    if (busyA()) { clearTimeout(ST.auto); ST.auto = setTimeout(next, 300); return; }
+    const s = shots[ST.si]; clearTimeout(ST.auto);
+    const cur = s.lines[ST.li];
+    if (cur && cur.choice && !ST.chosen) { showChoice(cur); return; }
+    ST.li++; ST.chosen = false;
+    if (ST.li >= s.lines.length) { $('cs-box').classList.add('hidden'); nextShot(); return; }
+    const l = s.lines[ST.li]; ST.text = l.t; ST.n = 0; ST.sp = l.w; $('cs-box').classList.remove('hidden');
+    $('cs-name').textContent = ST_NAME[l.w] || ''; $('cs-name').className = l.w === 'hero' ? 'h' : ''; ST.emote = l.e || null; ST.em = 0; $('cs-txt').textContent = '';
+    l.a && l.a(ST.A, ST);
+    if (l.auto) ST.auto = setTimeout(() => { if (!typing()) next(); else ST.auto = setTimeout(next, 500); }, l.auto);
+  };
+  const showChoice = (l) => {
+    ST.ch = true; const box = $('st-ch'); $('cs-box').classList.add('hidden'); box.classList.remove('hidden');
+    box.innerHTML = '<div class="stc-h">' + (l.choice.title || 'Выбери') + '</div>' + l.choice.opts.map((o, i) => '<button class="stc" data-i="' + i + '"><span class="stc-i">' + o.ico + '</span><span class="stc-t"><b>' + o.n + '</b><i>' + o.d + '</i></span></button>').join('');
+    box.querySelectorAll('.stc').forEach((b) => { b.onmouseenter = b.ontouchstart = () => { ST.fl.hl = +b.dataset.i; }; b.onclick = (e) => { e.stopPropagation(); const o = l.choice.opts[+b.dataset.i]; ST.fl.hl = +b.dataset.i; box.classList.add('hidden'); ST.ch = false; ST.chosen = true; o.f(ST, shots); next(); }; });
+  };
+  const finish = () => { if (ST.done) return; ST.done = true; window.removeEventListener('resize', onr); cancelAnimationFrame(ST.raf); clearTimeout(ST.pend); clearTimeout(ST.auto); el.remove(); const f = onend; ST = null; UI.busy = false; S.lock = false; save(); f && f(); };
+  el.addEventListener('click', (e) => { if (e.target.id === 'cs-skip') return; next(); });
+  $('cs-skip').onclick = (e) => {
+    e.stopPropagation(); if (ST.ch) return;
+    const ci = shots.findIndex((s) => s.lines.some((l) => l.choice));
+    if (ST.chosen2 || ci < 0 || ST.si > ci) { finish(); return; }
+    if (ST.si === ci) return;
+    clearTimeout(ST.pend); clearTimeout(ST.auto); startShot(ci);
+  };
+  let last = performance.now();
+  const loop = (now) => {
+    if (!ST) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; ST.t += dt; ST.em += dt;
+    const s = shots[ST.si]; const A = ST.A;
+    Object.keys(A).forEach((k) => { const a = A[k]; if (a.tx != null) { const d = a.tx - a.x; if (Math.abs(d) > 0.6) { a.x += Math.sign(d) * Math.min(Math.abs(d), a.spd * dt); a.dir = d > 0 ? 'r' : 'l'; a.fr = ((ST.t * 7) | 0) % 2 + 1; } else { a.x = a.tx; a.tx = null; a.fr = 0; if (a.face) a.dir = a.face; } } });
+    if (ST.camMax && ST.cam < ST.camMax) { ST.cam = Math.min(ST.camMax, ST.cam + ST.camV * dt); Object.keys(A).forEach((k) => { if (A[k].walkCam) A[k].fr = ((ST.t * 7) | 0) % 2 + 1; }); if (ST.cam >= ST.camMax) Object.keys(A).forEach((k) => { if (A[k].walkCam) A[k].fr = 0; }); }
+    s.upd && s.upd(ST, dt);
+    ST.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; }); ST.parts = ST.parts.filter((p) => p.y < 110 && p.y > -10);
+    if (typing()) { ST.tw += dt * 38; while (ST.tw >= 1 && ST.n < ST.text.length) { ST.n++; ST.tw--; } $('cs-txt').textContent = ST.text.slice(0, ST.n); }
+    if (ST.fd > 0) ST.fa = Math.min(1, ST.fa + dt * 2.2); else if (ST.fa > 0) ST.fa = Math.max(0, ST.fa - dt * 1.8);
+    stDraw(c, ST.t, ST); ST.raf = requestAnimationFrame(loop);
+  };
+  startShot(0); ST.raf = requestAnimationFrame(loop);
+  window.__st = { next, ST: () => ST, finish };
+}
+function stBurst(ST, n, kind) { for (let i = 0; i < n; i++) ST.parts.push(kind === 'cap' ? { k: 'cap', x: 20 + Math.random() * 88, y: 80, vx: (Math.random() - 0.5) * 20, vy: -70 - Math.random() * 40, g: 90 } : { k: 'conf', x: Math.random() * 128, y: -4 - Math.random() * 20, vx: (Math.random() - 0.5) * 10, vy: 14 + Math.random() * 20, g: 4, col: ['#ff7aa8', '#ffd24d', '#8ad0ea', '#b99cf0', '#7ad08a'][i % 5] }); }
+/* ---------- сюжет: утро выпуска ---------- */
+function storyShots(replay) {
+  const hero = () => Object.assign({}, PLAYER_LOOK), tch = () => NPCS.find((n) => n.id === 'marat').look;
+  const pickProf = (p) => (ST_, shots) => {
+    S.prof = p; S.edu = S.edu || {}; S.edu[p] = Math.max(S.edu[p] || 0, 1); ST.chosen2 = true; save();
+    const msg = {
+      tech: ['Отличный выбор! Поздравляю, техник. Мастерская уже ждёт тебя дома, а клиенты начнут заходить сами.', 'А если нужно запчастей, заглядывай к Михалычу в магазин.'],
+      doctor: ['Врач! Больница на юго-востоке городка. Доктор Волкова ждёт тебя, а ещё могут вызвать на дом.', 'Смотри внимательнее: жалобы пациентов подскажут диагноз.'],
+      cook: ['Повар! Кафе «Уют» давно ищет помощника. Анна ждёт тебя у плиты, а заказы будут приходить и на дом.', 'Помни: рецепт любит точность, а огонь любит внимание.']
+    }[p];
+    const s = shots[shots.length - 1]; s.lines[0].t = msg[0]; s.lines[1].t = msg[1];
+    if (S.story) { s.lines.push({ w: 'teacher', t: 'Остальные профессии можно освоить позже на курсах, ты теперь в любой момент можешь переучиться.' }); }
+  };
+  return [
+    { title: 'Утро выпуска', bg: 'bedroom', actors: [{ k: 'hero', look: hero(), pose: 'sleep', x: 27, y: 94 }, { k: 'mom', look: MOM_LOOK, x: 140, y: 92, vis: false, dir: 'l' }],
+      init: (ST) => { ST.fl.alarm = true; },
+      lines: [
+        { w: 'n', t: 'Дзынь-дзынь! Будильник надрывается уже десять минут. Но кто-то в кровати спит богатырским сном.', auto: 2600 },
+        { w: 'mom', t: 'Вставай, соня! Сегодня тот самый день!', e: '!', a: (A, ST) => { A.mom.vis = true; ST.fl.door = 1; A.mom.tx = 98; A.mom.spd = 40; ST.fl.alarm = false; } },
+        { w: 'hero', t: '...Ещё пять минуточек...', e: '…', a: (A) => { A.hero.pose = 'sit'; A.hero.eyes = false; } },
+        { w: 'mom', t: 'Никаких минуточек! Выпускной сегодня. Ты уже взрослый, пора становиться специалистом.', e: '!', a: (A, ST) => { A.mom.tx = 80; A.mom.dir = 'l'; ST.fl.bl = 0; const t0 = ST.t; ST.fl.blAnim = t0; } },
+        { w: 'hero', t: 'Ладно, ладно, встаю! Только одеяло верни.', a: (A, ST) => { A.hero.stretch = true; A.hero.eyes = true; ST.fl.bl = 1; } },
+        { w: 'mom', t: 'Умывайся и на кухню. Завтрак остывает!', e: '♥', a: (A) => { A.mom.tx = 140; A.mom.spd = 50; } }
+      ],
+      upd: (ST, dt) => { if (ST.fl.blAnim != null && ST.fl.bl < 1) { ST.fl.bl = Math.min(1, ST.fl.bl + dt * 1.4); } } },
+    { title: 'Завтрак', bg: 'kitchen', actors: [{ k: 'mom', look: MOM_LOOK, x: 28, y: 92, dir: 'r' }, { k: 'hero', look: hero(), x: 84, y: 94, dir: 'l' }],
+      init: (ST) => { },
+      fg: stKitchenFg,
+      lines: [
+        { w: 'mom', t: 'Ешь давай. В колледже сегодня каждому выпускнику выдают направление: на выбор врач, повар или цифровой техник.', a: (A) => { A.mom.tx = 34; A.mom.face = 'r'; } },
+        { w: 'hero', t: 'А если я ошибусь с выбором?', e: '…' },
+        { w: 'mom', t: 'Ничего страшного. Другим профессиям можно научиться потом, на курсах. Все дороги открыты.' },
+        { w: 'mom', t: 'Вот, возьми обед. И немного денег на первое время. Не потрать всё на конфеты!', e: '♥', a: (A, ST) => { ST.fl.bag = 0; ST.fl.bagA = true; }, },
+        { w: 'hero', t: 'Спасибо, мам. Я пошёл!', a: (A) => { A.hero.tx = 84; } }
+      ],
+      upd: (ST, dt) => { if (ST.fl.bagA && ST.fl.bag < 1.2) ST.fl.bag += dt * 0.8; } },
+    { title: 'Дорога в колледж', bg: 'street', actors: [{ k: 'hero', look: hero(), x: 44, y: 94, dir: 'r', walkCam: true }],
+      init: (ST) => { ST.camMax = 300; ST.camV = 34; },
+      lines: [
+        { w: 'n', t: 'Утро в городке. Булочная уже пахнет, фонари ещё не погасли.', auto: 2300 },
+        { w: 'hero', t: 'Сердце колотится, как будто экзамен сдавать.', e: '…', auto: 2600 },
+        { w: 'hero', t: 'Все наши уже, наверное, там. Надо идти быстрее.', auto: 2800 }
+      ],
+      upd: (ST) => { if (ST.cam >= ST.camMax - 2 && ST.A.hero.tx == null && !ST.fl.enter) { ST.fl.enter = 1; ST.A.hero.tx = 100; ST.A.hero.walkCam = false; } } },
+    { title: 'Колледж. Выпускной', bg: 'hall', actors: [
+        { k: 'teacher', look: tch(), x: 108, y: 92, dir: 'l' }, { k: 'g1', look: GRAD_LOOKS[0], x: 22, y: 96, dir: 'r', cap: true }, { k: 'g2', look: GRAD_LOOKS[1], x: 40, y: 98, dir: 'r', cap: true }, { k: 'g3', look: GRAD_LOOKS[2], x: 78, y: 96, dir: 'l', cap: true },
+        { k: 'hero', look: hero(), x: -10, y: 94, dir: 'r', cap: true, tx: 60 }],
+      init: (ST) => { },
+      lines: [
+        { w: 'teacher', t: 'Поздравляю, выпускники! Вы закончили колледж. Но я скажу честно: настоящая учёба начинается сейчас.', e: '!' },
+        { w: 'teacher', t: 'Городку нужны люди. Техники, чтобы всё работало. Врачи, чтобы все были здоровы. Повара, чтобы никто не остался голодным.', a: (A) => { A.g1.hop = 1; A.g3.hop = 2; } },
+        { w: 'teacher', t: 'Сегодня каждый получает направление. Выбирай то, что тебе по душе. Остальное освоишь на курсах.', e: '!',
+          choice: { title: 'Твоё направление', opts: [
+            { ico: '🔧', n: 'Цифровой техник', d: 'Мастерская у тебя дома. Клиенты приходят сами, а ещё можно ходить по городу.', f: pickProf('tech') },
+            { ico: '🩺', n: 'Врач', d: 'Новая больница, приём пациентов и вызовы на дом.', f: pickProf('doctor') },
+            { ico: '🍳', n: 'Повар', d: 'Кафе «Уют»: заказы у плиты и доставка по городку.', f: pickProf('cook') }] } }
+      ],
+      fg: null, upd: (ST) => { if (ST.fl.hl == null) ST.fl.hl = -1; } },
+    { title: 'Направление', bg: 'hall', actors: [{ k: 'teacher', look: tch(), x: 100, y: 92, dir: 'l' }, { k: 'hero', look: hero(), x: 56, y: 94, dir: 'r', cap: true }, { k: 'g1', look: GRAD_LOOKS[0], x: 18, y: 96, dir: 'r', cap: true, hop: 1 }, { k: 'g2', look: GRAD_LOOKS[1], x: 34, y: 98, dir: 'r', cap: true, hop: 2 }, { k: 'g3', look: GRAD_LOOKS[2], x: 82, y: 98, dir: 'l', cap: true, hop: 3 }],
+      init: (ST) => { stBurst(ST, 50, 'conf'); setTimeout(() => ST && stBurst(ST, 4, 'cap'), 1400); },
+      fg: (c, t, ST) => { const y = 60 - Math.round(Math.sin(t * 3) * 1); rc(c, 60, y, 14, 9, '#fff8e8'); rc(c, 60, y, 14, 1, '#fff'); rc(c, 60, y + 8, 14, 1, '#c8b898'); rc(c, 66, y, 2, 9, '#c8584a'); circ(c, 67, y + 4, 2, '#e0b040'); },
+      lines: [{ w: 'teacher', t: '', e: '♥' }, { w: 'teacher', t: '' }, { w: 'hero', t: 'Спасибо! Я не подведу.', e: '♥', a: (A, ST) => { stBurst(ST, 6, 'cap'); } }],
+      upd: (ST, dt) => { if (ST.t > 0.2 && Math.random() < dt * 4) ST.parts.push({ k: 'conf', x: Math.random() * 128, y: -3, vx: (Math.random() - 0.5) * 10, vy: 16 + Math.random() * 16, g: 4, col: ['#ff7aa8', '#ffd24d', '#8ad0ea', '#b99cf0', '#7ad08a'][(Math.random() * 5) | 0] }); } }
+  ];
+}
+function storyEnd() {
+  const p = S.prof || 'tech'; S.tut = 1; S.story = 1; migrateProf();
+  const tgt = { tech: 'home', doctor: 'hospital', cook: 'cafe' }[p]; const b = BLD.find((x) => x.id === tgt);
+  if (!S.jobs) S.jobs = {};
+  fade(() => { loadMap('town', b.x + b.dx, b.y + b.h, 'd'); save(); setTimeout(() => storyTips(p), 300); });
+}
+function storyTips(p) {
+  const t = {
+    tech: ['Мастерская', 'Твой дом одновременно и мастерская. Жёлтый «!» над жителем значит, что у него сломана техника. К тебе в мастерскую тоже будут заходить клиенты.'],
+    doctor: ['Больница', 'Это твоё рабочее место. Пациенты заходят на приём, а красный крест над жителем значит вызов на дом. Журнал покажет всё, что ждёт.'],
+    cook: ['Кафе «Уют»', 'У плиты тебя ждёт Анна. Заказы приходят в кафе, а ещё жители заказывают еду домой. Они отмечены значком кастрюли.']
+  }[p];
+  say(t[0], t[1] + ' Кнопка с книжкой сверху открывает твой журнал.', [{ t: 'Понятно', cls: 'go' }]);
+}
+function intro() { stPlay(storyShots(false), storyEnd); }
+function replayStory() { closeSheet && closeSheet(); setTimeout(() => stPlay(storyShots(true), storyEnd), 80); }
+boot();
 
 
 </script>
