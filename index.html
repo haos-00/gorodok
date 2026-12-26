@@ -173,6 +173,9 @@ html,body{height:100dvh}
 .pcard{border-color:#9aa8e0}.pcard:active{background:#e6ecff}
 #buyc{position:absolute;inset:0;z-index:120;background:rgba(10,12,34,.7);display:flex;align-items:center;justify-content:center;padding:20px}.bc{background:#fff;border:3px solid #2a3470;border-radius:18px;box-shadow:0 6px 0 #2a3470;padding:16px;width:100%;max-width:320px;text-align:center}.bc-p{display:flex;justify-content:center;margin-bottom:8px;min-height:60px;align-items:center}.bc-p canvas,.bc-p img{max-height:90px;image-rendering:pixelated}.bc-n{font:400 18px 'Russo One'}.bc-s{margin:6px 0 12px;color:#5f6a96;font-size:14px}.bc-b{display:flex;flex-direction:column;gap:8px}
 .pd button{min-width:76px;height:76px;border-radius:20px;font-size:30px;background:#3a2c6a;border-color:#8a76d8}.pd.lr button{height:104px;font-size:26px}.pd.dp{grid-template-columns:84px 84px 84px;grid-template-rows:80px 80px;width:276px}.pd.tt button{min-width:64px;height:72px}#mg{touch-action:none}
+.pxi{width:1.15em;height:1.15em;image-rendering:pixelated;vertical-align:-.22em;pointer-events:none}.btn .pxi,.nb .pxi{vertical-align:middle}
+#mg-hud{position:absolute;right:3px;top:3px;bottom:3px;width:32%;display:flex;flex-direction:column;justify-content:space-between;padding:6px 0 10px;pointer-events:none;color:#e8d8ff;font:400 12px 'Russo One',sans-serif;text-align:center}#mg-hud span{display:block}#mg-hud span:nth-child(2){margin-top:auto}#mg-hud b{display:block;font-size:26px;color:#fff;margin:2px 0 16px}
+#pf-sc{position:relative}.pmsg{position:absolute;left:50%;top:10%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;font:400 20px 'Russo One',sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35);animation:pm 1.2s ease-out forwards;white-space:nowrap;pointer-events:none}.pmsg.ok{background:#17a05a}.pmsg.no{background:#d83a3a}@keyframes pm{0%{transform:translate(-50%,10px) scale(.7);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}#pf-bub{position:absolute;left:50%;top:6%;max-width:46%;background:#fff;border:3px solid #2a3470;border-radius:12px;padding:5px 10px;font:700 14px 'IBM Plex Sans';color:#1d2340;pointer-events:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14183a"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -831,6 +834,26 @@ function person(c, x, y, dir, fr, p) { c.save(); c.translate(x, y - 7); c.scale(
 
 /* ===== Пиксельные персонажи (авто-обводка) ===== */
 let _pxT = null, _pxO = null;
+
+const PR8 = {
+  duck: ['...yy...', '..yyyy..', '..kyyoo.', '..yyyy..', '.yyyyyy.', 'yyyyyyyy', '.yyyyyy.', '..yyyy..'],
+  skull: ['.wwwwww.', 'wwwwwwww', 'wkkwwkkw', 'wkkwwkkw', 'wwwkkwww', '.wwwwww.', '.wkwkwk.', '..kwkwk.'],
+  flower: ['...pp...', '.pppppp.', '.ppyypp.', '..pyyp..', '.pppppp.', '...gg...', '..ggg...', '...gg...'],
+  paw: ['.n..n...', 'nnn.nnn.', '.n..n...', '..nnnn..', '.nnnnnn.', '.nnnnnn.', '..n..n..', '........'],
+  rose: ['..rrr...', '.rRrrr..', '.rrRrr..', '..rrr...', '...g....', '..gg.g..', '...ggg..', '...g....'],
+  zero: ['.oooooo.', 'oo....oo', 'o......o', 'o......o', 'o......o', 'o......o', 'oo....oo', '.oooooo.'],
+  two: ['.rrrrr..', 'rr...rr.', '.....rr.', '....rr..', '...rr...', '..rr....', '.rr.....', 'rrrrrrr.'],
+  smile: ['..kkkk..', '.kyyyyk.', 'kyykkyyk', 'kyyyyyyk', 'kykyyykk', 'kykkkkyk', '.kyyyyk.', '..kkkk..'],
+  frog: ['.gg..gg.', 'gwwggwwg', 'gwkggkwg', 'gggggggg', 'gGggggGg', 'gggrrggg', '.gggggg.', '..g..g..'],
+  heart: ['........', '.rr..rr.', 'rrrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..', '...rr...', '........'],
+  cat: ['k......k', 'kk....kk', 'kkkkkkkk', 'kgkkkkgk', 'kkkppkkk', 'kkkkkkkk', '.kkkkkk.', '........'],
+  rocket: ['...ww...', '..wwww..', '..wbbw..', '..wwww..', '.rwwwwr.', '.rwwwwr.', '..yyyy..', '...yy...'],
+  mush: ['..rrrr..', '.rwrrwr.', 'rrrrrwrr', 'rwrrrrrr', '.wwwwww.', '...ww...', '...ww...', '..wwww..'],
+  wave: ['........', '........', '.bb..bb.', 'b..bb..b', '........', '.bb..bb.', 'b..bb..b', '........'],
+  bunny: ['.ww..ww.', '.wp..pw.', '.wwwwww.', 'wwkwwkww', 'wwwppwww', '.wwwwww.', '..wwww..', '...bb...']
+};
+const PRNAMES = [['none', 'Без принта'], ['ribs', 'Скелет'], ['stripes', 'Полоски'], ['sport', 'Спорт-полосы'], ['logo', 'Значок'], ['star', 'Звезда'], ['pocket', 'Карман'], ['duck', 'Утёнок'], ['skull', 'Череп'], ['flower', 'Цветок'], ['paw', 'Лапка'], ['rose', 'Роза'], ['zero', 'Номер 0'], ['two', 'Номер 2'], ['smile', 'Смайл'], ['frog', 'Лягушка'], ['heart', 'Сердце'], ['cat', 'Кот'], ['rocket', 'Ракета'], ['mush', 'Гриб'], ['wave', 'Волны'], ['bunny', 'Зайка']];
+function drawPR8(R, name, x, y) { const m = PR8[name]; if (!m) return; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const ch = m[j][i]; if (ch !== '.') R(x + i, y + j, 1, 1, PXP[ch] || '#fff'); } }
 function personHD(c, dir, fr, p) {
   if (!_pxT) { _pxT = document.createElement('canvas'); _pxT.width = 32; _pxT.height = 64; _pxO = document.createElement('canvas'); _pxO.width = 32; _pxO.height = 64; }
   const t = _pxT.getContext('2d'); t.clearRect(0, 0, 32, 64);
@@ -845,7 +868,7 @@ function personHD(c, dir, fr, p) {
   const row = (y, x0, x1, col) => R(x0, y, x1 - x0 + 1, 1, col);
   const disc = (cx, cy, r, col) => { for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r + 0.5 - y * y)); row(cy + y, cx - w, cx + w, col); } };
   const sk2 = shade(sk, -28), hs = shade(hc, -26), hl = shade(hc, 28), sh2 = shade(shirt, -24), PL = shade(pants, -24);
-  const long = (top === 'hoodie' || top === 'jacket' || top === 'sweater' || top === 'shirt');
+  const long = (top === 'hoodie' || top === 'jacket' || top === 'sweater' || top === 'shirt' || top === 'longtee');
   const dy = bob;
   // ---------- задний слой волос ----------
   const hairBack = () => {
@@ -870,7 +893,7 @@ function personHD(c, dir, fr, p) {
       else if (bot === 'shorts') { R(11, 55 + l0, 4, 4 - l0, sk); R(17, 55 + r0, 4, 4 - r0, sk); Rs(10, 51, 6, 5 + l0, pants); Rs(16, 51, 6, 5 + r0, pants); }
       else { const w = bot === 'baggy' ? 6 : 5, o = bot === 'baggy' ? 0 : 1; Rs(10 + o, 51, w, 8 + l0, pants); Rs(16, 51, w, 8 + r0, pants); R(15 + (bot === 'baggy' ? 0 : 0), 53, 1, 5, PL); }
       Rs(9, 59 + l0, 7, 3 - l0, shoe, 30); Rs(16, 59 + r0, 7, 3 - r0, shoe, 30);
-      R(10, 59 + l0, 3, 1, shade(shoe, 40)); R(17, 59 + r0, 3, 1, shade(shoe, 40));
+      R(10, 59 + l0, 3, 1, shade(shoe, 40)); R(17, 59 + r0, 3, 1, shade(shoe, 40)); R(11, 60 + l0, 1, 1, '#f4f0e6'); R(13, 60 + l0, 1, 1, '#f4f0e6'); R(18, 60 + r0, 1, 1, '#f4f0e6'); R(20, 60 + r0, 1, 1, '#f4f0e6'); R(9, 61 + l0, 7, 1, shade(shoe, -50)); R(16, 61 + r0, 7, 1, shade(shoe, -50));
     } else {
       const sw = A * 3 * Sg;
       const leg = (x, col, dark) => {
@@ -903,10 +926,15 @@ function personHD(c, dir, fr, p) {
     if (top === 'hoodie') { R(tx, 50, tw, 2, sh2); if (!side) { R(tx + 2, 46, tw - 4, 4, shade(shirt, -14)); R(tx + 3, 41, 1, 4, '#e8e0d0'); R(tx + tw - 4, 41, 1, 4, '#e8e0d0'); R(tx + 1, 39, tw - 2, 2, sh2); } }
     if (top === 'jacket') { if (!side) { R(14, ty, 4, 12, p.inner || '#e8e0d0'); R(15, ty, 1, 12, shade(shirt, -40)); R(tx, 50, tw, 2, sh2); R(tx, ty, 3, 3, shade(shirt, 20)); R(tx + tw - 3, ty, 3, 3, shade(shirt, 10)); } }
     if (top === 'sweater') { R(tx, 50, tw, 2, sh2); R(tx + 2, ty, tw - 4, 1, sh2); for (let i = 0; i < 4; i++) R(tx + 1 + i * 3, 43, 1, 6, shade(shirt, -10)); }
+    if (top === 'polo' && !side && !back) { R(12, ty, 3, 2, shade(shirt, 40)); R(17, ty, 3, 2, shade(shirt, 40)); R(15, ty + 1, 2, 5, shade(shirt, -14)); R(15, ty + 2, 2, 1, '#f0ead8'); R(15, ty + 4, 2, 1, '#f0ead8'); }
+    if ((top === 'tee' || top === 'longtee') && !side && !back) { R(13, ty, 6, 1, sk2); R(14, ty + 1, 4, 1, sk2); }
     if (top === 'shirt' && !side) { R(15, 41, 2, 11, shade(shirt, 22)); [43, 45, 47, 49].forEach((y) => R(15, y, 2, 1, '#e8e0d0')); R(12, ty, 3, 2, '#f0ead8'); R(17, ty, 3, 2, '#f0ead8'); }
     if (!side && !back) {
       if (prt === 'ribs') { R(15, 42, 2, 8, '#f2f0e8'); [43, 45, 47].forEach((y) => R(12, y, 8, 1, '#f2f0e8')); R(15, 41, 2, 1, '#f2f0e8'); }
       if (prt === 'stripes') for (let y = 43; y < 51; y += 3) R(tx + 1, y, tw - 2, 1, shade(shirt, 36));
+      if (prt === 'sport') { R(tx + 1, 43, tw - 2, 2, '#f4f0e6'); R(tx + 1, 46, tw - 2, 1, '#f2d060'); R(tx + 1, 48, tw - 2, 2, '#f4f0e6'); }
+      if (prt === 'pocket') { R(tx + 7, 44, 4, 4, shade(shirt, -14)); R(tx + 7, 44, 4, 1, shade(shirt, 24)); R(tx + 8, 45, 2, 1, shade(shirt, -30)); }
+      if (PR8[prt]) drawPR8(R, prt, 12, 42);
       if (prt === 'logo') { R(12, 43, 3, 3, '#f0ead8'); R(13, 44, 1, 1, shirt); }
       if (prt === 'star') { R(15, 43, 2, 5, '#f2d060'); R(13, 45, 6, 1, '#f2d060'); R(14, 44, 4, 3, '#f2d060'); }
     }
@@ -939,7 +967,7 @@ function personHD(c, dir, fr, p) {
       if (fE === 2) { R(x - 1, 34, 1, 1, D); R(x, 33, 2, 1, D); R(x + 2, 34, 1, 1, D); }
       else if (fE === 3) { R(x - 1, 34, 4, 1, D); R(x - 1, 33, 4, 1, sk2); }
       else if (fE === 1) { R(x, 34, 2, 2, E); R(x - 1, 34, 1, 1, D); R(x + 2, 34, 1, 1, D); R(x, 34, 1, 1, '#fff'); }
-      else { R(x, 33, 2, 3, E); R(x, 33, 1, 1, '#fff'); R(x, 35, 2, 1, shade(E, -30)); }
+      else { R(x, 33, 2, 3, E); R(x, 33, 1, 1, '#fff'); R(x, 35, 2, 1, shade(E, -30)); R(x - 1, 32, 4, 1, D); R(x + 1, 34, 1, 1, shade(E, 40)); }
       // брови
       const by = fB === 2 ? 30 : 31;
       if (fB === 1) { const l = i === 0; R(x - 1, by + (l ? 0 : 1), 2, 1, hs); R(x + 1, by + (l ? 1 : 0), 2, 1, hs); }
@@ -1864,27 +1892,27 @@ function hsh(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>
 
 const BLD = [
   { id: 'home', gable: true, x: 4, y: 9, w: 5, h: 4, dx: 2, to: 'home', roof: '#d9574f', roofHi: '#ee7a70', roofLo: '#a63a37', trim: '#f3e3c3', wall: '#f5dfae', wallLo: '#e8cf96', awn1: '#e8584b', awn2: '#fff3d6', door: '#6b9bd9', wins: [0, 4], chimney: 3, sign: 'МОЙ ДОМ', signBg: '#fff3d6', glow: true },
-  { id: 'cafe', gable: true, x: 11, y: 9, w: 5, h: 4, dx: 2, to: 'cafe', roof: '#e0a92a', roofHi: '#f4c95a', roofLo: '#b0801a', trim: '#fff3d6', wall: '#f3c9d4', wallLo: '#e5b3c1', awn1: '#2f9e8f', awn2: '#fff3d6', door: '#b77a47', wins: [0, 4], chimney: 1, sign: 'КАФЕ', signBg: '#2f9e8f', signFg: '#fff3d6' },
-  { id: 'shop', gable: true, x: 21, y: 9, w: 6, h: 4, dx: 2, to: 'shop', roof: '#3f7fc4', roofHi: '#6aa3e0', roofLo: '#27568f', trim: '#fff3d6', wall: '#e8e0cf', wallLo: '#d4caae', awn1: '#e8584b', awn2: '#fff3d6', door: '#4a6a8a', wins: [0, 4, 5], sign: 'ДЕТАЛИ', signBg: '#ffd24d', signFg: '#4a2e22', chimney: 4 },
-  { id: 'nurlan', x: 29, y: 9, w: 4, h: 4, dx: 1, to: 'nurlan', roof: '#7a58b0', roofHi: '#a083d4', roofLo: '#563c85', trim: '#e9dff6', wall: '#c9d9ee', wallLo: '#b2c6e0', awn1: '#7a58b0', awn2: '#fff3d6', door: '#3d3a4a', wins: [3], glow: true },
+  { id: 'cafe', gable: true, x: 12, y: 9, w: 5, h: 4, dx: 2, to: 'cafe', roof: '#e0a92a', roofHi: '#f4c95a', roofLo: '#b0801a', trim: '#fff3d6', wall: '#f3c9d4', wallLo: '#e5b3c1', awn1: '#2f9e8f', awn2: '#fff3d6', door: '#b77a47', wins: [0, 4], chimney: 1, sign: 'КАФЕ', signBg: '#2f9e8f', signFg: '#fff3d6' },
+  { id: 'shop', gable: true, x: 22, y: 9, w: 6, h: 4, dx: 2, to: 'shop', roof: '#3f7fc4', roofHi: '#6aa3e0', roofLo: '#27568f', trim: '#fff3d6', wall: '#e8e0cf', wallLo: '#d4caae', awn1: '#e8584b', awn2: '#fff3d6', door: '#4a6a8a', wins: [0, 4, 5], sign: 'ДЕТАЛИ', signBg: '#ffd24d', signFg: '#4a2e22', chimney: 4 },
+  { id: 'nurlan', x: 31, y: 9, w: 4, h: 4, dx: 1, to: 'nurlan', roof: '#7a58b0', roofHi: '#a083d4', roofLo: '#563c85', trim: '#e9dff6', wall: '#c9d9ee', wallLo: '#b2c6e0', awn1: '#7a58b0', awn2: '#fff3d6', door: '#3d3a4a', wins: [3], glow: true },
   { id: 'college', gable: true, x: 4, y: 23, w: 9, h: 5, dx: 4, to: 'college', roof: '#3f8f6a', roofHi: '#69b890', roofLo: '#2b6b4e', trim: '#f3e3c3', wall: '#efe2c0', wallLo: '#dccd9f', awn1: '#2b6b4e', awn2: '#fff3d6', door: '#8c5a31', wins: [1, 2, 6, 7], sign: 'КОЛЛЕДЖ', signBg: '#2b6b4e', signFg: '#fff3d6', chimney: 7 },
-  { id: 'pcclub', gable: true, x: 3, y: 34, w: 8, h: 6, dx: 3, to: 'pcclub', roof: '#4a3a8a', roofHi: '#7a66c4', roofLo: '#2e2260', trim: '#cfc4ff', wall: '#3a3556', wallLo: '#2c2845', awn1: '#ff5d9a', awn2: '#58e0ff', door: '#2a2a3a', wins: [1, 2, 5, 6], sign: 'ПК-КЛУБ', signBg: '#1a1230', signFg: '#58e0ff', glow: true, chimney: 6 },
-  { id: 'hospital', gable: true, x: 31, y: 34, w: 7, h: 6, dx: 3, to: 'hospital', roof: '#3f9ab0', roofHi: '#6cc4d8', roofLo: '#27707f', trim: '#ffffff', wall: '#f2f4f5', wallLo: '#d8dde0', awn1: '#d84a4a', awn2: '#ffffff', door: '#6aa8c8', wins: [1, 2, 4, 5], sign: 'БОЛЬНИЦА', signBg: '#ffffff', signFg: '#d84a4a', glow: true },
-  { id: 'pharmacy', gable: true, x: 12, y: 34, w: 5, h: 5, dx: 2, to: 'pharmacy', roof: '#3a9a6a', roofHi: '#62c490', roofLo: '#256a46', trim: '#ffffff', wall: '#eef6f0', wallLo: '#d2e2d8', awn1: '#2f9e5a', awn2: '#ffffff', door: '#7a9a8a', wins: [1, 3], sign: 'АПТЕКА', signBg: '#ffffff', signFg: '#2f9e5a', glow: true },
-  { id: 'bakery', gable: true, x: 24, y: 34, w: 5, h: 5, dx: 2, to: 'bakery', roof: '#c8843a', roofHi: '#e8a860', roofLo: '#8f5a22', trim: '#fff3d6', wall: '#f6e2b8', wallLo: '#e6cc98', awn1: '#d8584a', awn2: '#fff3d6', door: '#7a4a2a', wins: [1, 3], sign: 'ПЕКАРНЯ', signBg: '#4a2c14', signFg: '#ffd88a', glow: true },
-  { id: 'service', gable: true, x: 35, y: 9, w: 4, h: 4, dx: 1, to: 'service', roof: '#4a5a8a', roofHi: '#7a8cc0', roofLo: '#2e3a5e', trim: '#e0e8ff', wall: '#c8d0e0', wallLo: '#aeb8cc', awn1: '#4f7fb5', awn2: '#fff3d6', door: '#3a4a6a', wins: [2], sign: 'СЕРВИС', signBg: '#1a2236', signFg: '#58e0ff', glow: true },
-  { id: 'kasym', x: 27, y: 24, w: 4, h: 4, dx: 1, to: 'kasym', roof: '#a9683f', roofHi: '#c98a5f', roofLo: '#7d4a2a', trim: '#f3e3c3', wall: '#f0d9a8', wallLo: '#dfc48b', awn1: '#8c5a31', awn2: '#fff3d6', door: '#4f8a6a', wins: [3], chimney: 2 },
-  { id: 'saule', x: 34, y: 24, w: 4, h: 4, dx: 1, to: 'saule', roof: '#df6d9a', roofHi: '#f396b9', roofLo: '#b04a75', trim: '#fff3d6', wall: '#d9efe0', wallLo: '#bddfc9', awn1: '#df6d9a', awn2: '#fff3d6', door: '#f3c64f', wins: [3], glow: true }
+  { id: 'pcclub', gable: true, x: 2, y: 34, w: 8, h: 6, dx: 3, to: 'pcclub', roof: '#4a3a8a', roofHi: '#7a66c4', roofLo: '#2e2260', trim: '#cfc4ff', wall: '#3a3556', wallLo: '#2c2845', awn1: '#ff5d9a', awn2: '#58e0ff', door: '#2a2a3a', wins: [1, 2, 5, 6], sign: 'ПК-КЛУБ', signBg: '#1a1230', signFg: '#58e0ff', glow: true, chimney: 6 },
+  { id: 'hospital', gable: true, x: 32, y: 34, w: 7, h: 6, dx: 3, to: 'hospital', roof: '#3f9ab0', roofHi: '#6cc4d8', roofLo: '#27707f', trim: '#ffffff', wall: '#f2f4f5', wallLo: '#d8dde0', awn1: '#d84a4a', awn2: '#ffffff', door: '#6aa8c8', wins: [1, 2, 4, 5], sign: 'БОЛЬНИЦА', signBg: '#ffffff', signFg: '#d84a4a', glow: true },
+  { id: 'pharmacy', gable: true, x: 24, y: 34, w: 5, h: 5, dx: 2, to: 'pharmacy', roof: '#3a9a6a', roofHi: '#62c490', roofLo: '#256a46', trim: '#ffffff', wall: '#eef6f0', wallLo: '#d2e2d8', awn1: '#2f9e5a', awn2: '#ffffff', door: '#7a9a8a', wins: [1, 3], sign: 'АПТЕКА', signBg: '#ffffff', signFg: '#2f9e5a', glow: true },
+  { id: 'bakery', gable: true, x: 13, y: 34, w: 5, h: 5, dx: 2, to: 'bakery', roof: '#c8843a', roofHi: '#e8a860', roofLo: '#8f5a22', trim: '#fff3d6', wall: '#f6e2b8', wallLo: '#e6cc98', awn1: '#d8584a', awn2: '#fff3d6', door: '#7a4a2a', wins: [1, 3], sign: 'ПЕКАРНЯ', signBg: '#4a2c14', signFg: '#ffd88a', glow: true },
+  { id: 'service', gable: true, x: 39, y: 9, w: 4, h: 4, dx: 1, to: 'service', roof: '#4a5a8a', roofHi: '#7a8cc0', roofLo: '#2e3a5e', trim: '#e0e8ff', wall: '#c8d0e0', wallLo: '#aeb8cc', awn1: '#4f7fb5', awn2: '#fff3d6', door: '#3a4a6a', wins: [2], sign: 'СЕРВИС', signBg: '#1a2236', signFg: '#58e0ff', glow: true },
+  { id: 'kasym', x: 28, y: 24, w: 4, h: 4, dx: 1, to: 'kasym', roof: '#a9683f', roofHi: '#c98a5f', roofLo: '#7d4a2a', trim: '#f3e3c3', wall: '#f0d9a8', wallLo: '#dfc48b', awn1: '#8c5a31', awn2: '#fff3d6', door: '#4f8a6a', wins: [3], chimney: 2 },
+  { id: 'saule', x: 38, y: 24, w: 4, h: 4, dx: 1, to: 'saule', roof: '#df6d9a', roofHi: '#f396b9', roofLo: '#b04a75', trim: '#fff3d6', wall: '#d9efe0', wallLo: '#bddfc9', awn1: '#df6d9a', awn2: '#fff3d6', door: '#f3c64f', wins: [3], glow: true }
 ];
 
 function makeTown() {
-  const W = 40, H = 46, g = [];
+  const W = 46, H = 46, g = [];
   for (let y = 0; y < H; y++) { g.push([]); for (let x = 0; x < W; x++) g[y].push('g'); }
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = v; };
   const rect = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, v); };
   // улицы
-  rect(0, 14, 39, 15, 'c'); rect(0, 29, 39, 30, 'c'); rect(19, 14, 20, 30, 'c'); rect(19, 31, 20, 40, 'c');
-  rect(1, 13, 38, 13, 's'); rect(1, 16, 38, 16, 's'); rect(1, 28, 38, 28, 's'); rect(1, 31, 38, 31, 's'); rect(1, 41, 38, 41, 's'); rect(4, 40, 13, 40, 's'); rect(29, 40, 37, 40, 's'); rect(14, 40, 28, 40, 's');
+  rect(0, 14, W - 1, 15, 'c'); rect(0, 29, W - 1, 30, 'c'); rect(19, 14, 20, 30, 'c'); rect(19, 31, 20, 40, 'c');
+  rect(1, 13, W - 2, 13, 's'); rect(1, 16, W - 2, 16, 's'); rect(1, 28, W - 2, 28, 's'); rect(1, 31, W - 2, 31, 's'); rect(1, 41, W - 2, 41, 's'); rect(4, 40, 13, 40, 's'); rect(29, 40, W - 2, 40, 's'); rect(14, 40, 28, 40, 's');
   // площадь с мозаикой
   rect(13, 18, 26, 26, 's');
   for (let y = 18; y <= 26; y++) for (let x = 13; x <= 26; x++) { const d = Math.abs(x - 19.5) + Math.abs(y - 22.5); if (d >= 3 && d <= 5.5) set(x, y, 'm'); }
@@ -1905,7 +1933,7 @@ function makeTown() {
   const pn = (x, y) => add('pine', x, y);
   // лес по периметру
   for (let x = 0; x < W; x++) { hsh(x, 1) > 0.5 ? pn(x, 0) : tr(x, 0); if (hsh(x, 2) > 0.3) (hsh(x, 3) > 0.5 ? tr : pn)(x, 2); }
-  for (let y = 4; y < H - 2; y += 2) { if (hsh(1, y) > 0.15) tr(0, y); if (hsh(2, y) > 0.5) pn(1, y); if (hsh(5, y) > 0.15) tr(39, y); if (hsh(6, y) > 0.5) pn(38, y); }
+  for (let y = 4; y < H - 2; y += 2) { if (hsh(1, y) > 0.15) tr(0, y); if (hsh(2, y) > 0.5) pn(1, y); if (hsh(5, y) > 0.15) tr(W - 1, y); if (hsh(6, y) > 0.5) pn(W - 2, y); }
   for (let x = 0; x < W; x++) { hsh(x, 43) > 0.5 ? pn(x, 43) : tr(x, 43); if (hsh(x, 44) > 0.5) tr(x, 44); if (hsh(x, 45) > 0.3) pn(x, 45); }
   // луг за северными домами: огороды, заборы, сад
   [[3, 6], [9, 5], [31, 5], [35, 6]].forEach((p) => { add('veg', p[0], p[1]); add('fence_h', p[0], p[1] + 1); add('fence_h', p[0] + 1, p[1] + 1); });
@@ -1913,7 +1941,7 @@ function makeTown() {
   for (let x = 4; x <= 34; x += 3) if (x < 15 || x > 24) { if (hsh(x, 5) > 0.45) tr(x, 3 + ((hsh(x, 6) * 2) | 0)); }
   add('well', 14, 4); add('bench', 17, 6); add('bench', 22, 6); add('flowerbed', 16, 3); add('flowerbed', 21, 3); add('barrel', 24, 4); add('crates', 25, 5); add('signpost', 18, 8, {});
   // фасадная линия севера: клумбы, фонари, бочки
-  add('lamp', 3, 12, { street: true }); add('lamp', 39, 13, { street: true }); add('lamp', 10, 12, { street: true }); add('lamp', 16, 12, { street: true }); add('lamp', 21, 12, { street: true }); add('lamp', 29, 12, { street: true });
+  add('lamp', 3, 12, { street: true }); add('lamp', 44, 13, { street: true }); add('lamp', 10, 12, { street: true }); add('lamp', 16, 12, { street: true }); add('lamp', 21, 12, { street: true }); add('lamp', 29, 12, { street: true });
   add('mailbox', 9, 12); add('flowerbed', 17, 12); add('bush_f', 3, 11); add('bush', 10, 11); add('bush_f', 29, 11); add('barrel', 28, 12); add('gnome', 30, 12);
   add('tree_b', 17, 9); add('tree_w', 2, 9); add('tree', 29, 9); add('pine', 10, 9);
   // улица
@@ -1930,9 +1958,14 @@ function makeTown() {
   add('bush_f', 30, 15); add('tree', 29, 17); add('tree_b', 37, 25); add('rock', 28, 18); add('bush', 34, 25); add('bush_f', 32, 26); add('rock', 38, 19); add('bench', 28, 22); add('tree', 36, 15);
   // южные дома
   add('bush', 14, 27); add('bush_f', 25, 27); add('barrel', 31, 27); add('crates', 37, 27); add('flowerbed', 31, 25); add('tree', 38, 25); add('bush', 13, 24);
+  // восток: перелески и клумбы
+  [[42, 8], [44, 10], [42, 19], [44, 22], [41, 33], [43, 37], [42, 26]].forEach((p) => (hsh(p[0], p[1]) > 0.4 ? tr : pn)(p[0], p[1])); add('bush_f', 41, 14); add('flowerbed', 42, 12); add('bench', 41, 17);
   // клуб
   [4, 15, 25, 35].forEach((x) => add('lamp', x, 31, { street: true })); [4, 15, 25].forEach((x) => add('lamp', x, 41, { street: true }));
   add('bench', 14, 33); add('bush', 2, 32); add('bush_f', 14, 36); add('flowerbed', 15, 34); add('bush', 23, 33); add('bench', 26, 33); add('signpost', 17, 32); add('bush', 3, 40); add('bush_f', 12, 40); add('mailbox', 13, 39); add('lamp', 29, 40); add('flowerbed', 15, 38); add('flowerbed', 27, 38); add('lamp', 21, 40); add('bench', 24, 40); add('tree', 39, 8); add('lamp', 37, 40); add('flowerbed', 31, 33); add('flowerbed', 35, 33); add('tree', 28, 35); add('tree_b', 38, 36); add('bush_f', 38, 39); add('bench', 28, 39);
+  // освобождаем фундаменты и подходы к дверям от декора
+  const clear = (o) => !BLD.some((b) => (o.x >= b.x - 1 && o.x <= b.x + b.w && o.y >= b.y - 1 && o.y <= b.y + b.h - 1) || (Math.abs(o.x - (b.x + b.dx)) <= 1 && o.y >= b.y + b.h - 1 && o.y <= b.y + b.h + 1));
+  for (let i = objs.length - 1; i >= 0; i--) if (!clear(objs[i]) && ['lamp', 'gnome', 'barrel', 'crates', 'bush', 'bush_f', 'flowerbed', 'bench', 'mailbox', 'signpost', 'cat', 'rock', 'cart', 'woodpile', 'haybale', 'veg', 'fence_h'].indexOf(objs[i].t) >= 0) objs.splice(i, 1);
   const bl = BLD.map((b) => Object.assign({}, b));
   return { w: W, h: H, ground: g, objs: objs, blds: bl, outdoor: true };
 }
@@ -2842,10 +2875,10 @@ const LOOK_ACC = ['#b84a3a', '#4f7fb5', '#5a8a5a', '#d8b04a', '#8a5a7a', '#f0ead
 const LOOK_EYE = ['#3b2a22', '#3a6aa8', '#3a7a4a', '#6a5a3a'];
 const LOOK_STYLE = [['short', 'Короткая'], ['long', 'Длинная'], ['bun', 'Пучок'], ['ponytail', 'Хвост'], ['twin', 'Косички'], ['curly', 'Кудри'], ['spiky', 'Ёжик'], ['cap', 'Кепка'], ['beanie', 'Шапка'], ['bob', 'Каре'], ['afro', 'Афро'], ['mohawk', 'Ирокез'], ['bald', 'Лысый']];
 const LOOK_ACCS = [['none', 'Ничего'], ['glasses', 'Очки'], ['scarf', 'Шарф'], ['headphones', 'Наушники'], ['backpack', 'Рюкзак'], ['earring', 'Серьга'], ['beard', 'Борода'], ['tie', 'Галстук'], ['apron', 'Фартук']];
-const LOOK_TOP = [['tee', 'Футболка'], ['tank', 'Майка'], ['shirt', 'Рубашка'], ['sweater', 'Свитер'], ['hoodie', 'Худи'], ['jacket', 'Куртка'], ['dress', 'Платье']];
+const LOOK_TOP = [['tee', 'Футболка'], ['longtee', 'Лонгслив'], ['polo', 'Поло'], ['tank', 'Майка'], ['shirt', 'Рубашка'], ['sweater', 'Свитер'], ['hoodie', 'Худи'], ['jacket', 'Куртка'], ['dress', 'Платье']];
 const LOOK_EYES = [['0', 'Круглые'], ['1', 'Узкие'], ['2', 'Весёлые'], ['3', 'Сонные']], LOOK_MOUTH = [['0', 'Улыбка'], ['1', 'Серьёзный'], ['2', 'Открытый'], ['3', 'Ухмылка']], LOOK_BROW = [['0', 'Прямые'], ['1', 'Хмурые'], ['2', 'Удивлённые']];
 const LOOK_BOT = [['baggy', 'Широкие'], ['slim', 'Узкие'], ['skirt', 'Юбка'], ['shorts', 'Шорты']];
-const LOOK_PRINT = [['none', 'Без принта'], ['ribs', 'Скелет'], ['stripes', 'Полоски'], ['logo', 'Значок'], ['star', 'Звезда']];
+const LOOK_PRINT = PRNAMES;
 const PRESETS = [
  ['Повседневный', { top: 'tee', shirt: '#4f7fb5', print: 'none', bottom: 'baggy', pants: '#2e2e46', shoe: '#e8e0d0', acc: 'none' }],
  ['Худи', { top: 'hoodie', shirt: '#6e7a5a', bottom: 'baggy', pants: '#2a2f4a', shoe: '#e8e0d0', acc: 'none' }],
@@ -2854,6 +2887,10 @@ const PRESETS = [
  ['Офис', { top: 'shirt', shirt: '#f0ead8', bottom: 'slim', pants: '#2e2e46', shoe: '#2a2a32', acc: 'tie', accent: '#b84a3a' }],
  ['Куртка', { top: 'jacket', shirt: '#5a4a3a', bottom: 'slim', pants: '#3a4a6a', shoe: '#5a3a28', acc: 'scarf', accent: '#d8b04a' }],
  ['Лето', { top: 'tank', shirt: '#f0ead8', bottom: 'shorts', pants: '#c8b88a', shoe: '#e8e0d0', acc: 'glasses' }],
+ ['Утёнок', { top: 'tee', shirt: '#7ac8e8', print: 'duck', bottom: 'shorts', pants: '#e8d8a8', shoe: '#e8e0d0', acc: 'none' }],
+ ['Рокер', { top: 'tee', shirt: '#2a2a32', print: 'skull', bottom: 'slim', pants: '#3a3a52', shoe: '#2a2a32', acc: 'none' }],
+ ['Космонавт', { top: 'longtee', shirt: '#f4f0e6', print: 'rocket', bottom: 'slim', pants: '#3a4a6a', shoe: '#e8e0d0', acc: 'none' }],
+ ['Поло', { top: 'polo', shirt: '#17a05a', print: 'none', bottom: 'slim', pants: '#c8b88a', shoe: '#5a3a28', acc: 'none' }],
  ['Платье', { top: 'dress', shirt: '#7a3a3a', bottom: 'slim', pants: '#2e2e46', shoe: '#2a2a32', acc: 'none' }]
 ];
 let STUDIO = null;
@@ -2888,7 +2925,7 @@ function openLook() {
   const opts = () => {
     const l = look(), box = $('st-opts'); box.innerHTML = '';
     TABS[tab][1].forEach((key) => {
-      if (key === 'print' && l.top !== 'tee') return; const isF = key.startsWith('f_'); const fk = isF ? key.slice(2) : null;
+      if (key === 'print' && ['tee', 'longtee', 'tank', 'polo', 'sweater', 'hoodie'].indexOf(l.top) < 0) return; const isF = key.startsWith('f_'); const fk = isF ? key.slice(2) : null;
       const d = DEF[key]; if (d[0] === 'pre') { const h0 = document.createElement('h4'); h0.textContent = d[1]; box.appendChild(h0); const r0 = document.createElement('div'); r0.className = 'swrow'; box.appendChild(r0); d[2].forEach((pr) => { const b0 = document.createElement('button'); b0.className = 'opt'; b0.textContent = pr[0]; b0.onclick = () => { Object.assign(look(), pr[1]); applyLook(); save(); opts(); }; r0.appendChild(b0); }); return; } const h = document.createElement('h4'); h.textContent = d[1]; box.appendChild(h);
       const row = document.createElement('div'); row.className = 'swrow'; box.appendChild(row);
       d[2].forEach((v) => {
@@ -3273,7 +3310,7 @@ function startGame(id) {
     $('mg-again').onclick = () => { o.classList.add('hidden'); G.reset(); MG.last = performance.now(); };
   };
   G.reset();
-  const loop = (now) => { if (!MG) return; const dt = Math.min(0.05, (now - MG.last) / 1000); MG.last = now; if (!G.over) { G.update(dt); if (G.over) showOver(); } G.draw(c); $('mg-sc').textContent = G.score | 0; MG.raf = requestAnimationFrame(loop); };
+  const loop = (now) => { if (!MG) return; const dt = Math.min(0.05, (now - MG.last) / 1000); MG.last = now; if (!G.over) { G.update(dt); if (G.over) showOver(); } G.draw(c); $('mg-sc').textContent = G.score | 0; if (G.hud) { let h = $('mg-hud'); if (!h) { h = document.createElement('div'); h.id = 'mg-hud'; h.innerHTML = '<span>ДАЛЕЕ</span><span>ЛИНИИ<b id="hd-l"></b></span><span>УРОВЕНЬ<b id="hd-v"></b></span>'; $('mg-wrap').appendChild(h); } $('hd-l').textContent = G.hud.lines; $('hd-v').textContent = G.hud.lvl; } MG.raf = requestAnimationFrame(loop); };
   MG.raf = requestAnimationFrame(loop);
   window.__mg = { G, quit };
 }
@@ -3320,7 +3357,7 @@ function gTetris() {
     for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) if (B[y][x]) blk(c, x * Z, y * Z, B[y][x]);
     let gy = py_; while (ok(cur, px_, gy + 1)) gy++; cells(cur, px_, gy).forEach((a) => { if (a[1] >= 0) rc(c, a[0] * Z + 1, a[1] * Z + 1, Z - 2, Z - 2, 'rgba(255,255,255,.12)'); });
     cells(cur, px_, py_).forEach((a) => { if (a[1] >= 0) blk(c, a[0] * Z, a[1] * Z, COL[cur.k]); });
-    c.font = 'bold 7px monospace'; nxt.c.forEach((a) => blk(c, BW * Z + 8 + a[0] * Z - (nxt.k === 'I' ? 4 : 0) , 18 + a[1] * Z, COL[nxt.k])); c.fillStyle = '#e8d8ff'; c.fillText('ДАЛЕЕ', BW * Z + 5, 12); c.fillText('ЛИНИИ', BW * Z + 5, 60); c.fillText(String(lines), BW * Z + 5, 70); c.fillText('УР.', BW * Z + 5, 90); c.fillText(String(1 + ((lines / 10) | 0)), BW * Z + 5, 100); };
+    c.font = 'bold 7px monospace'; nxt.c.forEach((a) => blk(c, BW * Z + 8 + a[0] * Z - (nxt.k === 'I' ? 4 : 0) , 18 + a[1] * Z, COL[nxt.k])); g.hud = { lines, lvl: 1 + ((lines / 10) | 0) }; };
   return g;
 }
 /* ---- Racing ---- */
@@ -3922,13 +3959,17 @@ function ovZone(c, t) {
   Object.keys(ZONES).forEach((k) => { const z = ZONES[k], r = 4 + Math.round((Math.sin(t * 5) + 1) * 1.2), seen = PS.seen && PS.seen[k]; c.strokeStyle = seen ? (k === PF.cs.zone ? '#3aa070' : '#aab') : 'rgba(255,255,255,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(z[0], z[1], r, 0, 6.3); c.stroke(); if (!seen) { c.fillStyle = 'rgba(255,255,255,.25)'; c.fill(); } });
 }
 function ovProc(c, t) { const k = PS.tool; if (!k) return; c.drawImage(icoCv(k), 58, 30 + Math.round(Math.sin(t * 3) * 2), 16, 16); }
+const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010100100', '111101111101111', '111101111001111'];
+function pxDigit(c, n, x, y) { c.fillStyle = '#fff'; if (n < 0) { [[-2, 0], [-1, 1], [0, 0], [1, -1], [2, -2]].forEach((q) => c.fillRect(x + q[0], y + q[1], 1, 1)); [[-1, 0], [0, 1], [1, 0], [2, -1]].forEach((q) => c.fillRect(x + q[0], y + q[1], 1, 1)); return; } const g = DIG[n]; for (let i = 0; i < 15; i++) if (g[i] === '1') c.fillRect(x - 1 + (i % 3), y - 2 + ((i / 3) | 0), 1, 1); }
 function ovDots(c, t) {
   const d = PS.dots; if (!d) return; if (d.tool) c.drawImage(icoCv(d.tool), Math.max(0, d.pts[Math.min(d.i, d.pts.length - 1)][0] - 22), d.pts[Math.min(d.i, d.pts.length - 1)][1] - 20 + Math.round(Math.sin(t * 5) * 2), 16, 16);
-  c.font = 'bold 8px sans-serif'; c.textAlign = 'center'; d.pts.forEach((p, i) => { const cur = i === d.i, dn = i < d.i, r = cur ? 7 + Math.round(Math.sin(t * 8)) : 6; circ(c, p[0], p[1], r + 1, '#fff'); circ(c, p[0], p[1], r, dn ? '#17a05a' : cur ? '#ff7b3d' : '#7a84b0'); c.fillStyle = '#fff'; c.fillText(dn ? '✓' : String(i + 1), p[0], p[1] + 3); }); c.textAlign = 'left';
+  d.pts.forEach((p, i) => { const cur = i === d.i, dn = i < d.i, r = cur ? 7 + Math.round(Math.sin(t * 8)) : 6; circ(c, p[0], p[1], r + 1, '#fff'); circ(c, p[0], p[1], r, dn ? '#17a05a' : cur ? '#ff7b3d' : '#7a84b0'); pxDigit(c, dn ? -1 : i + 1, p[0], p[1]); });
 }
 function ovBubble(c, t) {
-  const lines = PF.cs.sym; if (!lines || PS.mode !== 'intro') return; const i = ((t / 2.2) | 0) % lines.length; c.font = 'bold 6px monospace'; const w = Math.max(40, c.measureText(lines[i]).width + 12);
-  rc(c, 62, 3, w, 14, '#2a2218'); rc(c, 63, 4, w - 2, 12, '#fff8e8'); rc(c, 84, 17, 3, 3, '#2a2218'); rc(c, 85, 16, 1, 3, '#fff8e8'); c.fillStyle = '#3a2a1c'; c.fillText(lines[i], 68, 12);
+  if (PS.ring) { const r = PS.ring, z = ZONES[r.k]; r.age += 0.016; if (r.age > 1.4) PS.ring = null; else { const rad = 4 + (r.age * 14) % 8; c.strokeStyle = r.k === PF.cs.zone ? '#17a05a' : '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(z[0] + 2, z[1], rad, 0, 6.3); c.stroke(); } }
+  const lines = PF.cs.sym; const sc = document.getElementById('pf-sc'); if (!sc) return; let el = document.getElementById('pf-bub');
+  if (!lines || PS.mode !== 'intro') { if (el) el.remove(); return; } const i = ((t / 2.4) | 0) % lines.length;
+  if (!el) { el = document.createElement('div'); el.id = 'pf-bub'; sc.appendChild(el); } if (el.dataset.i !== String(i)) { el.dataset.i = i; el.textContent = lines[i]; }
 }
 /* ----- движок сцены ----- */
 function pfLoop(ts) {
@@ -3941,7 +3982,7 @@ function pfLoop(ts) {
   const ov = { dots: ovDots, gather: ovGather, chop: ovChop, knead: ovKnead, hold: ovHold, pan: ovPan, serve: ovServe, zone: ovZone, proc: ovProc, intro: ovBubble }[PS.mode]; ov && ov(c, t);
   if (PS.mode === 'hold' && PS.base === 'clinic') ovHold(c, t);
   PS.fly = (PS.fly || []).filter((f) => { f.t += dt * 2.2; const k = Math.min(1, f.t), x = f.x + (64 - f.x) * k, y = f.y + (44 - f.y) * k - Math.sin(k * 3.14) * 18; c.drawImage(icoCv(f.k), x - 8, y - 8, 16, 16); return f.t < 1; });
-  if (PS.msg) { const m = PS.msg; m.age += dt; if (m.age > 1.3) PS.msg = null; else { c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; const y = 24 - Math.min(8, m.age * 14), w = c.measureText(m.t).width + 14; c.globalAlpha = Math.min(1, (1.3 - m.age) * 3); rc(c, 64 - w / 2, y - 11, w, 17, m.ok ? '#17a05a' : '#d83a3a'); rc(c, 64 - w / 2, y - 11, w, 2, 'rgba(255,255,255,.45)'); c.fillStyle = '#fff'; c.fillText(m.t, 64, y + 1); c.textAlign = 'left'; c.globalAlpha = 1; } }
+  if (PS.msg) { const m = PS.msg; m.age += dt; if (!m.el) { m.el = document.createElement('div'); m.el.className = 'pmsg ' + (m.ok ? 'ok' : 'no'); m.el.textContent = m.t; const sc = document.getElementById('pf-sc'); if (sc) sc.appendChild(m.el); } if (m.age > 1.2) { m.el.remove(); PS.msg = null; } }
   PS.shake = Math.max(0, (PS.shake || 0) - dt); PS.bad = Math.max(0, (PS.bad || 0) - dt);
   if (PS.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + PS.flash.toFixed(2) + ')'; c.fillRect(0, 0, 128, 80); PS.flash = Math.max(0, PS.flash - dt * 2); }
   PS.raf = requestAnimationFrame(pfLoop);
@@ -3954,8 +3995,8 @@ function openPF(kind, base, cs, owner, extra) {
   $('stage').appendChild(el); $('pf-x').onclick = closePF; PF.el = el; PFstars();
   const cv = $('pf-cv'), c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
   const fit = () => { const w = $('stage').clientWidth, h = $('stage').clientHeight, k = Math.min(w / 128, h * 0.36 / 80); cv.style.width = Math.floor(128 * k) + 'px'; cv.style.height = Math.floor(80 * k) + 'px'; }; fit(); PF.fit = fit; window.addEventListener('resize', fit);
-  const doc = Object.assign({}, PLAYER_LOOK, { top: 'jacket', shirt: '#f4f4f8', inner: '#6aa8c8' });
-  PS = { cook: Object.assign({}, PLAYER_LOOK, { top: 'shirt', shirt: '#f4f4f8', acc: 'apron' }), c, base, t: 0, last: performance.now(), mode: 'idle', doc, pat: cs && cs.look ? cs.look : PAT_LOOK[Math.max(0, DOCS.findIndex((d) => cs && d.who === cs.who)) % 8], seen: {}, fly: [] };
+  const doc = Object.assign({}, PLAYER_LOOK, { top: 'jacket', shirt: '#f4f4f8', inner: '#6aa8c8', pants: '#3a4a5a', bottom: 'slim', shoe: '#e8e8e8', acc: 'none', print: 'none' });
+  PS = { cook: Object.assign({}, PLAYER_LOOK, { top: 'shirt', shirt: '#f4f4f8', pants: '#3a3a42', bottom: 'slim', shoe: '#2a2220', acc: 'apron', print: 'none' }), c, base, t: 0, last: performance.now(), mode: 'idle', doc, pat: cs && cs.look ? cs.look : PAT_LOOK[cs && cs.who ? Math.max(0, DOCS.findIndex((d) => d.who === cs.who)) % 8 : (1 + Math.floor(Math.random() * 7))], seen: {}, fly: [] };
   cv.addEventListener('pointerdown', (e) => { if (PS && PS.mode === 'dots' && PS.onTap) { const r = cv.getBoundingClientRect(); PS.onTap((e.clientX - r.left) / r.width * 128, (e.clientY - r.top) / r.height * 80); return; } if (PS && PS.mode === 'zone' && PS.onZone) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 128, y = (e.clientY - r.top) / r.height * 80; let best = null, bd = 14; Object.keys(ZONES).forEach((k) => { const d = Math.hypot(ZONES[k][0] - x, ZONES[k][1] - y); if (d < bd) { bd = d; best = k; } }); if (best) PS.onZone(best); } });
   PS.raf = requestAnimationFrame(pfLoop);
 }
@@ -4104,8 +4145,8 @@ function svcStage() {
 }
 
 /* ===== работа v3: понятные механики без ползунков ===== */
-function pfOk(m) { if (PS) { PS.msg = { t: m, ok: true, age: 0 }; PS.flash = 0.2; } }
-function pfNo(m) { PF.m++; PFstars(); if (PS) { PS.msg = { t: m, ok: false, age: 0 }; PS.shake = 0.3; } }
+function pfOk(m) { if (PS) { if (PS.msg && PS.msg.el) PS.msg.el.remove(); PS.msg = { t: m, ok: true, age: 0 }; PS.flash = 0.2; } }
+function pfNo(m) { PF.m++; PFstars(); if (PS) { if (PS.msg && PS.msg.el) PS.msg.el.remove(); PS.msg = { t: m, ok: false, age: 0 }; PS.shake = 0.3; } }
 function pfStop() { cancelAnimationFrame(PF.raf); PF.tk = (PF.tk || 0) + 1; }
 /* выбор карточек: сообщения в сцене */
 function iconChoice(title, hint, right, opts, iconOf, next, mode) {
@@ -4236,6 +4277,15 @@ function svcStage() {
   $('pf-go').onclick = () => choiceStage('Диагностика', 'Что могло сломаться?', f.n, causes, () => choiceStage('Решение', 'Как чинить: ' + f.n.toLowerCase() + '?', FIXN[f.fix], shuf(Object.keys(FIXN).map((x) => FIXN[x])), () => dotsStage('Пайка', 'Припаяй контакты по порядку: 1 → 2 → 3 → 4', [[34, 66], [56, 62], [78, 68], [100, 63]], 'thermo', pfFinishJob)));
 }
 
+function docZone() {
+  const c = PF.cs; let wr = 0; const seen = {}; pfMode('intro');
+  const keys = Object.keys(ZONES);
+  panel('<div class="pfc"><div class="pf-h">Осмотр</div><p>Где у пациента болит? Выбери часть тела: доктор осмотрит её.</p><div class="pf-cards txt">' + keys.map((k) => '<button class="pcard" data-z="' + k + '">' + ZONES[k][2][0].toUpperCase() + ZONES[k][2].slice(1) + '</button>').join('') + '</div><div id="zlog" class="zlog">Выбери, что осмотреть</div></div>');
+  $('pf-body').querySelectorAll('.pcard').forEach((b) => { b.onclick = () => { const k = b.dataset.z; if (seen[k]) return; seen[k] = 1; b.disabled = true; PS.ring = { k, age: 0 }; const log = $('zlog');
+    if (k === c.zone) { b.classList.add('ok'); log.innerHTML = '<b>' + ZONES[k][2] + ':</b> ' + c.find; log.classList.add('ok'); pfOk('Нашёл!'); $('pf-body').querySelectorAll('.pcard').forEach((x) => (x.disabled = true)); setTimeout(docStage2, 1700); }
+    else { b.classList.add('no'); log.textContent = ZONES[k][2][0].toUpperCase() + ZONES[k][2].slice(1) + ': здесь всё в порядке.'; wr++; if (wr === 3) pfNo('Слишком много лишних осмотров'); } }; });
+}
+
 /* ===== сцены дружбы: многокадровые, с дорогой, хореографией и подарком ===== */
 SCENES.volkova = { title: 'Ночное дежурство', bg: 'ward', gift: 'doc_cabinet', fx: 'dust', lines: [
   ['n', 'Тише, в палатах все спят. Заходи, я как раз заварила чай.'], ['h', 'Ночью здесь совсем другая больница.'],
@@ -4284,6 +4334,58 @@ function csPlay(id, done) {
   stPlay(friendShots(id, sc, d), () => giftCard(id, sc, done));
 }
 function csAfter() { if (S.csq) { const q = S.csq; S.csq = null; setTimeout(() => csPlay(q), 300); } }
+
+/* ===== пиксельные иконки вместо эмодзи и стрелок ===== */
+const PXP = { k: '#26172e', o: '#ff7b3d', O: '#c94f17', y: '#ffd24d', Y: '#d89a1a', d: '#8a90b8', r: '#ef4a5f', R: '#a82038', w: '#ffffff', g: '#2fbf6a', G: '#14803f', b: '#4a8ad8', B: '#2a5a9a', n: '#9a6a3a', N: '#5a3a1a', s: '#c4c8d8', S: '#767c98', p: '#ff9ab8', c: '#fff3d6', t: '#12b5a0', T: '#0b7d6c', f: '#f6d3b3', F: '#d9a883', u: '#9a6ad8', U: '#5e3a9a' };
+const PXA = {
+  right: ['', '', '......kk', '......kok', '......kook', '.kkkkkkoook', '.koooooooook', '.kooooooooook', '.kooooooooook', '.koooooooook', '.kkkkkkoook', '......kook', '......kok', '......kk'],
+  rot: ['', '....kkkkkk', '...kooooook', '..kooookkook', '.kook...kook', '.kok.....kok', '.kok.....kook', '.kook...kooook', '..kook..kkkkkk', '...kkk...kook', '.........kok', '..........k', '', ''],
+  drop: ['', '....kkkkkk', '....koooook', '....koooook', '....koooook', '....koooook', '.kkkkoooookkkk', '.kooooooooook', '..kooooooook', '...koooooook', '....kooooook', '.....kooook', '......kok', '.......k'],
+  heart: ['', '..kkk....kkk', '.krrrk..krrrk', 'krrwrrkkrrrrrk', 'krwrrrrrrrrrrk', 'krrrrrrrrrrrrk', 'krrrrrrrrrrrRk', '.krrrrrrrrrRk', '..krrrrrrrRk', '...krrrrrRk', '....krrrRk', '.....krRk', '......kk'],
+  star: ['', '.......kk', '......kyyk', '......kyyk', '.....kyyyyk', 'kkkkkkyyyykkkkkk', 'kyyyyyyyyyyyyyyk', '.kyyywyyyyyyyyk', '..kyyyyyyyyyyk', '...kyyyyyyyyk', '...kyyyyyyyyk', '..kyyyykkyyyyk', '..kyyykk.kkyyyk', '.kyyyk.....kyyyk', '.kkkk.......kkkk'],
+  check: ['', '', '..............kk', '.............kgk', '............kggk', '...........kggk', '..kk......kggk', '.kggk....kggk', '..kggk..kggk', '...kggkkggk', '....kgggggk', '.....kggk', '......kk'],
+  cross: ['', '.kk........kk', 'kRrk......kRrk', '.kRrk....kRrk', '..kRrk..kRrk', '...kRrkkRrk', '....kRrrRk', '...kRrkkRrk', '..kRrk..kRrk', '.kRrk....kRrk', 'kRrk......kRrk', '.kk........kk'],
+  fire: ['', '.......k', '......kok', '.....koyok', '....kooyook', '...koooyyook', '...kooyyyyok.k', '..koooyyywyook', '..kooyyyyyyook', '..kooyyyyyyook', '..kooooyyyoook', '...kooooooook', '....kkooookk', '......kkkk'],
+  hand: ['', '......kk', '.....kffk.kk', '.kk..kffkkffk', 'kffk.kffkkffk', 'kffkkkffkkffk.k', 'kffkkffkkkffkkfk', '.kffkffkffkffkfk', '..kffffffffffffk', '..kffffffffffffk', '...kffffffffffk', '...kffffffffffk', '....kfffffffFk', '.....kfffffFk', '......kkkkkk'],
+  book: ['', '..kkkkkkkkkkk', '.kbbbbbbbbbbbk', '.kbbbbbbbbbbbk', '.kbkkkkkkkkkbk', '.kbkwwwwwwwkbk', '.kbkkkkkkkkkbk', '.kbbbbbbbbbbbk', '.kbbbbbbbbbbbk', '.kbbbbbbbbbbbk', '.kBBBBBBBBBBBk', '..kkkkkkkkkkk'],
+  snake: ['', '....kkkkkk', '...kgggggGk', '..kgggkkgGGk', '..kgGk.kgGk', '..kgGk.kggk', '...kk..kggGk', '......kgggGk', '.....kgggGk', '...kkgggGk', '..kggggGk', '..kgwkgGk', '..kgggGk', '...kkkk'],
+  bricks: ['', '', '.kkkkkkkkkkkk', '.kyyyykbbbbbk', '.kyyyykbbbbbk', '.kyyyykBBBBBk', '.kkkkkkkkkkkkk', '.krrrrkgggggkkk', '.krrrrkgggggkuuk', '.kRRRRkGGGGGkuuk', '.kkkkkkkkkkkkUUk', '.............kkk'],
+  car: ['', '....kkkkkkkk', '...kkrrrrrrkk', '..kkrrwwwwrrkk', '.kkrrwbbbbwrrkk', '.kkrrrrrrrrrrkk', '.kkrrRRrrRRrrkk', '.kkrrrrrrrrrrkk', '.kkrrwbbbbwrrkk', '.kkrrrwwwwrrrkk', '..kkRRRRRRRRkk', '...kkkkkkkkkk'],
+  croc: ['', '', '..kkkkk', '.kgggggkkkkkkkk', 'kgwkgggggggggggkk', 'kgkkgggggggggggGk', 'kggggggggggggGGGk', 'kgggkwkwkwkwkGGk', '.kkkkkkkkkkkkkk', '..kkk..kkk'],
+  gear: ['', '......kk', '..kk.kssk.kk', '.kssksSSsksSk', '.kSsssSSsssSk', '..kssksSSksSk', '.kssSk..kSssk', '.kSSS.kk.SSSk', '.kssSk..kSssk', '..kssksSSksSk', '.kSsssSSsssSk', '.kssksSSsksSk', '..kk.kssk.kk', '......kk'],
+  wrench: ['', '........kkk', '......kkssSk', '.....ksSkkSk', '.....kSk..k', '.....ksSk', '....kssSk', '...kssSk', '..kssSk', '.kssSk', 'kssSk', 'kSSk', '.kk'],
+  pill: ['', '', '.........kkkk', '.......kkrrrrk', '......krrrrrwk', '.....krrrrrwk', '....krrrrwkk', '...kkrrwkykk', '..kyyKkykyk', '.kyyyykyk', '.kyyyykk', '..kyyk', '...kk'],
+  cap: ['', '', '', '.......kkkk', '....kkkbbbbkk', '.kkkbbbbbbbbbkk', 'kbbbbbbbbbbbbbbk', '.kkkbbbbbbbbbkk', '....kkkBBBkk', '....kBBBBBk', '.....kkkkk', '.kyk', '.kyk', '.kk'],
+  pan: ['', '', '', '..kkkkkkkk', '.kSSSSSSSSk', 'kSkkkkkkkkSkkkkkkk', 'kSkkkkkkkkSkNnnnnnk', 'kSkkkkkkkkSkkkkkkk', '.kSSSSSSSSk', '..kkkkkkkk'],
+  plate: ['', '', '', '..kkkkkkkkkk', '.kwwwwwwwwwwk', 'kwwssssssssswwk', 'kwsswwwwwwwsswk', 'kwsswwwwwwwsswk', 'kwwssssssssswwk', '.kwwwwwwwwwwk', '..kkkkkkkkkk'],
+  cart: ['', 'kk', '.kk.kkkkkkkkkkk', '..kkkSSSSSSSSk', '...kSssssssssk', '...kSssssssSk', '....kSsssssSk', '....kkSSSSSkk', '.....kkkkkk', '....kk...kk', '...kssk.kssk', '....kk...kk'],
+  pack: ['', '....kkkkkk', '...kooooook', '..kooooooook', '..koookkkook', '..kooKooKook', '..kooooooook', '..kooOOOOook', '..koookkkook', '..kooKooKook', '..kooooooook', '...kkkkkkkk'],
+  steth: ['', '.kk......kk', '.ksk....kskk', '.ksk....ksk', '.kSk....kSk', '..kSk..kSk', '...kSkkSk', '....kSSk', '....kSk', '....kSk', '...kSk.kkk', '...kSkkkrk', '....kk.krk', '........kk'],
+  clip: ['', '....kkkk', '..kkksskkk', '..kwwkkwwk', '..kwwwwwwk', '..kwkkkkwk', '..kwwwwwwk', '..kwkkkkkk', '..kwwwwwwk', '..kwkkkwwk', '..kwwwwwwk', '..kkkkkkkk'],
+  bolt: ['', '.....kkkk', '....kyyyk', '...kyyyk', '..kyyyk', '.kyyyyyyk', '..kkkyyyk', '....kyyk', '...kyyk', '...kyk', '..kyk', '..kk'],
+  gift: ['', '..kkk..kkk', '.krrrkkrrrk', '.kkrrrrrrkk', '.kkkkrrkkkk', 'kyyyyyrryyyyyk', 'kyyyyyrryyyyyk', 'kkkkkkrrkkkkkk', 'kyyyyyrryyyyyk', 'kyyyyyrryyyyyk', 'kYYYYYrrYYYYYk', '.kkkkkkkkkkkk'],
+  bread: ['', '', '.....kkkkkk', '...kknnnnnnkk', '..knnyknnknnnk', '.knnnnnnnnnnnk', '.knnyknnknnyk', '..knnnnnnnnk', '...kknnnnkk', '.....kkkk'],
+  paper: ['', '..kkkkkkkkkk', '..kwwwwwwwwk', '..kwkkkkkkwk', '..kwwwwwwwwk', '..kwkkkkwwwk', '..kwwwwwwwwk', '..kwkkkkkkwk', '..kwwwwwwwwk', '..kwkwkwkwkk', '..kkk.k.k'],
+  eye: ['', '', '', '...kkkkkkkk', '.kkwwwwwwwwkk', 'kwwwwkkkkwwwwk', 'kwwwkbbbbkwwwk', 'kwwwkbkkbkwwwk', '.kkwwkbbkwwkk', '...kkkkkkkk'],
+  ear: ['', '..kkkkkk', '.kffffffk', 'kffkkkkffk', 'kffk..kffk', 'kfFk..kffk', '.kffkkfFk', '..kffffk', '...kfffk', '....kffk', '.....kk'],
+  small: ['', '', '', '', '....kk', '....kok', '....kook', '.kkkkoook', '.kooooooook', '.kkkkoook', '....kook', '....kok', '....kk']
+};
+const PXMAP = { '▶': 'right', '→': 'right', '▸': 'right', '▷': 'right', '◀': 'left', '←': 'left', '▲': 'up', '⬆': 'up', '▼': 'down', '⬇': 'down', '⟳': 'rot', '⤓': 'drop', '❤': 'heart', '♥': 'heart', '♡': 'heart', '★': 'star', '☆': 'star0', '✓': 'check', '✔': 'check', '✖': 'cross', '🔥': 'fire', '✋': 'hand', '📓': 'book', '🐍': 'snake', '🧱': 'bricks', '🏎': 'car', '🏎️': 'car', '🐊': 'croc', '⚙': 'gear', '🔧': 'wrench', '🛠': 'wrench', '💊': 'pill', '🎓': 'cap', '🍳': 'pan', '🍽': 'plate', '🛒': 'cart', '🎒': 'pack', '🩺': 'steth', '📋': 'clip', '⚡': 'bolt', '🎁': 'gift', '🥖': 'bread', '🧾': 'paper', '👁': 'eye', '👂': 'ear', '🎉': 'gift', '◎': 'gear' };
+const PXC = {};
+function pxIcon(name) {
+  if (PXC[name]) return PXC[name]; const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; const g = cv.getContext('2d');
+  let base = name, tf = '', dim = false; if (name === 'left') { base = 'right'; tf = 'h'; } if (name === 'up') { base = 'right'; tf = 'u'; } if (name === 'down') { base = 'right'; tf = 'd'; } if (name === 'star0') { base = 'star'; dim = true; }
+  const rows = (PXA[base] || []).map((r) => r.padEnd(16, '.')); const px = [];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const ch = (rows[y] || '')[x] || '.'; if (ch === '.') continue; let X = x, Y = y; if (tf === 'h') X = 15 - x; else if (tf === 'u') { X = y; Y = 15 - x; } else if (tf === 'd') { X = 15 - y; Y = x; } px.push([X, Y, ch]); }
+  px.forEach((q) => { let col = PXP[q[2]] || '#f0f'; if (dim && (q[2] === 'y' || q[2] === 'Y')) col = q[2] === 'y' ? '#7c84b4' : '#5c6490'; g.fillStyle = col; g.fillRect(q[0], q[1], 1, 1); });
+  return (PXC[name] = cv.toDataURL());
+}
+const PXRE = new RegExp('(' + Object.keys(PXMAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')[\\uFE0F]?', 'g');
+function pxSwap(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null); const list = []; let n; while ((n = w.nextNode())) { if (n.parentNode && /^(SCRIPT|STYLE|CANVAS|TEXTAREA|TITLE)$/.test(n.parentNode.nodeName)) continue; PXRE.lastIndex = 0; if (PXRE.test(n.nodeValue)) list.push(n); }
+  list.forEach((n) => { const f = document.createDocumentFragment(); let last = 0, m; const s = n.nodeValue; PXRE.lastIndex = 0; while ((m = PXRE.exec(s))) { if (m.index > last) f.appendChild(document.createTextNode(s.slice(last, m.index))); const im = document.createElement('img'); im.className = 'pxi'; im.src = pxIcon(PXMAP[m[1]]); im.alt = ''; f.appendChild(im); last = m.index + m[0].length; } if (last < s.length) f.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(f, n); });
+}
+(function () { let busy = false; const run = () => { if (busy) return; busy = true; requestAnimationFrame(() => { busy = false; try { pxSwap(document.body); } catch (e) { } }); }; new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true }); run(); })();
 
 /* ===== story.js: многосценные анимированные кат-сцены и сюжет ===== */
 const ST_NAME = { mom: 'Мама', hero: 'Ты', teacher: 'Игорь Власов', n: '' };
