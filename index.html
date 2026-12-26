@@ -178,6 +178,7 @@ html,body{height:100dvh}
 #pf-sc{position:relative}.pmsg{position:absolute;left:50%;top:10%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;font:400 20px 'Russo One',sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35);animation:pm 1.2s ease-out forwards;white-space:nowrap;pointer-events:none}.pmsg.ok{background:#17a05a}.pmsg.no{background:#d83a3a}@keyframes pm{0%{transform:translate(-50%,10px) scale(.7);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}#pf-bub{position:absolute;left:50%;top:6%;max-width:46%;background:#fff;border:3px solid #2a3470;border-radius:12px;padding:5px 10px;font:700 14px 'IBM Plex Sans';color:#1d2340;pointer-events:none}
 .row{flex-wrap:wrap;align-items:center}.row b{flex:1 1 90px;min-width:0}.row span{flex:0 1 auto;max-width:100%;display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}.row span .pxi{width:16px;height:16px;flex:none}
 #studio{overflow:hidden;height:100%}#st-panel{min-height:0}#st-opts{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#st-opts .swrow{gap:8px;justify-content:flex-start}.btn.opt.thumb span{width:100%;text-align:center;display:block}.btn.opt.thumb{width:92px;flex:none;min-height:0;height:auto;padding:4px 2px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:11px;line-height:1.1}.btn.opt.thumb canvas{display:block;margin:0 auto;width:84px;height:90px;image-rendering:pixelated}.btn.opt.thumb.sel{outline:3px solid var(--orange)}.pfc p{margin:6px 0 12px}.pfc .btn.big{margin-top:12px}#pf-bub{max-width:80%;white-space:normal}
+.pcard.seen{background:#e4e8f6;border-color:#b8c0e0;color:#7a84ac}.pcard.seen:disabled{opacity:1}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14183a"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -4305,11 +4306,12 @@ function svcStage() {
 
 function docZone() {
   const c = PF.cs; let wr = 0; const seen = {}; pfMode('intro');
+  { const MZ = [[/голов/, 'head'], [/горл|глота/, 'throat'], [/груд|сердц|дыш|кашл/, 'chest'], [/живот|тошн/, 'belly'], [/рук|локт|кист/, 'arm'], [/ног|лодыж|колен|наступ/, 'leg']]; (c.sym || []).some((t) => MZ.some((m) => { if (m[0].test(String(t).toLowerCase())) { c.zone = m[1]; return true; } return false; })); }
   const keys = Object.keys(ZONES);
   panel('<div class="pfc"><div class="pf-h">Осмотр</div><p>Где у пациента болит? Выбери часть тела: доктор осмотрит её.</p><div class="pf-cards txt">' + keys.map((k) => '<button class="pcard" data-z="' + k + '">' + ZONES[k][2][0].toUpperCase() + ZONES[k][2].slice(1) + '</button>').join('') + '</div><div id="zlog" class="zlog">Выбери, что осмотреть</div></div>');
   $('pf-body').querySelectorAll('.pcard').forEach((b) => { b.onclick = () => { const k = b.dataset.z; if (seen[k]) return; seen[k] = 1; b.disabled = true; PS.ring = { k, age: 0 }; const log = $('zlog');
     if (k === c.zone) { b.classList.add('ok'); log.innerHTML = '<b>' + ZONES[k][2] + ':</b> ' + c.find; log.classList.add('ok'); pfOk('Нашёл!'); $('pf-body').querySelectorAll('.pcard').forEach((x) => (x.disabled = true)); setTimeout(docStage2, 1700); }
-    else { b.classList.add('no'); log.textContent = ZONES[k][2][0].toUpperCase() + ZONES[k][2].slice(1) + ': здесь всё в порядке.'; wr++; if (wr === 3) pfNo('Слишком много лишних осмотров'); } }; });
+    else { b.classList.add('seen'); log.textContent = ZONES[k][2][0].toUpperCase() + ZONES[k][2].slice(1) + ': осмотрено, здесь всё в порядке.'; wr++; if (wr === 3) pfNo('Слишком много лишних осмотров'); } }; });
 }
 
 /* ===== сцены дружбы: многокадровые, с дорогой, хореографией и подарком ===== */
@@ -4448,6 +4450,19 @@ function charXL(dir, fr, p) {
     const j = ((y - 1) * W2 + x - 1) * 4; if (y > 0 && x > 0 && src[j + 3] > 200) { const dl = L(j) - lm; if (dl < -26) dv += 12; else if (dl > 26) dv -= 12; }
     px[i] = _cl(src[i] + dv); px[i + 1] = _cl(src[i + 1] + dv); px[i + 2] = _cl(src[i + 2] + dv * 0.92);
   }
+  // материалы: пряди волос, складки ткани, шов и фактура штанов, блеск обуви
+  { const MAT = new Map(); const addM = (col, id) => { if (!col || col[0] !== '#') return; for (let k = -60; k <= 60; k += 2) { const q = shade(col, k); const v = parseInt(q.slice(1), 16); const key = ((v >> 16) & 255) * 65536 + ((v >> 8) & 255) * 256 + (v & 255); if (!MAT.has(key)) MAT.set(key, id); } };
+    addM(p.skin, 1); addM(p.shoe || '#5a3a28', 4); addM(p.pants, 3); addM(p.shirt, 2); addM(p.hair, 5);
+    const px2 = od.data, sr = new Uint8ClampedArray(px2);
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+      const i = (y * W2 + x) * 4; if (sr[i + 3] < 200) continue; const m = MAT.get(sr[i] * 65536 + sr[i + 1] * 256 + sr[i + 2]); if (!m) continue; let dv = 0;
+      if (m === 5) { const u = (x * 2 + y) % 9; if (u < 2) dv = 10; else if (u === 5) dv = -8; if (y > 68 && y < 74 && x > 30 && x < 50) dv += 10; }
+      else if (m === 2) { if ((x + (y >> 3) * 3) % 12 === 0) dv = -11; else if ((x + (y >> 3) * 3) % 12 === 1) dv = 7; if (y > 104 && y < 112) dv -= 6; }
+      else if (m === 3) { if (((x >> 1) + (y >> 1)) % 2 === 0) dv = 3; if (x === 39 || x === 40) dv -= 10; if (y > 112 && y < 118 && x % 12 < 5) dv += 8; }
+      else if (m === 4) { if (y > 136) dv = -14; if (y % 6 === 0) dv += 6; }
+      else if (m === 1) { if (y > 92 && y < 100) dv = -7; }
+      if (dv) { px2[i] = _cl(sr[i] + dv); px2[i + 1] = _cl(sr[i + 1] + dv); px2[i + 2] = _cl(sr[i + 2] + dv * 0.9); }
+    } }
   o = document.createElement('canvas'); o.width = W2; o.height = H2; o.getContext('2d').putImageData(od, 0, 0); const oc = o.getContext('2d');
   if (dir === 'd' && !((p.face || {}).eyes | 0 > 1)) {
     const sk = p.skin, E = p.eye || '#3b2a22', Dk = '#24141c', F = (x, y, w, h, c) => { oc.fillStyle = c; oc.fillRect(x, y, w, h); };
