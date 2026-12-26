@@ -860,7 +860,7 @@ function personHD(c, dir, fr, p) {
   if (!_pxT) { _pxT = document.createElement('canvas'); _pxT.width = 32; _pxT.height = 64; _pxO = document.createElement('canvas'); _pxO.width = 32; _pxO.height = 64; }
   const t = _pxT.getContext('2d'); t.clearRect(0, 0, 32, 64);
   const sk = p.skin, hc = p.hair, shirt = p.shirt, pants = p.pants, shoe = p.shoe || '#5a3a28', eye = p.eye || '#3b2a22';
-  const st = p.style || 'short', ac = p.acc || 'none', capC = p.cap || p.accent || '#d9534f', prt = p.print || 'none'; let top = p.top || 'tee'; const bot = p.bottom || 'baggy';
+  const st = p.style || 'short', ac = p.acc || 'none', capC = p.cap || p.accent || '#d9534f', prt = p.print || 'none'; let top = p.top || 'tee'; const bot0 = p.bottom || 'baggy'; const bot = (bot0 === 'jeans' || bot0 === 'chino') ? 'slim' : bot0 === 'cargo' ? 'baggy' : bot0 === 'longskirt' ? 'skirt' : bot0 === 'capri' ? 'shorts' : bot0; const shT = p.shoeT || 'sneaker', fx = p.fx || 'none';
   if (ac === 'hoodie') top = 'hoodie'; if (ac === 'cardigan') top = 'jacket';
   const face = p.face || {}; const fE = face.eyes | 0, fM = face.mouth | 0, fB = face.brow | 0;
   const A = fr ? 1 : 0, Sg = fr === 2 ? -1 : 1, bob = (fr === 1 || fr === 2) ? -1 : 0;
@@ -1074,6 +1074,27 @@ function personHD(c, dir, fr, p) {
     torso(); head();
     faceSide(); hairSideTop(); accHead();
     t.save(); t.translate(sw, 0); arm(14, 41, 4); t.restore();
+  }
+  // ---------- новые детали: низ, обувь, лицо ----------
+  if (!back) {
+    const fl = (x, y, w, h, col) => R(x, y, w, h, col);
+    if (!side) {
+      if (bot0 === 'jeans') { fl(10, 51, 12, 1, '#2a1a10'); fl(15, 51, 2, 1, '#e8c84a'); fl(11, 53, 1, 5, shade(pants, 26)); fl(20, 53, 1, 5, shade(pants, 26)); fl(12, 52, 2, 1, shade(pants, 30)); fl(18, 52, 2, 1, shade(pants, 30)); fl(10, 58, 5, 1, shade(pants, 30)); fl(17, 58, 5, 1, shade(pants, 30)); }
+      if (bot0 === 'chino') { fl(10, 51, 12, 1, '#6a4a2a'); fl(11, 54, 2, 1, shade(pants, -26)); fl(19, 54, 2, 1, shade(pants, -26)); fl(10, 58, 5, 1, shade(pants, 20)); fl(17, 58, 5, 1, shade(pants, 20)); }
+      if (bot0 === 'cargo') { Rs(10, 54, 4, 3, shade(pants, 14), 30); Rs(18, 54, 4, 3, shade(pants, 14), 30); fl(11, 54, 2, 1, shade(pants, 40)); fl(19, 54, 2, 1, shade(pants, 40)); fl(10, 58, 5, 1, shade(pants, -30)); fl(17, 58, 5, 1, shade(pants, -30)); }
+      if (bot0 === 'capri') { fl(10, 55, 6, 1, shade(pants, 20)); fl(16, 55, 6, 1, shade(pants, 20)); }
+      if (bot0 === 'longskirt') { for (let i = 0; i < 5; i++) row(56 + i, tx - 2 - ((i / 2) | 0), tx + tw + 1 + ((i / 2) | 0), pants); row(60, tx - 3, tx + tw + 2, PL); fl(15, 52, 1, 8, shade(pants, 16)); fl(19, 53, 1, 7, PL); fl(12, 53, 1, 7, PL); }
+      if (shT === 'boots') { fl(9, 56, 7, 3, shade(shoe, -8)); fl(16, 56, 7, 3, shade(shoe, -8)); fl(9, 56, 7, 1, shade(shoe, 34)); fl(16, 56, 7, 1, shade(shoe, 34)); fl(9, 62, 7, 1, '#1a1210'); fl(16, 62, 7, 1, '#1a1210'); }
+      if (shT === 'high') { fl(10, 56, 5, 3, '#f4f0e6'); fl(17, 56, 5, 3, '#f4f0e6'); fl(10, 56, 5, 1, shoe); fl(17, 56, 5, 1, shoe); fl(12, 57, 1, 1, '#c8453a'); fl(19, 57, 1, 1, '#c8453a'); fl(9, 62, 7, 1, '#f4f0e6'); fl(16, 62, 7, 1, '#f4f0e6'); }
+      if (shT === 'sandal') { fl(9, 59, 7, 3, sk); fl(16, 59, 7, 3, sk); fl(10, 60, 5, 1, shoe); fl(17, 60, 5, 1, shoe); fl(9, 61, 7, 1, shoe); fl(16, 61, 7, 1, shoe); }
+      if (shT === 'clog') { fl(9, 59, 7, 3, '#e8b84a'); fl(16, 59, 7, 3, '#e8b84a'); fl(10, 59, 5, 1, '#f8d878'); fl(17, 59, 5, 1, '#f8d878'); fl(9, 61, 7, 1, '#b8862a'); fl(16, 61, 7, 1, '#b8862a'); fl(11, 60, 1, 1, '#2a1a10'); fl(18, 60, 1, 1, '#2a1a10'); }
+      if (top === 'vest') { fl(tx, 40, tw, 12, shade(shirt, -6)); fl(tx + 4, 40, 4, 2, sk); fl(tx + 5, 42, 2, 1, sk); fl(15, 43, 2, 9, shade(shirt, -30)); [44, 47, 50].forEach((y) => fl(15, y, 2, 1, '#e8d8a0')); }
+    }
+    if (fx === 'freckles') { const q = side ? [[17, 35], [19, 36]] : [[11, 35], [13, 36], [18, 36], [20, 35]]; q.forEach((a) => fl(a[0], a[1], 1, 1, shade(sk, -38))); }
+    if (fx === 'mole') fl(side ? 18 : 19, 37, 1, 1, '#4a2a1a');
+    if (fx === 'plaster') { fl(side ? 17 : 18, 34, 3, 1, '#f4d8b0'); fl(side ? 18 : 19, 33, 1, 3, '#f4d8b0'); }
+    if (fx === 'scar') { fl(side ? 18 : 20, 32, 1, 5, shade(sk, -46)); fl(side ? 18 : 20, 34, 1, 1, '#f4e0e0'); }
+    if (fx === 'blush') { if (!side) { fl(10, 36, 2, 1, '#ff8aa0'); fl(20, 36, 2, 1, '#ff8aa0'); } else fl(18, 36, 2, 1, '#ff8aa0'); }
   }
   t.restore();
   // ---------- обводка ----------
@@ -2878,9 +2899,11 @@ const LOOK_ACC = ['#b84a3a', '#4f7fb5', '#5a8a5a', '#d8b04a', '#8a5a7a', '#f0ead
 const LOOK_EYE = ['#3b2a22', '#3a6aa8', '#3a7a4a', '#6a5a3a'];
 const LOOK_STYLE = [['short', 'Короткая'], ['long', 'Длинная'], ['bun', 'Пучок'], ['ponytail', 'Хвост'], ['twin', 'Косички'], ['curly', 'Кудри'], ['spiky', 'Ёжик'], ['cap', 'Кепка'], ['beanie', 'Шапка'], ['bob', 'Каре'], ['afro', 'Афро'], ['mohawk', 'Ирокез'], ['bald', 'Лысый']];
 const LOOK_ACCS = [['none', 'Ничего'], ['glasses', 'Очки'], ['scarf', 'Шарф'], ['headphones', 'Наушники'], ['backpack', 'Рюкзак'], ['earring', 'Серьга'], ['beard', 'Борода'], ['tie', 'Галстук'], ['apron', 'Фартук']];
-const LOOK_TOP = [['tee', 'Футболка'], ['longtee', 'Лонгслив'], ['polo', 'Поло'], ['tank', 'Майка'], ['shirt', 'Рубашка'], ['sweater', 'Свитер'], ['hoodie', 'Худи'], ['jacket', 'Куртка'], ['dress', 'Платье']];
+const LOOK_TOP = [['tee', 'Футболка'], ['longtee', 'Лонгслив'], ['polo', 'Поло'], ['tank', 'Майка'], ['shirt', 'Рубашка'], ['sweater', 'Свитер'], ['hoodie', 'Худи'], ['jacket', 'Куртка'], ['vest', 'Жилет'], ['dress', 'Платье']];
 const LOOK_EYES = [['0', 'Круглые'], ['1', 'Узкие'], ['2', 'Весёлые'], ['3', 'Сонные']], LOOK_MOUTH = [['0', 'Улыбка'], ['1', 'Серьёзный'], ['2', 'Открытый'], ['3', 'Ухмылка']], LOOK_BROW = [['0', 'Прямые'], ['1', 'Хмурые'], ['2', 'Удивлённые']];
-const LOOK_BOT = [['baggy', 'Широкие'], ['slim', 'Узкие'], ['skirt', 'Юбка'], ['shorts', 'Шорты']];
+const LOOK_BOT = [['baggy', 'Широкие'], ['slim', 'Узкие'], ['jeans', 'Джинсы'], ['chino', 'Чиносы'], ['cargo', 'Карго'], ['capri', 'Бриджи'], ['shorts', 'Шорты'], ['skirt', 'Юбка'], ['longskirt', 'Длинная юбка']];
+const LOOK_SHOET = [['sneaker', 'Кеды'], ['boots', 'Ботинки'], ['high', 'Высокие кеды'], ['sandal', 'Сандалии'], ['clog', 'Сабо']];
+const LOOK_FX = [['none', 'Нет'], ['freckles', 'Веснушки'], ['mole', 'Родинка'], ['blush', 'Румянец'], ['plaster', 'Пластырь'], ['scar', 'Шрам']];
 const LOOK_PRINT = PRNAMES;
 const PRESETS = [
  ['Повседневный', { top: 'tee', shirt: '#4f7fb5', print: 'none', bottom: 'baggy', pants: '#2e2e46', shoe: '#e8e0d0', acc: 'none' }],
@@ -2905,8 +2928,8 @@ function openLook() {
   const cvs = $('st-cv'), x = cvs.getContext('2d');
   const dirs = ['d', 'r', 'u', 'l']; let di = 0, walk = true, tab = 0, tm = 0, alive = true;
   const look = () => { S.look = Object.assign({}, DEFAULT_LOOK, S.look || {}); return S.look; };
-  const TABS = [['Образы', ['preset']], ['Тело', ['skin']], ['Лицо', ['eye', 'f_eyes', 'f_brow', 'f_mouth']], ['Волосы', ['style', 'hair']], ['Одежда', ['top', 'shirt', 'print', 'bottom', 'pants', 'shoe']], ['Детали', ['acc', 'accent']]];
-  const DEF = { preset: ['pre', 'Готовые образы', PRESETS], f_eyes: ['op', 'Форма глаз', LOOK_EYES], f_brow: ['op', 'Брови', LOOK_BROW], f_mouth: ['op', 'Рот', LOOK_MOUTH], skin: ['sw', 'Кожа', SKINS], eye: ['sw', 'Глаза', LOOK_EYE], style: ['op', 'Причёска', LOOK_STYLE], hair: ['sw', 'Цвет волос', LOOK_HAIR], top: ['op', 'Верх', LOOK_TOP], shirt: ['sw', 'Цвет верха', LOOK_SHIRT], print: ['op', 'Принт на футболке', LOOK_PRINT], bottom: ['op', 'Низ', LOOK_BOT], pants: ['sw', 'Цвет низа', LOOK_PANTS], shoe: ['sw', 'Обувь', LOOK_SHOE], acc: ['op', 'Аксессуар', LOOK_ACCS], accent: ['sw', 'Цвет шапки, шарфа, рюкзака', LOOK_ACC] };
+  const TABS = [['Образы', ['preset']], ['Тело', ['skin', 'fx']], ['Лицо', ['eye', 'f_eyes', 'f_brow', 'f_mouth']], ['Волосы', ['style', 'hair']], ['Одежда', ['top', 'shirt', 'print', 'bottom', 'pants', 'shoeT', 'shoe']], ['Детали', ['acc', 'accent']]];
+  const DEF = { preset: ['pre', 'Готовые образы', PRESETS], f_eyes: ['op', 'Форма глаз', LOOK_EYES], f_brow: ['op', 'Брови', LOOK_BROW], f_mouth: ['op', 'Рот', LOOK_MOUTH], skin: ['sw', 'Кожа', SKINS], eye: ['sw', 'Глаза', LOOK_EYE], style: ['op', 'Причёска', LOOK_STYLE], hair: ['sw', 'Цвет волос', LOOK_HAIR], top: ['op', 'Верх', LOOK_TOP], shirt: ['sw', 'Цвет верха', LOOK_SHIRT], print: ['op', 'Принт на футболке', LOOK_PRINT], bottom: ['op', 'Низ', LOOK_BOT], pants: ['sw', 'Цвет низа', LOOK_PANTS], shoe: ['sw', 'Цвет обуви', LOOK_SHOE], shoeT: ['op', 'Обувь', LOOK_SHOET], fx: ['op', 'Особенности', LOOK_FX], acc: ['op', 'Аксессуар', LOOK_ACCS], accent: ['sw', 'Цвет шапки, шарфа, рюкзака', LOOK_ACC] };
   const bgc = mk(10, 10);
   const draw = () => {
     const W = Math.min(window.innerWidth, 620), H = Math.round(window.innerHeight * 0.36);
@@ -2933,7 +2956,7 @@ function openLook() {
       const row = document.createElement('div'); row.className = 'swrow'; box.appendChild(row);
       d[2].forEach((v) => {
         const val = d[0] === 'sw' ? v : v[0]; const bt = document.createElement('button');
-        const cur = isF ? String(((l.face || {})[fk === 'eyes' ? 'eyes' : fk]) | 0) : l[key]; bt.className = (d[0] === 'sw' ? 'sw' : 'opt') + (cur === val ? ' sel' : ''); if (d[0] === 'sw') bt.style.background = v; else if (['top', 'bottom', 'shoe', 'acc', 'style', 'print'].indexOf(key) >= 0) { bt.classList.add('thumb'); const tc = document.createElement('canvas'); tc.width = 84; tc.height = 90; bt.style.cssText = 'width:96px;flex:none;height:auto'; const tg = tc.getContext('2d'); tg.imageSmoothingEnabled = false; const tl = Object.assign({}, PLAYER_LOOK); tl[key] = val; if (key === 'print' && tl.top === 'none') tl.top = 'tee'; if (key === 'print') { if (['tee', 'longtee', 'tank', 'polo', 'sweater', 'hoodie'].indexOf(tl.top) < 0) tl.top = 'tee'; } try { tg.drawImage(personCv('d', 0, tl), 6, 30, 28, 30, 0, 0, 84, 90); } catch (er) { } bt.appendChild(tc); const sp = document.createElement('span'); sp.textContent = v[1]; bt.appendChild(sp); } else bt.textContent = v[1];
+        const cur = isF ? String(((l.face || {})[fk === 'eyes' ? 'eyes' : fk]) | 0) : l[key]; bt.className = (d[0] === 'sw' ? 'sw' : 'opt') + (cur === val ? ' sel' : ''); if (d[0] === 'sw') bt.style.background = v; else if (['top', 'bottom', 'shoeT', 'acc', 'style', 'print'].indexOf(key) >= 0) { bt.classList.add('thumb'); const tc = document.createElement('canvas'); const cr = key === 'bottom' ? [6, 46, 28, 26] : key === 'shoeT' ? [6, 57, 28, 15] : [6, 30, 28, 30]; tc.width = 84; tc.height = Math.round(84 * cr[3] / cr[2]); tc.style.height = tc.height + 'px'; bt.style.cssText = 'width:96px;flex:none;height:auto'; const tg = tc.getContext('2d'); tg.imageSmoothingEnabled = false; const tl = Object.assign({}, PLAYER_LOOK); tl[key] = val; if (key === 'print' && tl.top === 'none') tl.top = 'tee'; if (key === 'print') { if (['tee', 'longtee', 'tank', 'polo', 'sweater', 'hoodie'].indexOf(tl.top) < 0) tl.top = 'tee'; } try { tg.drawImage(personCv('d', 0, tl), cr[0], cr[1], cr[2], cr[3], 0, 0, 84, tc.height); } catch (er) { } bt.appendChild(tc); const sp = document.createElement('span'); sp.textContent = v[1]; bt.appendChild(sp); } else bt.textContent = v[1];
         bt.onclick = () => { if (isF) { const L = look(); L.face = Object.assign({}, L.face || {}); L.face[fk] = +val; } else look()[key] = val; applyLook(); save(); opts(); }; row.appendChild(bt);
       });
     });
@@ -4373,14 +4396,14 @@ const PXA = {
   ear: ['', '..kkkkkk', '.kffffffk', 'kffkkkkffk', 'kffk..kffk', 'kfFk..kffk', '.kffkkfFk', '..kffffk', '...kfffk', '....kffk', '.....kk'],
   small: ['', '', '', '', '....kk', '....kok', '....kook', '.kkkkoook', '.kooooooook', '.kkkkoook', '....kook', '....kok', '....kk']
 };
-const PXMAP = { '▶': 'right', '→': 'right', '▸': 'right', '▷': 'right', '◀': 'left', '←': 'left', '▲': 'up', '⬆': 'up', '▼': 'down', '⬇': 'down', '⟳': 'rot', '⤓': 'drop', '❤': 'heart', '♥': 'heart', '♡': 'heart', '★': 'star', '☆': 'star0', '✓': 'check', '✔': 'check', '✖': 'cross', '🔥': 'fire', '✋': 'hand', '📓': 'book', '🐍': 'snake', '🧱': 'bricks', '🏎': 'car', '🏎️': 'car', '🐊': 'croc', '⚙': 'gear', '🔧': 'wrench', '🛠': 'wrench', '💊': 'pill', '🎓': 'cap', '🍳': 'pan', '🍽': 'plate', '🛒': 'cart', '🎒': 'pack', '🩺': 'steth', '📋': 'clip', '⚡': 'bolt', '🎁': 'gift', '🥖': 'bread', '🧾': 'paper', '👁': 'eye', '👂': 'ear', '🎉': 'gift', '◎': 'gear' };
+const PXMAP = { '▶': 'right', '→': 'right', '▸': 'right', '▷': 'right', '◀': 'left', '←': 'left', '▲': 'up', '⬆': 'up', '▼': 'down', '⬇': 'down', '⟳': 'rot', '⤓': 'drop', '❤': 'heart', '♥': 'heart', '♡': 'heart0', '★': 'star', '☆': 'star0', '✓': 'check', '✔': 'check', '✖': 'cross', '🔥': 'fire', '✋': 'hand', '📓': 'book', '🐍': 'snake', '🧱': 'bricks', '🏎': 'car', '🏎️': 'car', '🐊': 'croc', '⚙': 'gear', '🔧': 'wrench', '🛠': 'wrench', '💊': 'pill', '🎓': 'cap', '🍳': 'pan', '🍽': 'plate', '🛒': 'cart', '🎒': 'pack', '🩺': 'steth', '📋': 'clip', '⚡': 'bolt', '🎁': 'gift', '🥖': 'bread', '🧾': 'paper', '👁': 'eye', '👂': 'ear', '🎉': 'gift', '◎': 'gear' };
 const PXC = {};
 function pxIcon(name) {
   if (PXC[name]) return PXC[name]; const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; const g = cv.getContext('2d');
-  let base = name, tf = '', dim = false; if (name === 'left') { base = 'right'; tf = 'h'; } if (name === 'up') { base = 'right'; tf = 'u'; } if (name === 'down') { base = 'right'; tf = 'd'; } if (name === 'star0') { base = 'star'; dim = true; }
+  let base = name, tf = '', dim = false; if (name === 'left') { base = 'right'; tf = 'h'; } if (name === 'up') { base = 'right'; tf = 'u'; } if (name === 'down') { base = 'right'; tf = 'd'; } if (name === 'star0') { base = 'star'; dim = true; } if (name === 'heart0') { base = 'heart'; dim = true; }
   const rows = (PXA[base] || []).map((r) => r.padEnd(16, '.')); const px = [];
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const ch = (rows[y] || '')[x] || '.'; if (ch === '.') continue; let X = x, Y = y; if (tf === 'h') X = 15 - x; else if (tf === 'u') { X = y; Y = 15 - x; } else if (tf === 'd') { X = 15 - y; Y = x; } px.push([X, Y, ch]); }
-  px.forEach((q) => { let col = PXP[q[2]] || '#f0f'; if (dim && (q[2] === 'y' || q[2] === 'Y')) col = q[2] === 'y' ? '#7c84b4' : '#5c6490'; g.fillStyle = col; g.fillRect(q[0], q[1], 1, 1); });
+  px.forEach((q) => { let col = PXP[q[2]] || '#f0f'; if (dim && (q[2] === 'y' || q[2] === 'Y' || q[2] === 'r' || q[2] === 'R' || q[2] === 'w')) col = (q[2] === 'y' || q[2] === 'r') ? '#7c84b4' : q[2] === 'w' ? '#a4acd4' : '#5c6490'; g.fillStyle = col; g.fillRect(q[0], q[1], 1, 1); });
   return (PXC[name] = cv.toDataURL());
 }
 const PXRE = new RegExp('(' + Object.keys(PXMAP).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')[\\uFE0F]?', 'g');
