@@ -2946,7 +2946,7 @@ function openLook() {
     ellipse(c, cx, fy + 1, 13, 4, 'rgba(0,0,0,.28)'); ellipse(c, cx, fy, 12, 3, '#c8453a', OL); ellipse(c, cx, fy, 8, 2, '#f0d078');
     applyLook();
     x.imageSmoothingEnabled = false; x.clearRect(0, 0, cvs.width, cvs.height); x.drawImage(lc, 0, 0, lw, lh, 0, 0, lw * k, lh * k);
-    x.save(); x.translate(cx * k - 11.2 * k, (fy + 1) * k - 43.4 * k); x.scale(k * 0.7, k * 0.7); personHD(x, dirs[di], walk ? [0, 1, 0, 2][((tm * 6) | 0) % 4] : 0, PLAYER_LOOK); x.restore();
+    x.save(); x.translate(cx * k - 11.2 * k, (fy + 1) * k - 43.4 * k); x.scale(k * 0.7, k * 0.7); x.imageSmoothingEnabled = false; x.drawImage(charXL(dirs[di], walk ? [0, 1, 0, 2][((tm * 6) | 0) % 4] : 0, Object.assign({}, PLAYER_LOOK)), -4, -8, 40, 76); x.restore();
   };
   const opts = () => {
     const l = look(), box = $('st-opts'); box.innerHTML = '';
@@ -2956,7 +2956,7 @@ function openLook() {
       const row = document.createElement('div'); row.className = 'swrow'; box.appendChild(row);
       d[2].forEach((v) => {
         const val = d[0] === 'sw' ? v : v[0]; const bt = document.createElement('button');
-        const cur = isF ? String(((l.face || {})[fk === 'eyes' ? 'eyes' : fk]) | 0) : l[key]; bt.className = (d[0] === 'sw' ? 'sw' : 'opt') + (cur === val ? ' sel' : ''); if (d[0] === 'sw') bt.style.background = v; else if (['top', 'bottom', 'shoeT', 'acc', 'style', 'print'].indexOf(key) >= 0) { bt.classList.add('thumb'); const tc = document.createElement('canvas'); const cr = key === 'bottom' ? [6, 46, 28, 26] : key === 'shoeT' ? [6, 57, 28, 15] : [6, 30, 28, 30]; tc.width = 84; tc.height = Math.round(84 * cr[3] / cr[2]); tc.style.height = tc.height + 'px'; bt.style.cssText = 'width:96px;flex:none;height:auto'; const tg = tc.getContext('2d'); tg.imageSmoothingEnabled = false; const tl = Object.assign({}, PLAYER_LOOK); tl[key] = val; if (key === 'print' && tl.top === 'none') tl.top = 'tee'; if (key === 'print') { if (['tee', 'longtee', 'tank', 'polo', 'sweater', 'hoodie'].indexOf(tl.top) < 0) tl.top = 'tee'; } try { tg.drawImage(personCv('d', 0, tl), cr[0], cr[1], cr[2], cr[3], 0, 0, 84, tc.height); } catch (er) { } bt.appendChild(tc); const sp = document.createElement('span'); sp.textContent = v[1]; bt.appendChild(sp); } else bt.textContent = v[1];
+        const cur = isF ? String(((l.face || {})[fk === 'eyes' ? 'eyes' : fk]) | 0) : l[key]; bt.className = (d[0] === 'sw' ? 'sw' : 'opt') + (cur === val ? ' sel' : ''); if (d[0] === 'sw') bt.style.background = v; else if (['top', 'bottom', 'shoeT', 'acc', 'style', 'print'].indexOf(key) >= 0) { bt.classList.add('thumb'); const tc = document.createElement('canvas'); const cr = key === 'bottom' ? [6, 46, 28, 26] : key === 'shoeT' ? [6, 57, 28, 15] : [6, 30, 28, 30]; tc.width = 84; tc.height = Math.round(84 * cr[3] / cr[2]); tc.style.height = tc.height + 'px'; bt.style.cssText = 'width:96px;flex:none;height:auto'; const tg = tc.getContext('2d'); tg.imageSmoothingEnabled = false; const tl = Object.assign({}, PLAYER_LOOK); tl[key] = val; if (key === 'print' && tl.top === 'none') tl.top = 'tee'; if (key === 'print') { if (['tee', 'longtee', 'tank', 'polo', 'sweater', 'hoodie'].indexOf(tl.top) < 0) tl.top = 'tee'; } try { tg.imageSmoothingEnabled = false; tg.drawImage(charXL('d', 0, tl), cr[0] * 2, cr[1] * 2, cr[2] * 2, cr[3] * 2, 0, 0, 84, tc.height); } catch (er) { } bt.appendChild(tc); const sp = document.createElement('span'); sp.textContent = v[1]; bt.appendChild(sp); } else bt.textContent = v[1];
         bt.onclick = () => { if (isF) { const L = look(); L.face = Object.assign({}, L.face || {}); L.face[fk] = +val; } else look()[key] = val; applyLook(); save(); opts(); }; row.appendChild(bt);
       });
     });
@@ -4421,6 +4421,51 @@ function personCv(dir, fr, p) {
   return cv;
 }
 function person(c, x, y, dir, fr, p) { const cv = personCv(dir, fr, p); c.save(); c.translate(x, y - 7); c.scale(0.5, 0.5); c.drawImage(cv, -4, -8); c.restore(); }
+
+/* ===== персонаж XL: 2x-сглаживание + мягкий свет, пиксели вчетверо мельче ===== */
+const PXL = {};
+function charXL(dir, fr, p) {
+  const key = dir + '|' + fr + '|' + JSON.stringify(p); let o = PXL[key]; if (o) return o;
+  const w = 40, h = 76, b = document.createElement('canvas'); b.width = w; b.height = h; const g = b.getContext('2d'); g.translate(4, 8); personHD(g, dir, fr, p);
+  const s = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer);
+  const W2 = w * 2, H2 = h * 2, od = new ImageData(W2, H2), d = new Uint32Array(od.data.buffer);
+  const G = (x, y, P) => (x < 0 || y < 0 || x >= w || y >= h) ? P : s[y * w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const P = s[y * w + x], a = G(x, y - 1, P), bb = G(x + 1, y, P), cc = G(x - 1, y, P), dd = G(x, y + 1, P);
+    let e0 = P, e1 = P, e2 = P, e3 = P;
+    if (cc === a && cc !== dd && a !== bb) e0 = a; if (a === bb && a !== cc && bb !== dd) e1 = bb; if (dd === cc && dd !== bb && cc !== a) e2 = cc; if (bb === dd && bb !== a && dd !== cc) e3 = dd;
+    const X = x * 2, Y = y * 2; d[Y * W2 + X] = e0; d[Y * W2 + X + 1] = e1; d[(Y + 1) * W2 + X] = e2; d[(Y + 1) * W2 + X + 1] = e3;
+  }
+  const px = od.data, src = new Uint8ClampedArray(px);
+  const A = (x, y) => (x < 0 || y < 0 || x >= W2 || y >= H2) ? 0 : src[(y * W2 + x) * 4 + 3];
+  const L = (i) => (src[i] * 3 + src[i + 1] * 6 + src[i + 2]) / 10;
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+    const i = (y * W2 + x) * 4; if (src[i + 3] < 200) continue; const lm = L(i); if (lm < 52) continue;
+    let dv = (0.5 - y / H2) * 14;
+    if (A(x - 1, y - 1) < 100 || A(x, y - 1) < 100) dv += 26; else if (A(x - 2, y - 2) < 100) dv += 9;
+    if (A(x + 1, y + 1) < 100 || A(x, y + 1) < 100) dv -= 24; else if (A(x + 2, y + 2) < 100) dv -= 8;
+    // внутренние грани: сосед слева-сверху светлее/темнее
+    const j = ((y - 1) * W2 + x - 1) * 4; if (y > 0 && x > 0 && src[j + 3] > 200) { const dl = L(j) - lm; if (dl < -26) dv += 12; else if (dl > 26) dv -= 12; }
+    px[i] = _cl(src[i] + dv); px[i + 1] = _cl(src[i + 1] + dv); px[i + 2] = _cl(src[i + 2] + dv * 0.92);
+  }
+  o = document.createElement('canvas'); o.width = W2; o.height = H2; o.getContext('2d').putImageData(od, 0, 0); const oc = o.getContext('2d');
+  if (dir === 'd' && !((p.face || {}).eyes | 0 > 1)) {
+    const sk = p.skin, E = p.eye || '#3b2a22', Dk = '#24141c', F = (x, y, w, h, c) => { oc.fillStyle = c; oc.fillRect(x, y, w, h); };
+    F(28, 80, 24, 10, sk); F(26, 82, 2, 6, shade(sk, -6)); F(52, 82, 1, 6, shade(sk, -12));
+    [32, 44].forEach((x0, i) => {
+      F(x0 - 1, 81, 6, 1, Dk); F(x0 - 2 + (i ? 7 : 0), 82, 1, 1, Dk);
+      F(x0, 82, 4, 6, '#fdfdfd'); F(x0, 82, 4, 1, '#d8dce8');
+      F(x0 + 1, 82, 3, 6, E); F(x0 + 1, 82, 3, 1, shade(E, -40)); F(x0 + 1, 86, 3, 2, shade(E, 34));
+      F(x0 + 1, 83, 2, 3, Dk); F(x0 + 1, 83, 1, 1, '#ffffff'); F(x0 + 3, 86, 1, 1, '#ffffff');
+      F(x0, 88, 4, 1, shade(sk, -20));
+    });
+    F(38, 85, 2, 3, shade(sk, -26)); F(38, 88, 3, 1, shade(sk, -40)); F(38, 84, 1, 1, shade(sk, 18));
+    F(29, 88, 4, 1, '#f09aa0'); F(49, 88, 4, 1, '#f09aa0'); F(30, 89, 2, 1, '#f4b0b0'); F(50, 89, 2, 1, '#f4b0b0');
+  }
+  o.lw = 20; o.lh = 38; PXL[key] = o; return o;
+}
+function personHi(ctx, x, y, dir, fr, look) { ctx.drawImage(charXL(dir, fr, look), x - 2, y - 11, 20, 38); }
+function person(c, x, y, dir, fr, p) { c.save(); const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(charXL(dir, fr, p), x - 2, y - 11 + 0, 20, 38); c.imageSmoothingEnabled = sm; c.restore(); }
 
 /* ===== story.js: многосценные анимированные кат-сцены и сюжет ===== */
 const ST_NAME = { mom: 'Мама', hero: 'Ты', teacher: 'Игорь Власов', n: '' };
