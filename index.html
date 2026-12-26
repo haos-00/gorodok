@@ -180,6 +180,7 @@ html,body{height:100dvh}
 #studio{overflow:hidden;height:100%}#st-panel{min-height:0}#st-opts{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#st-opts .swrow{gap:8px;justify-content:flex-start}.btn.opt.thumb span{width:100%;text-align:center;display:block}.btn.opt.thumb{width:92px;flex:none;min-height:0;height:auto;padding:4px 2px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:11px;line-height:1.1}.btn.opt.thumb canvas{display:block;margin:0 auto;width:84px;height:90px;image-rendering:pixelated}.btn.opt.thumb.sel{outline:3px solid var(--orange)}.pfc p{margin:6px 0 12px}.pfc .btn.big{margin-top:12px}#pf-bub{max-width:80%;white-space:normal}
 .pcard.seen{background:#e4e8f6;border-color:#b8c0e0;color:#7a84ac}.pcard.seen:disabled{opacity:1}
 #tools .btn .pxi,#rep-ctl .btn .pxi{width:22px;height:22px;margin-right:6px;vertical-align:middle}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}.pcb{font-family:'IBM Plex Sans',sans-serif;min-height:52px;text-align:center!important;font-size:14px;font-weight:700;white-space:normal;line-height:1.15}.pcb.okc{background:#d8f3e4;border-color:#58b47a;color:#2b7d4f;box-shadow:0 3px 0 #58b47a}.pcb.badc{background:#ffd9d4;border-color:#e0584b;color:#a82038;box-shadow:0 3px 0 #e0584b}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14183a"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -1077,6 +1078,27 @@ function personHD(c, dir, fr, p) {
     faceSide(); hairSideTop(); accHead();
     t.save(); t.translate(sw, 0); arm(14, 41, 4); t.restore();
   }
+  // ---------- вид со спины: свои детали одежды, без передних ----------
+  if (back && !dress) {
+    const id0 = t.getImageData(0, 0, 32, 64).data; const hcs = [hc, hs, hl].map((q) => [parseInt(q.slice(1, 3), 16), parseInt(q.slice(3, 5), 16), parseInt(q.slice(5, 7), 16)]);
+    const isHair = (x, y) => { const i = (y * 32 + x) * 4; if (id0[i + 3] < 20) return false; return hcs.some((q) => Math.abs(q[0] - id0[i]) < 6 && Math.abs(q[1] - id0[i + 1]) < 6 && Math.abs(q[2] - id0[i + 2]) < 6); };
+    const Rb = (x, y, w, h, col) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (!isHair(xx, yy)) R(xx, yy, 1, 1, col); };
+    const hasBP = ac === 'backpack';
+    if (!hasBP) {
+      Rb(tx, 40, tw, 12, shirt); Rb(tx + tw - 1, 40, 1, 12, sh2); Rb(tx, 51, tw, 1, sh2); Rb(tx, 40, tw, 1, shade(shirt, 14));
+      Rb(tx + 3, 42, 1, 7, shade(shirt, -9)); Rb(tx + tw - 5, 43, 1, 6, shade(shirt, -9));
+      if (top === 'hoodie') { Rb(tx + 2, 39, tw - 4, 5, shade(shirt, -16)); Rb(tx + 3, 40, tw - 6, 3, shade(shirt, -6)); Rb(tx + 2, 44, tw - 4, 1, shade(shirt, -22)); Rb(tx, 49, tw, 3, sh2); Rb(tx + 1, 49, tw - 2, 1, shade(shirt, -34)); }
+      else if (top === 'jacket') { Rb(15, 40, 2, 11, shade(shirt, -28)); Rb(tx + 1, 39, tw - 2, 2, shade(shirt, 18)); Rb(tx, 49, tw, 3, sh2); Rb(tx + 1, 46, 3, 1, shade(shirt, -26)); Rb(tx + tw - 4, 46, 3, 1, shade(shirt, -26)); }
+      else if (top === 'shirt') { Rb(tx, 42, tw, 1, shade(shirt, -22)); Rb(tx + 1, 39, tw - 2, 2, '#f0ead8'); Rb(15, 43, 2, 8, shade(shirt, -14)); }
+      else if (top === 'sweater') { Rb(tx + 2, 40, tw - 4, 1, sh2); Rb(tx, 49, tw, 3, sh2); for (let i = 0; i < 4; i++) Rb(tx + 1 + i * 3, 42, 1, 6, shade(shirt, -14)); }
+      else if (top === 'tank') { Rb(tx, 40, tw, 2, sk); Rb(tx + 2, 40, 2, 2, shirt); Rb(tx + tw - 4, 40, 2, 2, shirt); Rb(tx + 4, 40, tw - 8, 2, sk); }
+      else if (top === 'vest') { Rb(tx, 40, tw, 12, shade(shirt, -6)); Rb(15, 41, 2, 10, shade(shirt, -22)); Rb(tx, 40, 2, 4, sk); Rb(tx + tw - 2, 40, 2, 4, sk); Rb(tx, 50, tw, 2, sh2); }
+      else { Rb(13, 40, 6, 1, shade(shirt, -22)); Rb(tx + 1, 41, tw - 2, 1, shade(shirt, 10)); if (top === 'longtee') Rb(tx, 50, tw, 1, sh2); if (top === 'polo') { Rb(12, 40, 8, 2, shade(shirt, 40)); Rb(14, 42, 4, 1, shade(shirt, -14)); } }
+      if (prt === 'pocket') { /* карман только спереди */ }
+    }
+    if (bot0 !== 'skirt' && bot0 !== 'longskirt') { Rb(tx, 51, tw, 1, shade(pants, -16)); Rb(11, 53, 3, 3, PL); Rb(11, 53, 3, 1, shade(pants, 14)); Rb(18, 53, 3, 3, PL); Rb(18, 53, 3, 1, shade(pants, 14)); }
+    R(14, 59, 4, 1, 'rgba(0,0,0,0)');
+  }
   // ---------- новые детали: низ, обувь, лицо ----------
   if (!back) {
     const fl = (x, y, w, h, col) => R(x, y, w, h, col);
@@ -1827,7 +1849,7 @@ const FAULT = {
     clue: { look: 'Корпус аккумулятора слегка вздулся.', sound: 'Тишина, даже не пищит.', smell: 'Запаха нет.', meter: 'Аккумулятор 3.0 В, а должно быть 4.2 В.' } },
   fan: { n: 'Сломался кулер', fix: 'part', part: 'fan', sym: 'Скрипит и стучит, а потом вырубается от перегрева.',
     clue: { look: 'Лопасти кулера не крутятся сами.', sound: 'Скрип и стук, будто что-то застряло.', smell: 'Запаха нет.', meter: 'Питание на кулер идёт нормально.' } },
-  miswire: { n: 'Перепутаны провода', fix: 'wires', sym: 'После моего «ремонта» вообще не включается. Я только отвёртку взял!',
+  miswire: { n: 'Перепутаны провода', fix: 'wires', sym: 'Попробовал разобрать сам, собрал обратно, и теперь вообще не включается.',
     clue: { look: 'Провода разных цветов сидят не в своих гнёздах.', sound: 'Тишина.', smell: 'Запаха нет.', meter: 'Сигнал приходит не на тот контакт.' } },
   fuse: { n: 'Перегорел предохранитель', fix: 'part', part: 'fuse', sym: 'Полная тишина после скачка света.',
     clue: { look: 'Стеклянная трубочка предохранителя почернела.', sound: 'Полная тишина, ни щелчка.', smell: 'Лёгкий запах гари.', meter: 'Предохранитель: обрыв цепи.' } },
@@ -2818,6 +2840,27 @@ function finishRepair() {
 }
 function giveItem(k) { S.items[k] = (S.items[k] || 0) + 1; S.owned[k] = 1; }
 $('rep-x').onclick = () => { if (!R) return; if (R.stage === 'test') return; closeRepair(true); toast('Ремонт отложен'); };
+
+/* ===== новая диагностика мастерской: проверка деталей, без угадывания ===== */
+const COMP = { dust: 'Радиатор и вентиляция', paste: 'Процессор', solder: 'Разъём питания', cap: 'Конденсатор', bat: 'Аккумулятор', fan: 'Кулер', miswire: 'Провода внутри', fuse: 'Предохранитель', corrosion: 'Контакты платы', cable: 'Кабель' };
+const OKTXT = { dust: 'Решётки чистые, воздух идёт свободно.', paste: 'Температура в норме.', solder: 'Разъём сидит крепко, питание ровное.', cap: 'Ёмкость в норме, корпус целый.', bat: 'Напряжение 4.2 В, всё хорошо.', fan: 'Крутится ровно, шума нет.', miswire: 'Все провода в своих гнёздах.', fuse: 'Цел, сопротивление почти ноль.', corrosion: 'Контакты блестят, налёта нет.', cable: 'Кабель целый, сигнал ровный.' };
+function renderDiag() {
+  const key = faultKey(), F = fault(); R.probe = R.probe || {}; R.chk = R.chk || {}; R.seen = R.seen || {};
+  if (!R.probe[R.fi]) { const others = Object.keys(COMP).filter((k) => k !== key).sort(() => Math.random() - 0.5).slice(0, 5); R.probe[R.fi] = others.concat([key]).sort(() => Math.random() - 0.5); }
+  setMsg((R.job.faults.length > 1 ? 'Поломок несколько. ' : '') + 'Клиент: «' + F.sym + '» Проверь детали мультиметром: нажимай на карточки.');
+  ctl([{ html: '<div class="pgrid" id="pgrid"></div>' }, { html: '<div class="log" id="plog"><p class="mut">Нажми на деталь, и мультиметр её проверит.</p></div>' }]);
+  const gr = $('pgrid'); const seen = R.seen[R.fi] = R.seen[R.fi] || {};
+  R.probe[R.fi].forEach((k) => {
+    const b = document.createElement('button'); b.className = 'btn opt pcb' + (seen[k] === 'ok' ? ' okc' : seen[k] === 'bad' ? ' badc' : ''); b.textContent = COMP[k]; if (seen[k]) b.disabled = true;
+    b.onclick = () => {
+      S.t += 5; R.anim.push({ k: 'scan', t: 0 }); const log = $('plog');
+      if (k === key) { seen[k] = 'bad'; b.className = 'btn opt pcb badc'; b.disabled = true; log.innerHTML = '<p><b>' + COMP[k] + ': неисправно!</b> ' + F.clue.look + ' ' + F.clue.meter + '</p>'; setMsg('Нашёл! Теперь это нужно починить.'); gr.querySelectorAll('button').forEach((x) => (x.disabled = true)); R.job.dx = true; R.job.fi = R.fi; setTimeout(() => R && R.stage === 'diag' && setStage(R.fi > 0 ? 'fix' : 'open'), 1700); }
+      else { seen[k] = 'ok'; b.className = 'btn opt pcb okc'; b.disabled = true; log.innerHTML = '<p><b>' + COMP[k] + ': в порядке.</b> ' + OKTXT[k] + '</p>'; R.chk[R.fi] = (R.chk[R.fi] || 0) + 1; if (R.chk[R.fi] >= 4 && R.chk[R.fi] % 2 === 0) mistake('Слишком много лишних проверок.'); }
+    };
+    gr.appendChild(b);
+  });
+}
+function renderGuess() { renderDiag(); }
 
 
 /* ===== UI: HUD, dialogs, journal, shop, home editor, input, boot ===== */
