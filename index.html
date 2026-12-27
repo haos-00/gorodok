@@ -181,6 +181,8 @@ html,body{height:100dvh}
 .pcard.seen{background:#e4e8f6;border-color:#b8c0e0;color:#7a84ac}.pcard.seen:disabled{opacity:1}
 #tools .btn .pxi,#rep-ctl .btn .pxi{width:22px;height:22px;margin-right:6px;vertical-align:middle}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}.pcb{font-family:'IBM Plex Sans',sans-serif;min-height:52px;text-align:center!important;font-size:14px;font-weight:700;white-space:normal;line-height:1.15}.pcb.okc{background:#d8f3e4;border-color:#58b47a;color:#2b7d4f;box-shadow:0 3px 0 #58b47a}.pcb.badc{background:#ffd9d4;border-color:#e0584b;color:#a82038;box-shadow:0 3px 0 #e0584b}
+#studio{background:#15172e}#st-panel{background:#1d2040;border-top:2px solid #3a3f78}#st-tabs .btn{background:#262a52;color:#cfd2ff;border-color:#3a3f78;box-shadow:0 3px 0 #14162c}#st-tabs .btn.on,#st-tabs .btn.sel{background:#5b4fa8;color:#fff;border-color:#8a7be0}#st-opts{color:#e6e8ff}#st-opts h3,#st-opts .lbl,#st-opts>div>b{color:#e6e8ff}#studio .btn.opt{background:#262a52;color:#e6e8ff;border-color:#3a3f78;box-shadow:0 3px 0 #14162c}#studio .btn.opt.on,#studio .btn.opt.sel{background:#3a3f88;border-color:#9a8cff}#studio #st-ok{background:#5b4fa8;color:#fff;border-color:#8a7be0;box-shadow:0 4px 0 #34306a}#studio #st-top{color:#e6e8ff}#studio .btn.ghost{background:#262a52;color:#cfd2ff;border-color:#3a3f78}
+#st-tabs .etab{background:#262a52;color:#cfd2ff;border-color:#3a3f78;box-shadow:0 3px 0 #14162c}#st-tabs .etab.on{background:#5b4fa8;color:#fff;border-color:#8a7be0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14183a"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -562,6 +564,177 @@ function props3(c, b, W, H, rh, dk, r) {
   const h = (b.id.charCodeAt(0) + b.id.length * 3) % 4;
   if (dxl > 20) { [() => barrel(6), () => { crate(6, 1); crate(10, 0.6); }, () => wood(4), () => pot(8, '#f4879f')][h](); }
   if (dxr < W - 30) { [() => pot(W - 22, '#b99cf0'), () => barrel(W - 24), () => crate(W - 26, 1), () => { barrel(W - 40); pot(W - 22, '#ff6a6a'); }][h](); }
+}
+
+/* ===== НОВЫЕ ЗДАНИЯ по референсам: фахверк, плотный контур, эмблемы, без перекрытия дверей ===== */
+const DK5 = '#2a1810';
+function emblem5(c, kind, cx, cy, b) {
+  // табличка 28x22 с тёмной рамкой
+  const w = 30, h = 24, x = cx - 15, y = cy - 12, bg = kind === 'cross' ? '#f4efe4' : kind === 'wrench' ? '#2a3140' : kind === 'cup' ? '#4a2c1a' : kind === 'monitor' ? '#1a1230' : '#5a3a20';
+  hr(c, x - 3, y - 3, w + 6, h + 6, DK5); hr(c, x - 2, y - 2, w + 4, h + 4, '#8a5a30'); hr(c, x - 2, y - 2, w + 4, 2, '#b88650'); hr(c, x, y, w, h, bg);
+  if (kind === 'cross') { hr(c, cx - 3, cy - 8, 6, 16, '#d63a3a'); hr(c, cx - 8, cy - 3, 16, 6, '#d63a3a'); hr(c, cx - 3, cy - 8, 1, 16, '#ff8a8a'); }
+  else if (kind === 'wrench') { for (let k = 0; k < 14; k++) { hr(c, cx - 7 + k, cy + 6 - k * 0.9 | 0, 3, 3, '#f2f2f2'); } hr(c, cx + 3, cy - 9, 7, 7, '#f2f2f2'); hr(c, cx + 6, cy - 8, 3, 4, bg); hr(c, cx - 9, cy + 4, 5, 5, '#f2f2f2'); hr(c, cx - 8, cy + 7, 2, 2, bg); }
+  else if (kind === 'cup') { hr(c, cx - 7, cy - 3, 12, 10, '#fff'); hr(c, cx - 7, cy + 4, 12, 3, '#d8d0c0'); hr(c, cx + 5, cy - 1, 4, 6, '#fff'); hr(c, cx + 6, cy + 1, 2, 2, bg); hr(c, cx - 9, cy + 7, 16, 2, '#fff'); hr(c, cx - 4, cy - 8, 1, 4, '#c8c0b0'); hr(c, cx, cy - 9, 1, 5, '#c8c0b0'); }
+  else if (kind === 'bread') { hr(c, cx - 9, cy - 2, 18, 9, '#e8a850'); hr(c, cx - 7, cy - 4, 14, 3, '#f4c47a'); hr(c, cx - 5, cy - 1, 1, 4, '#a8702a'); hr(c, cx, cy - 1, 1, 4, '#a8702a'); hr(c, cx + 5, cy - 1, 1, 4, '#a8702a'); }
+  else if (kind === 'monitor') { hr(c, cx - 9, cy - 7, 18, 11, '#58e0ff'); hr(c, cx - 8, cy - 6, 16, 9, '#103050'); hr(c, cx - 6, cy - 4, 8, 1, '#58e0ff'); hr(c, cx - 6, cy - 1, 11, 1, '#ff5d9a'); hr(c, cx - 2, cy + 4, 4, 3, '#58e0ff'); hr(c, cx - 5, cy + 7, 10, 1, '#58e0ff'); }
+}
+function window5(c, b, cx, y, wi, hasBox) {
+  const w = 30, h = 32, x = cx - w / 2, lit = b.glow, tim = b.timber || '#5a3418';
+  hr(c, x - 4, y - 7, w + 8, 5, DK5); hr(c, x - 3, y - 6, w + 6, 3, shade(tim, 14));            // перемычка
+  hr(c, x - 3, y - 3, w + 6, h + 6, DK5); hr(c, x - 2, y - 2, w + 4, h + 4, tim);              // рама
+  hr(c, x, y, w, h, DK5);
+  const g = lit ? '#ffd88a' : '#7fb8d4'; hr(c, x + 1, y + 1, w - 2, h - 2, g);
+  for (let k = 0; k < h - 2; k++) hr(c, x + 1, y + 1 + k, w - 2, 1, shade(g, lit ? -k * 0.7 : 20 - k));
+  if (!lit) { hr(c, x + 3, y + 3, 6, 3, 'rgba(255,255,255,.65)'); hr(c, x + 5, y + 8, 3, 1, 'rgba(255,255,255,.4)'); hr(c, x + w - 10, y + 20, 6, 1, 'rgba(255,255,255,.3)'); }
+  else { hr(c, x + 4, y + 3, 6, 4, '#fff4c0'); hr(c, x + 6, y + h - 12, 12, 10, '#c88030'); }
+  hr(c, x + w / 2 - 1, y + 1, 2, h - 2, tim); hr(c, x + 1, y + h / 2 - 1, w - 2, 2, tim);
+  hr(c, x - 4, y + h + 3, w + 8, 4, DK5); hr(c, x - 3, y + h + 3, w + 6, 2, shade(tim, 22));   // подоконник
+  if (hasBox) { const by = y + h + 6; hr(c, x - 4, by, w + 8, 10, DK5); hr(c, x - 3, by + 1, w + 6, 8, '#6a4020'); hr(c, x - 3, by + 1, w + 6, 2, '#8a5a30');
+    const fc = ['#f4879f', '#ffe27a', '#fff', '#ff6a6a', '#b99cf0', '#ffb347']; for (let k = 0; k < 8; k++) { const fx = x - 2 + k * 4.4 | 0, fy = by - 5 - (k * 7 % 3); hr(c, fx, by - 2, 3, 4, '#3f7a30'); hr(c, fx - 1, fy, 4, 4, DK5); hr(c, fx, fy + 1, 2, 2, fc[(k + wi) % 6]); } hr(c, x - 3, by - 1, w + 6, 3, '#4a8a38'); }
+}
+function awning5(c, x0, x1, y, a1, a2) {
+  const sw = 10; hr(c, x0 - 2, y - 2, x1 - x0 + 4, 3, DK5);
+  for (let x = x0; x < x1; x += sw) { const col = (((x - x0) / sw) | 0) % 2 ? a2 : a1, ww = Math.min(sw, x1 - x);
+    hr(c, x, y, ww, 12, col); hr(c, x, y, ww, 2, shade(col, 34)); hr(c, x, y + 12, ww, 4, col); hr(c, x + 1, y + 16, ww - 2, 2, col); hr(c, x, y + 11, ww, 1, shade(col, -30));
+    hr(c, x, y, 1, 14, DK5); hr(c, x + 1, y + 16, ww - 2, 1, DK5); }
+  hr(c, x1, y, 1, 14, DK5); hr(c, x0, y + 17, 1, 1, DK5);
+  hr(c, x0, y + 19, x1 - x0, 3, 'rgba(0,0,0,.18)');
+}
+function door5(c, b, cx, H, dbl) {
+  const w = dbl ? 48 : 32, x = cx - w / 2, y = H - 60, tim = b.timber || '#5a3418';
+  hr(c, x - 5, y - 6, w + 10, 6, DK5); hr(c, x - 4, y - 5, w + 8, 4, shade(tim, 16));
+  hr(c, x - 5, y - 1, w + 10, 61, DK5); hr(c, x - 4, y, w + 8, 60, tim);
+  if (dbl) { hr(c, x, y + 2, w, 56, DK5); [x + 2, x + w / 2 + 1].forEach((px) => { hr(c, px, y + 4, w / 2 - 3, 52, '#6aa0c8'); for (let k = 0; k < 52; k++) hr(c, px, y + 4 + k, w / 2 - 3, 1, shade('#6aa0c8', 22 - k * 0.8)); hr(c, px + 3, y + 8, 5, 3, 'rgba(255,255,255,.6)'); hr(c, px + (w / 2 - 3) / 2 - 1, y + 4, 2, 52, '#3a4a5a'); hr(c, px, y + 28, w / 2 - 3, 2, '#3a4a5a'); }); hr(c, x + w / 2 - 1, y + 2, 2, 56, DK5); return; }
+  hr(c, x, y + 2, w, 56, DK5); hr(c, x + 1, y + 3, w - 2, 55, b.door);
+  hr(c, x + 1, y + 3, w - 2, 2, shade(b.door, 40));
+  for (let k = 0; k < w - 2; k += 8) hr(c, x + 1 + k, y + 3, 1, 55, shade(b.door, -26));
+  hr(c, x + 5, y + 9, w - 10, 16, DK5); hr(c, x + 6, y + 10, w - 12, 14, b.glow ? '#ffd88a' : '#8cc0d8'); hr(c, x + w / 2 - 1, y + 10, 2, 14, DK5); hr(c, x + 6, y + 16, w - 12, 2, DK5); hr(c, x + 8, y + 12, 4, 2, 'rgba(255,255,255,.6)');
+  hr(c, x + 5, y + 30, w - 10, 22, shade(b.door, -22)); hr(c, x + 7, y + 32, w - 14, 18, shade(b.door, 10)); hr(c, x + 7, y + 32, w - 14, 1, shade(b.door, 40));
+  hr(c, x + w - 7, y + 30, 4, 4, DK5); hr(c, x + w - 6, y + 31, 2, 2, '#ffd24d');
+}
+function lantern5(c, x, y, glow) { hr(c, x + 2, y - 6, 2, 6, DK5); hr(c, x - 1, y, 8, 12, DK5); hr(c, x, y + 1, 6, 10, glow ? '#fff2a0' : '#e8c060'); hr(c, x + 2, y + 3, 2, 5, '#fff'); hr(c, x - 1, y - 1, 8, 2, '#5a3418'); }
+function step5(c, cx, H, w) { hr(c, cx - w / 2, H - 6, w, 6, DK5); hr(c, cx - w / 2 + 1, H - 5, w - 2, 4, '#b0a088'); hr(c, cx - w / 2 + 1, H - 5, w - 2, 1, '#d8ccb0'); }
+function chim5(c, cx, top, bot) {
+  hr(c, cx - 4, top, 30, bot - top, DK5); hr(c, cx - 2, top + 2, 26, bot - top - 2, '#d8cdb0');
+  for (let j = 0; j < (bot - top) / 7; j++) { const yy = top + 4 + j * 7; hr(c, cx - 2, yy, 26, 1, '#a89c80'); for (let k = 0; k < 3; k++) hr(c, cx + 2 + k * 9 + (j % 2) * 4, yy + 1, 1, 6, '#a89c80'); }
+  hr(c, cx - 2, top + 2, 5, bot - top, '#eee4c8'); hr(c, cx + 19, top + 2, 5, bot - top, '#9a8e72');
+  hr(c, cx - 7, top - 5, 36, 7, DK5); hr(c, cx - 5, top - 4, 32, 5, '#4a4a54'); hr(c, cx - 5, top - 4, 32, 1, '#7a7a84'); hr(c, cx, top - 2, 22, 2, '#1a1a20');
+}
+function dormer5(c, b, gx, rh, kind) {
+  const hw = 38, yB = rh + 2, yA = yB - 68, tim = b.timber || '#5a3418';
+  for (let y = yA; y <= yB; y++) { const t = (y - yA) / (yB - yA), half = Math.round(hw * t); hr(c, gx - half - 5, y, half * 2 + 10, 1, DK5); }
+  for (let y = yA + 2; y <= yB; y++) { const t = (y - yA) / (yB - yA), half = Math.round(hw * t) - 3; if (half > 0) hr(c, gx - half, y, half * 2, 1, b.wall); }
+  for (let y = yA - 2; y <= yB; y++) { const t = (y - yA) / (yB - yA), half = Math.round(hw * t); hr(c, gx - half - 6, y, 8, 1, b.roofLo); hr(c, gx - half - 6, y, 2, 1, DK5); hr(c, gx - half - 3, y, 2, 1, b.roofHi); hr(c, gx + half - 3, y, 8, 1, b.roofLo); hr(c, gx + half + 3, y, 2, 1, DK5); }
+  const tl = (xa, ya, xb, yb) => { const n = Math.max(Math.abs(xb - xa), Math.abs(yb - ya)); for (let i = 0; i <= n; i++) { hr(c, Math.round(xa + (xb - xa) * i / n) - 1, Math.round(ya + (yb - ya) * i / n), 3, 2, tim); } };
+  hr(c, gx - 2, yA + 6, 4, yB - yA - 6, tim); tl(gx, yA + 8, gx - 24, yB - 4); tl(gx, yA + 8, gx + 24, yB - 4);
+  if (kind) emblem5(c, kind, gx, yA + 34, b); else { disc3(c, gx, yA + 34, 9, DK5); disc3(c, gx, yA + 34, 7, b.glow ? '#ffcf70' : '#7fbad0'); hr(c, gx - 7, yA + 34, 14, 1, "#e8dcc0"); hr(c, gx, yA + 27, 1, 14, "#e8dcc0"); }
+}
+function wall5(c, b, W, H, rh) {
+  const r = rnd(W * 3 + H * 5 + 1), tim = b.timber || '#5a3418', tH = shade(tim, 28);
+  hr(c, -1, rh - 5, W + 2, H - rh + 5, DK5); hr(c, 1, rh - 3, W - 2, H - rh + 3, b.wall);
+  for (let i = 0; i < W; i++) { const x = 3 + ((r() * (W - 6)) | 0), y = rh + ((r() * (H - rh - 16)) | 0); hr(c, x, y, 2 + ((r() * 3) | 0), 1, r() > 0.5 ? b.wallLo : shade(b.wall, 10)); }
+  for (let y = rh + 8; y < H - 14; y += 10) { hr(c, 1, y, W - 2, 1, shade(b.wall, -8)); }
+  hr(c, 1, rh - 3, W - 2, 14, 'rgba(0,0,0,.18)');
+  // фундамент
+  hr(c, -1, H - 14, W + 2, 14, DK5); for (let j = 0; j < 2; j++) for (let x = -(j * 7); x < W; x += 14) { const col = ['#a89880', '#b8a88e', '#9a8a72', '#c4b49a'][((x / 14 + j * 2) | 0) & 3]; const xx = Math.max(1, x + 1); hr(c, xx, H - 13 + j * 6, Math.min(12, W - 1 - xx), 5, col); hr(c, xx, H - 13 + j * 6, Math.min(12, W - 1 - xx), 1, shade(col, 26)); }
+  // каркас
+  const beam = (x, y, w, h) => { hr(c, x, y, w, h, DK5); hr(c, x + 1, y + 1, w - 2, h - 2, tim); hr(c, x + 1, y + 1, w - 2, 1, tH); if (w < h) hr(c, x + 1, y + 1, 1, h - 2, tH); };
+  beam(0, rh - 5, 8, H - rh - 8); beam(W - 8, rh - 5, 8, H - rh - 8); beam(0, rh - 5, W, 8); beam(0, H - 20, W, 6);
+  return { beam, tim };
+}
+function cottage5(c, b, W, H) {
+  const rh = Math.round(H * 0.30), cx = b.dx * 32 + 16, gy = H - 60, r = rnd(W * 7 + H);
+  const { beam, tim } = wall5(c, b, W, H, rh);
+  const wide = b.h < 5 && (b.id === 'cafe' || b.id === 'bakery');
+  const winX = (b.wins || []).map((w) => Math.min(W - 30, Math.max(30, w * 32 + 16))).filter((x) => Math.abs(x - cx) > 40);
+  // дополнительные стойки каркаса между окнами
+  const xs = [8].concat(winX).concat([W - 8]).sort((a, z) => a - z); for (let i = 0; i < xs.length - 1; i++) { const m = (xs[i] + xs[i + 1]) / 2 | 0; if (Math.abs(m - cx) > 34 && m > 12 && m < W - 12) beam(m - 3, rh + 3, 6, H - rh - 24); }
+  // диагональные подкосы у углов
+  const tl = (xa, ya, xb, yb) => { const n = Math.max(Math.abs(xb - xa), Math.abs(yb - ya)); for (let i = 0; i <= n; i++) { hr(c, Math.round(xa + (xb - xa) * i / n) - 2, Math.round(ya + (yb - ya) * i / n), 4, 3, tim); } };
+  if (Math.abs(cx - 8) > 50) { tl(8, rh + 4, 26, rh + 24); }
+  if (Math.abs(cx - (W - 8)) > 50) { tl(W - 8, rh + 4, W - 26, rh + 24); }
+  winX.forEach((x, i) => { window5(c, b, x, gy + 2, i, true); if (b.h >= 5) window5(c, b, x, rh + 14, i + 3, false); });
+  if (b.h >= 5) { window5(c, b, cx - 52 > 22 ? cx - 52 : cx + 52, rh + 14, 7, false); }
+  door5(c, b, cx, H, b.id === 'hospital');
+  step5(c, cx, H, 52);
+  lantern5(c, cx + 26, gy + 6, b.glow);
+  if (wide) awning5(c, 6, W - 6, gy - 22, b.awn1, b.awn2);
+  else if (b.id === 'home' || b.id === 'pharmacy') awning5(c, cx - 28, cx + 28, gy - 24, b.awn1, b.awn2);
+  else { hr(c, cx - 22, gy - 12, 44, 6, DK5); hr(c, cx - 21, gy - 11, 42, 4, shade(b.roof, -6)); hr(c, cx - 21, gy - 11, 42, 1, b.roofHi); }
+  return { rh, cx };
+}
+const KIND5 = { cafe: 'cup', service: 'wrench', hospital: 'cross', pharmacy: 'cross', bakery: 'bread', pcclub: 'monitor' };
+function board5(c, b, cx, rh) {
+  if (!b.sign) return;
+  c.font = '700 13px "Russo One", sans-serif'; c.textBaseline = 'alphabetic';
+  const tw = Math.ceil(c.measureText(b.sign).width), sw = tw + 22, sx = Math.round(cx - sw / 2), sy = rh - 12, bg = b.signBg || '#f0d9a0';
+  hr(c, sx - 3, sy - 3, sw + 6, 22, DK5); hr(c, sx - 2, sy - 2, sw + 4, 20, '#8a5a30'); hr(c, sx, sy, sw, 16, DK5); hr(c, sx + 1, sy + 1, sw - 2, 14, bg); hr(c, sx + 1, sy + 1, sw - 2, 2, shade(bg, 36)); hr(c, sx + 1, sy + 12, sw - 2, 3, shade(bg, -26));
+  c.fillStyle = shade(b.signFg || '#4a2a14', -60); c.fillText(b.sign, sx + 12, sy + 13); c.fillStyle = b.signFg || '#4a2a14'; c.fillText(b.sign, sx + 11, sy + 12);
+}
+function bench5(c, x, y) { hr(c, x, y - 8, 26, 3, DK5); hr(c, x, y - 7, 26, 2, '#a0703c'); hr(c, x, y - 4, 26, 4, DK5); hr(c, x + 1, y - 3, 24, 2, '#c08850'); hr(c, x + 1, y, 3, 5, DK5); hr(c, x + 22, y, 3, 5, DK5); }
+function chalk5(c, x, y) { hr(c, x, y - 22, 16, 24, DK5); hr(c, x + 1, y - 21, 14, 20, '#2a3a30'); hr(c, x + 3, y - 18, 8, 1, '#eee'); hr(c, x + 3, y - 14, 10, 1, '#eee'); hr(c, x + 3, y - 10, 6, 1, '#eee'); hr(c, x + 1, y + 2, 3, 4, DK5); hr(c, x + 12, y + 2, 3, 4, DK5); }
+function hedge5(c, x, y, w) { for (let k = 0; k < w; k += 7) { hr(c, x + k, y - 12 - (k % 3), 9, 16, DK5); hr(c, x + k + 1, y - 11 - (k % 3), 7, 14, '#2f6a2a'); hr(c, x + k + 1, y - 11 - (k % 3), 3, 6, '#4a9a3a'); } }
+/* ---- гражданские здания: больница, колледж, магазин ---- */
+function civic5(c, b, W, H) {
+  const id = b.id, cx = b.dx * 32 + 16, rh = id === 'hospital' ? 48 : 42, r = rnd(W + H);
+  const dark = id === 'shop' ? '#3a4a6a' : id === 'college' ? '#3c3c48' : '#3a3e4c';
+  const bb = Object.assign({}, b, { roof: dark, roofHi: shade(dark, 18), roofLo: shade(dark, -16), chimney: 0, gable: false });
+  hr(c, -1, rh - 5, W + 2, H - rh + 5, DK5); hr(c, 1, rh - 3, W - 2, H - rh + 3, b.wall);
+  for (let i = 0; i < W; i++) { hr(c, 3 + ((r() * (W - 6)) | 0), rh + ((r() * (H - rh - 16)) | 0), 3, 1, b.wallLo); }
+  for (let y = rh + 6; y < H - 14; y += 8) hr(c, 1, y, W - 2, 1, shade(b.wall, -7));
+  hr(c, 1, rh - 3, W - 2, 12, 'rgba(0,0,0,.2)');
+  hr(c, -1, H - 14, W + 2, 14, DK5); for (let x = 0; x < W; x += 14) { hr(c, x + 1, H - 13, 12, 5, '#8a8a92'); hr(c, x + 1, H - 13, 12, 1, '#b0b0b8'); hr(c, x + 7, H - 7, 12, 5, '#7a7a82'); }
+  roof3(c, bb, W, H, rh, DK5, r);
+  hr(c, -4, rh - 4, W + 8, 3, DK5);
+  const win = (x, y, w, h) => { hr(c, x - 3, y - 3, w + 6, h + 6, DK5); hr(c, x - 2, y - 2, w + 4, h + 4, '#4a3a2e'); hr(c, x, y, w, h, DK5); const g = b.glow ? '#ffd88a' : '#7fb8d4'; hr(c, x + 1, y + 1, w - 2, h - 2, g); for (let k = 0; k < h - 2; k++) hr(c, x + 1, y + 1 + k, w - 2, 1, shade(g, b.glow ? -k * 0.6 : 18 - k)); hr(c, x + w / 2 - 1, y + 1, 2, h - 2, '#4a3a2e'); hr(c, x + 1, y + h / 2 - 1, w - 2, 2, '#4a3a2e'); hr(c, x + 3, y + 3, 5, 3, 'rgba(255,255,255,.6)'); hr(c, x - 3, y + h + 2, w + 6, 3, '#9a9aa2'); };
+  if (id === 'college') {
+    const fl = [rh + 12, rh + 12 + 38], pitch = 44; // два этажа окон + вход
+    for (let x = 22; x < W - 22; x += pitch) { if (Math.abs(x + 12 - cx) < 40) continue; win(x, fl[0], 24, 26); win(x, fl[1] - 2, 24, 26);
+      if (((x / pitch) | 0) % 2 === 0) { hr(c, x - 6, fl[1] + 28, 36, 4, DK5); hr(c, x - 5, fl[1] + 29, 34, 2, '#6a6a74'); for (let k = 0; k < 36; k += 4) hr(c, x - 5 + k, fl[1] + 32, 2, 8, DK5); hr(c, x - 6, fl[1] + 40, 36, 2, DK5); } }
+    hr(c, cx - 44, rh + 8, 88, 8, DK5);
+    // вход со ступенями и козырьком
+    hr(c, cx - 36, H - 82, 72, 8, DK5); hr(c, cx - 35, H - 81, 70, 6, '#5a5a66'); hr(c, cx - 35, H - 81, 70, 1, '#8a8a96');
+    door5(c, Object.assign({}, b, { timber: '#4a3a2e' }), cx, H, true); step5(c, cx, H, 70);
+    [cx - 36, cx + 32].forEach((px) => { hr(c, px, H - 74, 5, 60, DK5); hr(c, px + 1, H - 74, 3, 60, '#d8d8e0'); });
+  } else if (id === 'hospital') {
+    const y1 = rh + 14, y2 = H - 78;
+    for (let x = 18; x < W - 20; x += 46) { if (Math.abs(x + 12 - cx) < 34) continue; win(x, y1, 24, 28); win(x, y2 - 6, 24, 28); }
+    // крест
+    hr(c, cx - 22, y1 - 4, 44, 40, DK5); hr(c, cx - 20, y1 - 2, 40, 36, '#f4f4f4'); hr(c, cx - 5, y1 + 2, 10, 28, '#d63a3a'); hr(c, cx - 14, y1 + 11, 28, 10, '#d63a3a'); hr(c, cx - 5, y1 + 2, 2, 28, '#ff8a8a');
+    // навес входа
+    hr(c, cx - 42, H - 82, 84, 10, DK5); hr(c, cx - 41, H - 81, 82, 8, '#4a4e5c'); hr(c, cx - 41, H - 81, 82, 2, '#7a7e8c');
+    door5(c, Object.assign({}, b, { timber: '#3a3e4c' }), cx, H, true); step5(c, cx, H, 80);
+    hedge5(c, 8, H - 4, 46); hedge5(c, W - 54, H - 4, 46); bench5(c, 62, H - 2);
+  } else { // shop
+    awning5(c, 6, W - 6, rh + 22, '#2f6fc4', '#fff3d6');
+    const winY = rh + 48, ww = 38;
+    [[8], [W - 8 - 44]].forEach((p) => { const x = p[0] + 0; if (Math.abs(x + 20 - cx) < 40) return; hr(c, x - 3, winY - 3, 50, H - winY - 14, DK5); hr(c, x - 2, winY - 2, 48, H - winY - 16, '#4a3a2e'); hr(c, x, winY, 44, H - winY - 18, '#7fb8d4'); for (let k = 0; k < 40; k++) hr(c, x, winY + k, 44, 1, shade('#7fb8d4', 18 - k * 0.6)); hr(c, x + 21, winY, 2, H - winY - 18, '#4a3a2e'); hr(c, x + 4, winY + 4, 6, 3, 'rgba(255,255,255,.6)'); hr(c, x + 3, H - 34, 38, 8, '#c8643a'); hr(c, x + 5, H - 38, 6, 6, '#e8584b'); hr(c, x + 20, H - 38, 6, 6, '#ffd24d'); hr(c, x + 32, H - 38, 6, 6, '#58b058'); });
+    [8, W - 52].forEach((x) => { hr(c, x - 3, H - 20, 50, 5, DK5); hr(c, x - 2, H - 19, 48, 3, '#a0703c'); });
+    door5(c, Object.assign({}, b, { timber: '#3a2a20' }), cx, H, false); step5(c, cx, H, 52);
+    lantern5(c, cx + 26, H - 54, b.glow);
+  }
+  if (b.sign && id !== 'hospital') {
+    c.font = '700 13px "Russo One", sans-serif'; const tw = Math.ceil(c.measureText(b.sign).width), sw = tw + 26, sx = Math.round(cx - sw / 2), sy = id === 'shop' ? rh + 2 : rh + 2, bg = b.signBg || '#f0d9a0';
+    hr(c, sx - 3, sy - 3, sw + 6, 22, DK5); hr(c, sx - 2, sy - 2, sw + 4, 20, '#7a5230'); hr(c, sx, sy, sw, 16, DK5); hr(c, sx + 1, sy + 1, sw - 2, 14, bg); hr(c, sx + 1, sy + 1, sw - 2, 2, shade(bg, 36));
+    c.fillStyle = shade(b.signFg || '#4a2a14', -60); c.fillText(b.sign, sx + 14, sy + 13); c.fillStyle = b.signFg || '#4a2a14'; c.fillText(b.sign, sx + 13, sy + 12);
+  } else if (id === 'hospital') { board5(c, b, cx, rh + 8); }
+}
+function drawBuilding2(c, b) {
+  const W = b.w * 32, H = b.h * 32, id = b.id;
+  if (id === 'hospital' || id === 'college' || id === 'shop') { civic5(c, b, W, H); props5(c, b, W, H); return; }
+  const o = cottage5(c, b, W, H), r = rnd(W + H * 3), rh = o.rh, cx = o.cx;
+  roof3(c, Object.assign({}, b, { chimney: 0 }), W, H, rh, DK5, r);
+  if (b.gable !== false) dormer5(c, b, cx, rh, KIND5[id]);
+  if (b.chimney) { const px = Math.min(W - 44, Math.max(30, b.chimney * 32 + 4)); chim5(c, px, -46, 8 + 0); }
+  board5(c, b, cx, rh);
+  props5(c, b, W, H);
+}
+function props5(c, b, W, H) {
+  const id = b.id, cx = b.dx * 32 + 16;
+  if (id === 'cafe') { chalk5(c, cx + 36, H); bench5(c, 4, H - 2); }
+  else if (id === 'shop') { chalk5(c, cx + 34, H); }
+  else if (id === 'home' || id === 'service' || id === 'saule' || id === 'kasym') { if (cx + 70 < W) bench5(c, cx + 40, H - 2); }
+  if (typeof props3 === 'function' && id !== 'hospital' && id !== 'college') { const sv = b.dx; props3(c, b, W, H, 0, DK5, rnd(W)); }
 }
 
 /* ===== people: realistic-proportion sprites, 16x32 (Stardew-like) ===== */
@@ -1936,7 +2109,7 @@ const SHOP = [
   ['window', 400], ['window2', 700], ['pegboard', 700], ['clock_wall', 500], ['poster1', 250], ['poster2', 250], ['poster3', 250], ['wshelf', 600]
 ].filter((a) => OBJ[a[0]]);
 const PRICE_WALL = 500, PRICE_FLOOR = 600;
-const WALLNAMES = ['Оливковые обои', 'Красные обои', 'Бирюзовые обои', 'Охристые обои', 'Серо-голубые обои', 'Каменная кладка'];
+const WALLNAMES = ['Оливковые обои', 'Красные обои', 'Бирюзовые обои', 'Охристые обои', 'Серо-голубые обои', 'Каменная кладка', 'Кремовая штукатурка', 'Светлая клиника'];
 const FLOORNAMES = ['Тёплые доски', 'Бежевая шашка', 'Булыжник', 'Бордовый ковёр', 'Светлый паркет', 'Сланец'];
 
 /* ===== maps ===== */
@@ -2028,27 +2201,27 @@ MAPS.town = null; // built lazily
 const INT = {
   home: { w: 12, h: 10, wall: 5, floor: 0, door: 5, name: 'Мой дом',
     fixed: [['workbench', 1, 2]], deco: true },
-  shop: { w: 10, h: 9, wall: 2, floor: 2, door: 4, name: 'Магазин деталей',
+  shop: { w: 10, h: 9, wall: 6, floor: 5, door: 4, name: 'Магазин деталей',
     fixed: [['window', 1, 0],['pegboard', 3, 0],['clock_wall', 5, 0],['window', 7, 0],['goods1', 0, 2],['goods2', 0, 4],['goods2', 8, 2],['goods1', 8, 4],['counter', 3, 4],['bigplant', 6, 2],['crate', 2, 7],['crate_fruit', 3, 7],['barrel', 7, 7],['plant', 9, 7],['plant', 0, 7],['rug_green', 4, 6]] },
-  cafe: { w: 10, h: 9, wall: 1, floor: 1, door: 4, name: 'Кафе «Уют»',
+  cafe: { w: 10, h: 9, wall: 6, floor: 0, door: 4, name: 'Кафе «Уют»',
     fixed: [['window', 1, 0],['garland', 3, 0],['window2', 5, 0],['herbs', 7, 0],['fridge', 8, 0],['poster2', 9, 0],['stove', 1, 2],['coffeem', 2, 2],['kitchen', 3, 2],['pastry', 1, 4],['counter', 3, 4],['table', 6, 3],['chair', 5, 3],['chair', 8, 3],['chair', 6, 4],['chair', 7, 4],['table', 6, 6],['chair', 5, 6],['chair', 8, 6],['chair', 6, 7],['chair', 7, 7],['table', 1, 6],['chair', 0, 6],['chair', 3, 6],['chair', 1, 7],['chair', 2, 7],['plant', 9, 7],['flowerpot', 0, 7]] },
-  college: { w: 12, h: 10, wall: 2, floor: 5, door: 5, name: 'Колледж',
+  college: { w: 12, h: 10, wall: 6, floor: 5, door: 5, name: 'Колледж',
     fixed: [['window', 1, 0],['poster3', 3, 0],['whiteboard', 4, 0],['clock_wall', 8, 0],['window', 10, 0],['table', 5, 2],['bookshelf', 0, 2],['cabinet', 11, 2],['rug_blue', 4, 4],['schooldesk', 2, 5],['schooldesk', 3, 5],['schooldesk', 8, 5],['schooldesk', 9, 5],['schooldesk', 2, 7],['schooldesk', 3, 7],['schooldesk', 8, 7],['schooldesk', 9, 7],['chair', 2, 6],['chair', 3, 6],['chair', 8, 6],['chair', 9, 6],['chair', 2, 8],['chair', 3, 8],['chair', 8, 8],['chair', 9, 8],['bigplant', 0, 8],['plant', 11, 8]] },
   pcclub: { w: 12, h: 9, wall: 4, floor: 5, door: 5, name: 'ПК-клуб «Пиксель»',
     fixed: [['window', 1, 0],['club_sign', 2, 0],['club_neon', 4, 0],['window', 8, 0],['lantern', 11, 0],['club_pc', 1, 2],['club_pc', 4, 2],['club_pc', 7, 2],['club_pc', 10, 2],['chair', 1, 3],['chair', 4, 3],['chair', 7, 3],['chair', 10, 3],['club_pc', 1, 5],['club_pc', 3, 5],['chair', 1, 6],['chair', 3, 6],['arcade', 11, 5],['sofa_purple', 9, 7],['rug_round', 7, 5],['plant', 0, 7],['plant', 0, 2]] },
-  hospital: { w: 12, h: 9, wall: 3, floor: 5, door: 5, name: 'Больница',
+  hospital: { w: 12, h: 9, wall: 7, floor: 5, door: 5, name: 'Больница',
     fixed: [['cabinet', 0, 0],['window', 2, 0],['window', 4, 0],['whiteboard', 6, 0],['window', 9, 0],['fridge', 11, 0],['counter', 2, 4],['chair', 0, 3],['chair', 0, 5],['bed_blue', 7, 3],['chair', 6, 4],['bed_blue', 9, 6],['cabinet', 10, 2],['plant', 0, 7],['plant', 11, 7],['rug_green', 5, 6]] },
-  pharmacy: { w: 10, h: 8, wall: 3, floor: 5, door: 4, name: 'Аптека',
+  pharmacy: { w: 10, h: 8, wall: 7, floor: 5, door: 4, name: 'Аптека',
     fixed: [['window', 0, 0],['cabinet', 2, 0],['cabinet', 3, 0],['cabinet', 4, 0],['fridge', 5, 0],['cabinet', 6, 0],['window', 8, 0],['counter', 3, 3],['goods2', 8, 2],['chair', 8, 5],['chair', 9, 5],['bigplant', 0, 2],['plant', 0, 6],['plant', 9, 6],['rug_green', 4, 5]] },
-  bakery: { w: 10, h: 8, wall: 1, floor: 1, door: 4, name: 'Пекарня «Хлебный дом»',
+  bakery: { w: 10, h: 8, wall: 6, floor: 0, door: 4, name: 'Пекарня «Хлебный дом»',
     fixed: [['window', 1, 0],['shelf_jars', 2, 0],['window', 5, 0],['herbs', 7, 0],['window', 8, 0],['stove', 1, 2],['kitchen', 2, 2],['counter', 5, 4],['pastry', 8, 4],['sacks', 9, 2],['crate', 9, 3],['table', 1, 5],['chair', 1, 6],['chair', 2, 6],['plant', 0, 7],['plant', 9, 7],['rug_green', 4, 6]] },
-  service: { w: 10, h: 8, wall: 4, floor: 3, door: 4, name: 'Сервис-центр «Паяльник»',
+  service: { w: 10, h: 8, wall: 6, floor: 5, door: 4, name: 'Сервис-центр «Паяльник»',
     fixed: [['window', 1, 0],['window', 3, 0],['pegboard', 5, 0],['clock_wall', 8, 0],['goods1', 0, 2],['counter', 1, 4],['workbench', 5, 2],['goods2', 8, 2],['crate', 9, 5],['plant', 0, 6],['rug_green', 5, 5]] },
-  kasym: { w: 9, h: 8, wall: 3, floor: 0, door: 4, name: 'Дом деда Матвея',
+  kasym: { w: 9, h: 8, wall: 6, floor: 0, door: 4, name: 'Дом деда Матвея',
     fixed: [['bed_red', 6, 2], ['radio_old', 3, 2], ['window', 2, 0], ['window', 5, 0], ['table', 1, 5], ['stool', 3, 5], ['rug_red', 3, 4], ['kettle', 2, 5], ['bookshelf', 0, 2], ['plant', 8, 6], ['tapestry', 6, 0], ['guitar', 8, 4], ['frame1', 4, 0], ['lantern', 8, 0], ['cabinet', 7, 5], ['barrel', 1, 7], ['sacks', 7, 7], ['herbs', 0, 0]] },
-  nurlan: { w: 10, h: 9, wall: 4, floor: 3, door: 4, name: 'Дом Никиты',
+  nurlan: { w: 10, h: 9, wall: 6, floor: 0, door: 4, name: 'Дом Никиты',
     fixed: [['pcdesk', 2, 2], ['tv', 6, 2], ['sofa_purple', 5, 4], ['arcade', 8, 1], ['beanbag', 1, 5], ['console_tv', 5, 3], ['poster1', 1, 0], ['poster4', 4, 0], ['garland', 5, 0], ['plant', 0, 7], ['cactus', 9, 7], ['rug_round', 3, 6], ['window', 8, 0], ['frame2', 7, 0], ['lantern', 9, 0], ['chair', 2, 3], ['cabinet', 0, 2], ['flowerpot', 9, 4], ['books_stack', 9, 6]] },
-  saule: { w: 9, h: 8, wall: 1, floor: 4, door: 4, name: 'Дом Светланы',
+  saule: { w: 9, h: 8, wall: 6, floor: 4, door: 4, name: 'Дом Светланы',
     fixed: [['kitchen', 1, 2], ['fridge', 4, 1], ['window', 3, 0], ['window', 6, 0], ['table', 5, 4], ['stool', 5, 5], ['tulips', 7, 6], ['bigplant', 0, 4], ['rug_green', 4, 6], ['cat', 2, 5], ['bed_pink', 6, 2], ['clock_wall', 8, 0], ['herbs', 2, 0], ['frame2', 0, 0], ['lantern', 5, 0], ['chair', 4, 4], ['chair', 7, 4], ['flowerpot', 8, 7], ['shelf_jars', 1, 1]] }
 };
 // cell sizes helper
@@ -2075,6 +2248,19 @@ function drawCutFrame(ctx, M, T) {
   ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(4, 0, 3, mh); ctx.fillRect(mw - 7, 0, 3, mh);
 }
 
+/* cream plaster / clinic walls (reference style) */
+(function () {
+  const mkW = (name, lower, base, hi, lo, trim) => { const cv = mk(32, 32), c = cv.getContext('2d'), r = rnd(lower ? 91 : 41);
+    hr(c, 0, 0, 32, 32, base);
+    for (let i = 0; i < 40; i++) hr(c, (r() * 30) | 0, (r() * 30) | 0, 2 + ((r() * 3) | 0), 1, r() > 0.5 ? hi : lo);
+    for (let x = 0; x < 32; x += 16) hr(c, x, 0, 1, 32, 'rgba(0,0,0,.04)');
+    if (!lower) { hr(c, 0, 0, 32, 6, '#3a2316'); hr(c, 0, 0, 32, 1, '#6a4328'); hr(c, 0, 5, 32, 1, '#1c0f0a'); hr(c, 0, 6, 32, 3, 'rgba(0,0,0,.22)'); hr(c, 0, 9, 32, 3, 'rgba(0,0,0,.1)'); }
+    else { hr(c, 0, 22, 32, 10, trim); hr(c, 0, 22, 32, 2, shade(trim, 36)); hr(c, 0, 24, 32, 1, '#1c0f0a'); for (let i = 0; i < 4; i++) { hr(c, i * 8 + 7, 25, 1, 7, shade(trim, -34)); hr(c, i * 8 + 2, 28, 3, 1, shade(trim, 22)); } hr(c, 0, 31, 32, 1, '#1c0f0a'); hr(c, 0, 18, 32, 4, 'rgba(0,0,0,.1)'); }
+    cv.lw = 16; cv.lh = 16; TILES[name] = cv; };
+  mkW('wu6', false, '#ecd9b0', '#f4e6c4', '#dcc796', ''); mkW('wl6', true, '#ecd9b0', '#f4e6c4', '#dcc796', '#8a5a30');
+  mkW('wu7', false, '#dfe8ec', '#eef4f6', '#c8d4da', ''); mkW('wl7', true, '#dfe8ec', '#eef4f6', '#c8d4da', '#7a8a96');
+})();
+
 
 /* ===== ENGINE: state, maps, movement, render ===== */
 const SAVE_KEY = 'gorodok-v1';
@@ -2087,7 +2273,7 @@ let VW = 200, VH = 300, SCL = 4, DPR = 1;
 let camFree = false, userZoom = 1; const JOY = { x: 0, y: 0, on: false };
 let pending = null, marker = null, clock = 0, floaters = [];
 const cv = document.getElementById('cv'); const ctx = cv.getContext('2d');
-const DEFAULT_LOOK = { skin: SKINS[1], hair: '#3a2a22', shirt: '#6e6b4c', pants: '#1f2438', style: 'short', acc: 'none', accent: '#d9534f', eye: '#3b2a22', top: 'tee', bottom: 'baggy', print: 'ribs', shoe: '#8a6a4a' };
+const DEFAULT_LOOK = { skin: SKINS[1], hair: '#2a1c18', shirt: '#17171d', pants: '#1b1b24', style: 'spiky', acc: 'none', accent: '#d9534f', eye: '#2a1e1a', top: 'hoodie', bottom: 'baggy', print: 'none', shoe: '#f2f2f2', shoeT: 'sneaker' };
 const PLAYER_LOOK = Object.assign({}, DEFAULT_LOOK);
 function applyLook() { const l = Object.assign({}, DEFAULT_LOOK, S.look || {}); Object.keys(PLAYER_LOOK).forEach((k) => delete PLAYER_LOOK[k]); Object.assign(PLAYER_LOOK, l, { cap: l.accent, scarf: l.accent, pack: l.accent, band: l.accent }); }
 
@@ -2112,7 +2298,7 @@ function load() {
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { }
   if (!s || s.v !== 1) { try { s = JSON.parse(localStorage.getItem(SAVE_KEY + '-bak')); } catch (e) { } }
   if (!s || s.v !== 1) s = defaultState();
-  S = s; S.lock = false; applyLook(); migrateHome(); migrate3();
+  S = s; S.lock = false; if (!S.mig5) { S.mig5 = 1; S.look = Object.assign(S.look || {}, { top: 'hoodie', bottom: 'baggy', print: 'none', shirt: '#17171d', pants: '#1b1b24', shoe: '#f2f2f2', shoeT: 'sneaker', style: 'spiky', hair: '#2a1c18', eye: '#2a1e1a' }); } applyLook(); migrateHome(); migrate3();
   const ren = { dombra: 'guitar', rug_kz: 'rug_red', wcarpet: 'tapestry', samovar: 'kettle' };
   Object.keys(ren).forEach((k) => { if (S.items && S.items[k]) { S.items[ren[k]] = (S.items[ren[k]] || 0) + S.items[k]; delete S.items[k]; } });
   if (S.home && S.home.items) S.home.items.forEach((it) => { if (ren[it.t]) it.t = ren[it.t]; });
@@ -2984,13 +3170,14 @@ let STUDIO = null;
 function openLook() {
   if (STUDIO) return; closeSheet(); UI.busy = true;
   const root = document.createElement('div'); root.id = 'studio';
-  root.innerHTML = '<div id="st-top"><b>Студия внешности</b><span><button class="btn small ghost" id="st-rnd">🎲 Случайно</button> <button class="btn small go" id="st-ok">Готово</button></span></div><canvas id="st-cv"></canvas><div id="st-ctl"><button class="btn small ghost" id="st-l">◀</button><button class="btn small ghost" id="st-w">🚶 Ходьба</button><button class="btn small ghost" id="st-r">▶</button></div><div id="st-panel"><div id="st-tabs"></div><div id="st-opts"></div></div>';
+  root.innerHTML = '<div id="st-top"><b>Студия внешности</b><span><button class="btn small ghost" id="st-rnd">🎲 Случайно</button> <button class="btn small go" id="st-ok">Применить</button></span></div><canvas id="st-cv"></canvas><div id="st-ctl"><button class="btn small ghost" id="st-l">◀</button><button class="btn small ghost" id="st-w">🚶 Ходьба</button><button class="btn small ghost" id="st-r">▶</button></div><div id="st-panel"><div id="st-tabs"></div><div id="st-opts"></div></div>';
   $('stage').appendChild(root);
   const cvs = $('st-cv'), x = cvs.getContext('2d');
   const dirs = ['d', 'r', 'u', 'l']; let di = 0, walk = true, tab = 0, tm = 0, alive = true;
   const look = () => { S.look = Object.assign({}, DEFAULT_LOOK, S.look || {}); return S.look; };
-  const TABS = [['Образы', ['preset']], ['Тело', ['skin', 'fx']], ['Лицо', ['eye', 'f_eyes', 'f_brow', 'f_mouth']], ['Волосы', ['style', 'hair']], ['Одежда', ['top', 'shirt', 'print', 'bottom', 'pants', 'shoeT', 'shoe']], ['Детали', ['acc', 'accent']]];
-  const DEF = { preset: ['pre', 'Готовые образы', PRESETS], f_eyes: ['op', 'Форма глаз', LOOK_EYES], f_brow: ['op', 'Брови', LOOK_BROW], f_mouth: ['op', 'Рот', LOOK_MOUTH], skin: ['sw', 'Кожа', SKINS], eye: ['sw', 'Глаза', LOOK_EYE], style: ['op', 'Причёска', LOOK_STYLE], hair: ['sw', 'Цвет волос', LOOK_HAIR], top: ['op', 'Верх', LOOK_TOP], shirt: ['sw', 'Цвет верха', LOOK_SHIRT], print: ['op', 'Принт на футболке', LOOK_PRINT], bottom: ['op', 'Низ', LOOK_BOT], pants: ['sw', 'Цвет низа', LOOK_PANTS], shoe: ['sw', 'Цвет обуви', LOOK_SHOE], shoeT: ['op', 'Обувь', LOOK_SHOET], fx: ['op', 'Особенности', LOOK_FX], acc: ['op', 'Аксессуар', LOOK_ACCS], accent: ['sw', 'Цвет шапки, шарфа, рюкзака', LOOK_ACC] };
+  const TABS = [['Образы', ['preset']], ['Тело', ['skin', 'fx']], ['Лицо', ['emo', 'eye', 'f_eyes', 'f_brow', 'f_mouth']], ['Волосы', ['style', 'hair']], ['Одежда', ['top', 'shirt', 'print', 'bottom', 'pants', 'shoeT', 'shoe']], ['Детали', ['acc', 'accent']]];
+  const EMO = [['😐 Спокойный', { face: { eyes: 0, mouth: 1, brow: 0 } }], ['😊 Радость', { face: { eyes: 2, mouth: 0, brow: 0 } }], ['😠 Злой', { face: { eyes: 1, mouth: 1, brow: 1 } }], ['😴 Сонный', { face: { eyes: 3, mouth: 1, brow: 0 } }], ['😮 Удивлён', { face: { eyes: 0, mouth: 2, brow: 2 } }], ['😏 Хитрый', { face: { eyes: 1, mouth: 3, brow: 0 } }]];
+  const DEF = { emo: ['pre', 'Эмоции', EMO], preset: ['pre', 'Готовые образы', PRESETS], f_eyes: ['op', 'Форма глаз', LOOK_EYES], f_brow: ['op', 'Брови', LOOK_BROW], f_mouth: ['op', 'Рот', LOOK_MOUTH], skin: ['sw', 'Кожа', SKINS], eye: ['sw', 'Глаза', LOOK_EYE], style: ['op', 'Причёска', LOOK_STYLE], hair: ['sw', 'Цвет волос', LOOK_HAIR], top: ['op', 'Верх', LOOK_TOP], shirt: ['sw', 'Цвет верха', LOOK_SHIRT], print: ['op', 'Принт на футболке', LOOK_PRINT], bottom: ['op', 'Низ', LOOK_BOT], pants: ['sw', 'Цвет низа', LOOK_PANTS], shoe: ['sw', 'Цвет обуви', LOOK_SHOE], shoeT: ['op', 'Обувь', LOOK_SHOET], fx: ['op', 'Особенности', LOOK_FX], acc: ['op', 'Аксессуар', LOOK_ACCS], accent: ['sw', 'Цвет шапки, шарфа, рюкзака', LOOK_ACC] };
   const bgc = mk(10, 10);
   const draw = () => {
     const W = Math.min(window.innerWidth, 620), H = Math.round(window.innerHeight * 0.36);
@@ -4695,13 +4882,13 @@ function charNew(dir, fr, p) {
     eyeF(34, 0); eyeF(46, 1);
     const hb = hD, by = fB === 2 ? 73 : 75;
     if (fB === 1) { R(30, by + 1, 4, 1, hb); R(34, by, 3, 1, hb); R(43, by, 3, 1, hb); R(46, by + 1, 4, 1, hb); } else if (fB === 2) { R(30, by + 1, 3, 1, hb); R(33, by, 4, 1, hb); R(43, by, 4, 1, hb); R(47, by + 1, 3, 1, hb); } else { R(30, by, 6, 1, hb); R(44, by, 6, 1, hb); }
-    R(40, 83, 1, 2, skD); R(39, 85, 3, 1, skDD);
+    R(40, 84, 1, 1, skD);
     const M = '#7a3a3a';
     if (fM === 0) { R(37, 87, 6, 1, M); R(36, 86, 1, 1, M); R(43, 86, 1, 1, M); }
     else if (fM === 1) { R(38, 87, 5, 1, M); }
     else if (fM === 2) { R(38, 86, 5, 3, M); R(39, 86, 3, 1, '#f8eee8'); }
     else { R(38, 87, 3, 1, M); R(41, 86, 3, 1, M); }
-    R(29, 84, 3, 2, 'rgba(240,140,150,.5)'); R(49, 84, 3, 2, 'rgba(240,140,150,.5)');
+    R(29, 84, 3, 1, 'rgba(240,140,150,.38)'); R(49, 84, 3, 1, 'rgba(240,140,150,.38)');
     if (fx === 'freckles') [[30, 83], [33, 85], [47, 85], [50, 83], [35, 84], [45, 84]].forEach((a) => R(a[0], a[1], 1, 1, shade(sk, -40)));
     if (fx === 'mole') R(50, 87, 2, 2, '#4a2a1a');
     if (fx === 'plaster') { R(47, 82, 6, 3, '#f4d8b0'); R(49, 80, 3, 7, '#f4d8b0'); R(50, 82, 1, 3, '#e0b88a'); }
