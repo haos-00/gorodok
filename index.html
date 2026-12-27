@@ -487,10 +487,16 @@ function drawBuilding2(c, b) {
   // ivy
   if (b.h >= 4) { for (let i = 0; i < 24; i++) { const x = 4 + (i % 3) * 2, y = H - 20 - i * 5; hr(c, x, y, 5, 4, i % 2 ? '#3f7a30' : '#5aa044'); hr(c, x + 1, y, 2, 1, '#8ad46a'); } }
   // ---- hanging sign (crisp 2x text)
-  if (b.sign) { c.font = '700 14px "Russo One", sans-serif'; c.textBaseline = 'alphabetic'; const tw = Math.ceil(c.measureText(b.sign).width), sw = tw + 20, sx = ((W - sw) / 2) | 0, sy = rh + 12;
+  if (b.sign) { c.font = '700 14px "Russo One", sans-serif'; c.textBaseline = 'alphabetic'; const ICO = {cafe:1,service:1,hospital:1,pharmacy:1,bakery:1,shop:1}[b.id] ? 1 : 0; const tw = Math.ceil(c.measureText(b.sign).width) + ICO * 20, sw = tw + 20, sx = ((W - sw) / 2) | 0, sy = rh + 12;
     hr(c, sx - 2, sy - 10, sw + 4, 4, dk); hr(c, sx + 4, sy - 6, 2, 6, dk); hr(c, sx + sw - 6, sy - 6, 2, 6, dk);
     hr(c, sx, sy - 2, sw, 24, dk); const bgc = b.signBg || '#f0d9a0'; hr(c, sx + 2, sy, sw - 4, 20, bgc); hr(c, sx + 2, sy, sw - 4, 2, shade(bgc, 36)); hr(c, sx + 2, sy + 17, sw - 4, 3, shade(bgc, -30)); hr(c, sx + 4, sy + 3, sw - 8, 1, 'rgba(255,255,255,.18)');
-    c.fillStyle = shade(b.signFg || '#4a2a14', -60); c.fillText(b.sign, sx + 11, sy + 16); c.fillStyle = b.signFg || '#4a2a14'; c.fillText(b.sign, sx + 10, sy + 15); }
+    c.fillStyle = shade(b.signFg || '#4a2a14', -60); c.fillText(b.sign, sx + 11 + ICO * 20, sy + 16); c.fillStyle = b.signFg || '#4a2a14'; c.fillText(b.sign, sx + 10 + ICO * 20, sy + 15);
+    if (ICO) { const ix = sx + 8, iy = sy + 3, id = b.id;
+      if (id === 'hospital' || id === 'pharmacy') { hr(c, ix + 5, iy, 6, 16, dk); hr(c, ix, iy + 5, 16, 6, dk); hr(c, ix + 6, iy + 1, 4, 14, '#e03a3a'); hr(c, ix + 1, iy + 6, 14, 4, '#e03a3a'); hr(c, ix + 6, iy + 1, 1, 14, '#ff8a8a'); }
+      else if (id === 'cafe') { hr(c, ix + 1, iy + 4, 11, 11, dk); hr(c, ix + 2, iy + 5, 9, 9, '#fff3d6'); hr(c, ix + 2, iy + 9, 9, 5, '#8a5a31'); hr(c, ix + 11, iy + 6, 4, 6, dk); hr(c, ix + 12, iy + 8, 2, 2, '#f0d9a0'); hr(c, ix + 3, iy, 1, 3, '#aaa'); hr(c, ix + 7, iy - 1, 1, 4, '#aaa'); hr(c, ix, iy + 15, 13, 2, dk); }
+      else if (id === 'service') { for (let k = 0; k < 13; k++) { hr(c, ix + 1 + k, iy + 14 - k, 3, 3, dk); hr(c, ix + 2 + k, iy + 14 - k, 1, 1, '#c8d0e0'); } hr(c, ix + 8, iy - 1, 7, 6, dk); hr(c, ix + 10, iy + 1, 3, 2, b.signBg || '#f0d9a0'); }
+      else if (id === 'bakery') { hr(c, ix, iy + 4, 16, 10, dk); hr(c, ix + 1, iy + 5, 14, 8, '#d89a50'); hr(c, ix + 2, iy + 5, 6, 2, '#f4c47a'); hr(c, ix + 5, iy + 9, 1, 3, '#8a5a22'); hr(c, ix + 9, iy + 9, 1, 3, '#8a5a22'); }
+      else { hr(c, ix, iy + 5, 16, 11, dk); hr(c, ix + 1, iy + 6, 14, 9, '#e8584b'); hr(c, ix + 4, iy + 1, 8, 5, dk); hr(c, ix + 5, iy + 2, 6, 3, '#fff3d6'); hr(c, ix + 7, iy + 8, 2, 5, '#fff3d6'); } } }
 }
 
 /* ===== крыши, фронтоны, мелкий декор у домов ===== */
@@ -2056,6 +2062,19 @@ function solidCells(key, x, y) {
   return r;
 }
 
+/* thick cutaway walls for interiors (override of frame drawing via hook) */
+function drawCutFrame(ctx, M, T) {
+  const mw = M.w * T, mh = M.h * T, B = 12, dk = '#1c0f0a', md = '#3d2517', hi = '#6a4328', lo = '#2a1810';
+  const seg = (x, y, w, h) => { ctx.fillStyle = dk; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = md; ctx.fillRect(x, y, w, h); };
+  seg(-B, -B, mw + 2 * B, B); seg(-B, 0, B, mh + B); seg(mw, 0, B, mh + B);
+  seg(-B, mh, M.door * T + B, B); seg((M.door + 1) * T, mh, mw - (M.door + 1) * T + B, B);
+  ctx.fillStyle = hi; ctx.fillRect(-B, -B, mw + 2 * B, 2); ctx.fillRect(-B, 0, 2, mh + B); ctx.fillRect(mw + B - 2, 0, 2, mh + B);
+  ctx.fillStyle = lo; ctx.fillRect(-2, -2, mw + 4, 2); ctx.fillRect(-2, 0, 2, mh + 2); ctx.fillRect(mw, 0, 2, mh + 2);
+  ctx.fillStyle = '#5a381f'; for (let x = -B + 6; x < mw + B - 6; x += 22) ctx.fillRect(x, -B + 5, 10, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, 4, mh); ctx.fillRect(mw - 4, 0, 4, mh); ctx.fillRect(0, mh - 4, mw, 4);
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(4, 0, 3, mh); ctx.fillRect(mw - 7, 0, 3, mh);
+}
+
 
 /* ===== ENGINE: state, maps, movement, render ===== */
 const SAVE_KEY = 'gorodok-v1';
@@ -2371,10 +2390,7 @@ function render() {
   }
   if (!M.outdoor) {
     M.decals.forEach((d) => { if (!UI.edit) hiBlit(ctx, DECAL[d.n], d.x * T + d.ox, d.y * T + d.oy); });
-    const mw = M.w * T, mh = M.h * T, bm = '#4a2e1c', bh = '#7a4b2a';
-    ctx.fillStyle = bm; ctx.fillRect(-6, -6, mw + 12, 6); ctx.fillRect(-6, 0, 6, mh + 6); ctx.fillRect(mw, 0, 6, mh + 6);
-    ctx.fillRect(-6, mh, M.door * T + 6, 6); ctx.fillRect((M.door + 1) * T, mh, mw - (M.door + 1) * T + 6, 6);
-    ctx.fillStyle = bh; ctx.fillRect(-6, -6, mw + 12, 1); ctx.fillRect(-5, 0, 1, mh + 5); ctx.fillRect(mw + 1, 0, 1, mh + 5); ctx.fillRect(-6, mh, M.door * T + 6, 1); ctx.fillRect((M.door + 1) * T, mh, mw - (M.door + 1) * T + 6, 1);
+    const mw = M.w * T, mh = M.h * T; drawCutFrame(ctx, M, T);
     const vr = rnd(M.w * 13 + M.h); for (let i = 0; i < 9; i++) { const vx = ((vr() * mw) | 0); if (vx > M.door * T - 3 && vx < (M.door + 1) * T + 3) continue; ctx.fillStyle = '#4f9a3e'; ctx.fillRect(vx, mh + 1, 2, 3 + ((vr() * 4) | 0)); ctx.fillStyle = vr() > 0.5 ? '#ff8fa8' : '#fff'; ctx.fillRect(vx + 1, mh + 3, 2, 2); }
   }
   // walk-on and wall objects first
@@ -4525,6 +4541,277 @@ function charXL(dir, fr, p) {
 }
 function personHi(ctx, x, y, dir, fr, look) { ctx.drawImage(charXL(dir, fr, look), x - 2, y - 11, 20, 38); }
 function person(c, x, y, dir, fr, p) { c.save(); const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(charXL(dir, fr, p), x - 2, y - 11 + 0, 20, 38); c.imageSmoothingEnabled = sm; c.restore(); }
+
+/* ===== РЕНДЕР ПЕРСОНАЖА v3: пропорции и стиль по референсу (3 головы, взъерошенные волосы, мелкие тёмные глаза) ===== */
+function charNew(dir, fr, p) {
+  const cv = document.createElement('canvas'); cv.width = 80; cv.height = 152; const g = cv.getContext('2d');
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const row = (y, a, b, c) => R(a, y, b - a + 1, 1, c);
+  const ELL = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / ((ry + 0.6) * (ry + 0.6))))); row(cy + y, cx - w, cx + w - 1, c); } };
+  const ELC = (cx, cy, rx, ry, c, ymax) => { for (let y = -ry; y <= ry; y++) { if (cy + y > ymax) break; const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / ((ry + 0.6) * (ry + 0.6))))); row(cy + y, cx - w, cx + w - 1, c); } };
+  const BX = (x, y, w, h, c) => { R(x, y, w, h, c); R(x + 1, y, w - 2, 1, shade(c, 22)); R(x, y + 1, 1, h - 2, shade(c, 10)); R(x + w - 2, y + 1, 2, h - 2, shade(c, -22)); R(x + 1, y + h - 2, w - 2, 2, shade(c, -28)); };
+  const sk = p.skin, skD = shade(sk, -24), skL = shade(sk, 14), skDD = shade(sk, -48);
+  const hc = p.hair, hD = shade(hc, -24), hDD = shade(hc, -44), hL = shade(hc, 30), hLL = shade(hc, 58);
+  const shirt = p.shirt, shD = shade(shirt, -26), shL = shade(shirt, 26);
+  const pants = p.pants, pD = shade(pants, -24), pL = shade(pants, 22);
+  const shoe = p.shoe || '#5a3a28', eyeC = p.eye || '#3b2a22', DK = '#1c1118';
+  const st = p.style || 'short', ac = p.acc || 'none', capC = p.cap || p.accent || '#d9534f', prt = p.print || 'none', fx = p.fx || 'none', shT = p.shoeT || 'sneaker';
+  let top = p.top || 'tee'; const bot0 = p.bottom || 'baggy'; if (ac === 'hoodie') top = 'hoodie'; if (ac === 'cardigan') top = 'jacket';
+  const face = p.face || {}; const fE = face.eyes | 0, fM = face.mouth | 0, fB = face.brow | 0;
+  const side = dir === 'l' || dir === 'r', back = dir === 'u', dress = top === 'dress';
+  const skirt = bot0 === 'skirt' || bot0 === 'longskirt' || dress;
+  const A = fr ? 1 : 0, Sg = fr === 2 ? -1 : 1, bob = (fr === 1 || fr === 2) ? -1 : 0;
+  const long = ['hoodie', 'jacket', 'sweater', 'shirt', 'longtee'].indexOf(top) >= 0;
+  const wide = bot0 === 'baggy' || bot0 === 'cargo';
+  const HY = 76; // центр головы
+  g.save(); g.translate(0, bob);
+
+  /* ---------- задние слои волос и рюкзак ---------- */
+  const hairBack = () => {
+    if (st === 'long') { if (!side) { BX(23, 70, 34, 52, hc); R(23, 120, 34, 2, hD); } else BX(40, 70, 17, 50, hc); }
+    if (st === 'bob') { if (!side) BX(24, 70, 32, 24, hc); else BX(40, 70, 16, 24, hc); }
+    if (st === 'afro') ELL(40, 68, 20, 18, hc);
+    if (st === 'curly') { ELL(27, 74, 6, 7, hc); ELL(53, 74, 6, 7, hc); }
+    if (st === 'ponytail' && !side && !back) { BX(53, 74, 7, 14, hc); BX(55, 86, 6, 18, hc); R(55, 102, 6, 2, hD); }
+    if (st === 'ponytail' && back) { BX(37, 80, 7, 30, hc); R(37, 108, 7, 2, hD); }
+    if (st === 'ponytail' && side) { BX(52, 72, 7, 16, hc); BX(54, 86, 6, 18, hc); }
+    if (st === 'twin') { if (!side) { BX(18, 80, 7, 30, hc); BX(55, 80, 7, 30, hc); R(18, 108, 7, 2, hD); R(55, 108, 7, 2, hD); } else BX(50, 80, 7, 30, hc); }
+    if (st === 'bun') ELL(40, 54, 7, 6, hc);
+    if (ac === 'backpack' && (back || side)) { const pk = p.pack || '#c8453a'; if (back) { BX(26, 94, 28, 26, pk); R(27, 104, 26, 2, shade(pk, -30)); BX(32, 110, 16, 9, shade(pk, 14)); } else BX(46, 94, 12, 24, pk); }
+  };
+  /* ---------- ноги и обувь ---------- */
+  const shoeAt = (x, o, w) => {
+    const y = 136 - o;
+    if (shT === 'boots') { BX(x + 1, 128 - o, w - 2, 8, shade(shoe, -8)); R(x + 1, 128 - o, w - 2, 2, shade(shoe, 30)); BX(x - 1, y + 2, w + 2, 6, shoe); R(x - 1, y + 7, w + 2, 2, '#14100e'); }
+    else if (shT === 'high') { BX(x + 1, 128 - o, w - 2, 8, '#f4f0e6'); R(x + 1, 128 - o, w - 2, 1, shoe); R(x + 4, 131 - o, 4, 1, '#c8453a'); BX(x - 1, y + 2, w + 2, 6, '#f4f0e6'); R(x - 1, y + 7, w + 2, 2, '#d0c8b8'); R(x + 2, y + 3, w - 3, 1, shoe); }
+    else if (shT === 'sandal') { BX(x, y + 2, w, 7, sk); R(x, y + 5, w, 1, shoe); R(x + 1, y + 3, w - 2, 1, shoe); R(x - 1, y + 8, w + 2, 2, shoe); }
+    else if (shT === 'clog') { BX(x - 1, y + 1, w + 2, 8, '#e8b84a'); R(x + 1, y + 2, w - 2, 1, '#f8d878'); R(x + 3, y + 4, 1, 1, '#2a1a10'); R(x + 7, y + 4, 1, 1, '#2a1a10'); R(x - 1, y + 8, w + 2, 2, '#b8862a'); }
+    else { BX(x - 1, y, w + 2, 8, shoe); R(x + 1, y + 1, w - 2, 2, shade(shoe, 36)); R(x + 3, y + 3, 1, 1, '#f4f0e6'); R(x + 6, y + 3, 1, 1, '#f4f0e6'); R(x - 1, y + 6, w + 2, 4, '#f0ecdf'); R(x - 1, y + 6, w + 2, 1, '#ffffff'); R(x - 1, y + 9, w + 2, 1, '#bdb6a6'); R(x + 1, y + 7, w - 2, 1, '#d8d2c2'); }
+  };
+  const legs = () => {
+    const lo = fr === 1 ? 2 : 0, ro = fr === 2 ? 2 : 0;
+    if (!side) {
+      const w = wide ? 12 : 10, lx = wide ? 26 : 29, rx = wide ? 42 : 41;
+      if (skirt) { BX(30, 124, 8, 12 - lo, sk); BX(42, 124, 8, 12 - ro, sk); if (bot0 === 'skirt') { R(30, 130, 8, 6, '#2a2a32'); R(42, 130, 8, 6, '#2a2a32'); R(30, 130, 8, 1, '#4a4a54'); R(42, 130, 8, 1, '#4a4a54'); } }
+      else if (bot0 === 'shorts') { BX(31, 124, 7, 14 - lo, sk); BX(43, 124, 7, 14 - ro, sk); BX(lx, 114, w, 14, pants); BX(rx, 114, w, 14, pants); }
+      else if (bot0 === 'capri') { BX(lx, 114, w, 20 - lo, pants); BX(rx, 114, w, 20 - ro, pants); BX(31, 132 - lo, 7, 5, sk); BX(43, 132 - ro, 7, 5, sk); }
+      else { BX(lx, 114, w, 24 - lo, pants); BX(rx, 114, w, 24 - ro, pants); R(lx + 2, 128 - lo, w - 3, 1, pD); R(rx + 2, 128 - ro, w - 3, 1, pD); R(lx + 1, 136 - lo, w - 2, 2, pD); R(rx + 1, 136 - ro, w - 2, 2, pD); }
+      if (bot0 === 'jeans') [lx, rx].forEach((x) => { R(x + 2, 120, 1, 16, pL); R(x + w - 3, 120, 1, 16, pL); R(x + 1, 124, 3, 1, pL); });
+      if (bot0 === 'cargo') [lx, rx].forEach((x) => { BX(x + 1, 122, 7, 8, shade(pants, 12)); R(x + 2, 123, 5, 1, shade(pants, 40)); R(x + 4, 126, 1, 2, shade(pants, -40)); });
+      shoeAt(skirt ? 29 : lx + 1, lo, 10); shoeAt(skirt ? 41 : rx + 1, ro, 10);
+    } else {
+      const sw = A * 4 * Sg;
+      const leg = (x, col, o) => {
+        if (skirt) BX(x + 1, 124, 8, 12, sk);
+        else if (bot0 === 'shorts') { BX(x + 1, 124, 8, 14, sk); BX(x - 1, 114, 12, 14, col); }
+        else BX(x - (wide ? 1 : 0), 114, wide ? 12 : 10, 24 - o, col);
+        shoeAt(x - 2, o, 14);
+      };
+      leg(34 + sw, pD, sw > 0 ? 0 : 2); leg(34 - sw, pants, sw < 0 ? 0 : 2);
+    }
+  };
+  /* ---------- руки ---------- */
+  const arm = (x, y, w, flip) => {
+    const sl = top === 'tank' || top === 'vest' ? 0 : long ? 22 : 11;
+    BX(x, y, w, 26, sk);
+    if (sl) { BX(x - (top === 'hoodie' ? 1 : 0), y - 1, w + (top === 'hoodie' ? 2 : 0), sl + 2, shirt); if (long) { R(x - (top === 'hoodie' ? 1 : 0), y + sl - 2, w + (top === 'hoodie' ? 2 : 0), 3, shD); R(x, y + 8, 1, 8, shade(shirt, -10)); } else R(x, y + sl, w, 1, shD); }
+    ELL(x + (w >> 1), y + 27, (w >> 1) + 1, 3, sk); R(x + (flip ? 0 : w - 2), y + 25, 2, 4, skD);
+  };
+  /* ---------- принты ---------- */
+  const print = () => {
+    const X0 = 32, Y0 = 98, P = (x, y, w, h, c) => R(X0 + x, Y0 + y, w, h, c);
+    if (prt === 'ribs') { P(7, 1, 2, 12, '#f2f0e8'); [3, 6, 9].forEach((y) => { P(2, y, 12, 1, '#f2f0e8'); P(3, y + 1, 10, 1, '#cfcbc0'); }); P(6, 0, 4, 1, '#f2f0e8'); }
+    else if (prt === 'stripes') for (let y = 2; y < 14; y += 4) { P(1, y, 14, 2, shade(shirt, 40)); P(1, y + 2, 14, 1, shade(shirt, -14)); }
+    else if (prt === 'sport') { P(1, 3, 14, 3, '#f4f0e6'); P(1, 7, 14, 1, '#f2d060'); P(1, 9, 14, 3, '#f4f0e6'); }
+    else if (prt === 'pocket') { BX(X0 + 9, Y0 + 3, 6, 6, shade(shirt, -12)); R(X0 + 9, Y0 + 3, 6, 1, shade(shirt, 30)); }
+    else if (prt === 'logo') { P(4, 3, 6, 6, '#f0ead8'); P(6, 5, 2, 2, shirt); }
+    else if (prt === 'star') { const c = '#f2d060', d = '#c8a030'; P(6, 1, 4, 3, c); P(2, 4, 12, 3, c); P(4, 7, 8, 3, c); P(3, 10, 4, 3, c); P(9, 10, 4, 3, c); P(6, 1, 1, 12, d); }
+    else if (PR8[prt]) { const RR = (x, y, w, h, c) => R(X0 + (x - 12) * 2, Y0 + (y - 42) * 2, w * 2, h * 2, c); drawPR8(RR, prt, 12, 42); }
+  };
+  /* ---------- туловище ---------- */
+  const torso = () => {
+    const tx = side ? 33 : 28, tw = side ? 15 : 24, ty = 92, th = 26;
+    if (dress) {
+      BX(tx, ty, tw, 18, shirt); for (let i = 0; i < 16; i++) { const ex = Math.round(i * 0.5); row(110 + i, tx - ex, tx + tw - 1 + ex, i > 13 ? shD : (i % 6 === 0 ? shade(shirt, -10) : shirt)); }
+      R(tx - 8, 125, tw + 16, 1, shD); R(tx, 108, tw, 1, shL); if (!side) { R(tx + 5, 114, 1, 11, shade(shirt, -12)); R(tx + tw - 7, 114, 1, 11, shade(shirt, -12)); } return;
+    }
+    if (bot0 === 'skirt' && !side) { for (let i = 0; i < 13; i++) row(112 + i, tx - Math.round(i * 0.5), tx + tw - 1 + Math.round(i * 0.5), i > 11 ? pD : pants); R(tx - 6, 123, tw + 12, 1, pD); R(tx + 5, 113, 1, 10, pL); R(tx + 16, 114, 1, 9, pD); R(tx + 10, 113, 1, 10, pD); }
+    if (bot0 === 'longskirt' && !side) { for (let i = 0; i < 24; i++) row(112 + i, tx - Math.round(i * 0.4), tx + tw - 1 + Math.round(i * 0.4), i > 22 ? pD : pants); R(tx + 5, 113, 1, 22, pL); R(tx + 16, 115, 1, 20, pD); R(tx + 10, 113, 1, 22, pD); }
+    if (bot0 === 'skirt' && side) BX(tx - 3, 112, tw + 6, 12, pants);
+    if (bot0 === 'longskirt' && side) BX(tx - 4, 112, tw + 8, 24, pants);
+    BX(tx, ty, tw, th, shirt);
+    const hem = top === 'hoodie' || top === 'sweater' || top === 'jacket' || top === 'longtee';
+    if (!back && !side) {
+      if (top === 'tank') { R(tx, ty, tw, 7, sk); R(tx + 2, ty, 5, 7, shirt); R(tx + tw - 7, ty, 5, 7, shirt); ELL(40, ty + 7, 7, 5, sk); }
+      else if (top === 'vest') { R(tx, ty, 5, 26, shade(shirt, -6)); R(tx + tw - 5, ty, 5, 26, shade(shirt, -6)); R(tx + 5, ty, tw - 10, 26, '#f0ead8'); for (let i = 0; i < 4; i++) R(39, 98 + i * 5, 2, 2, '#c8a030'); R(tx, ty + 24, tw, 2, shD); }
+      else if (top === 'polo') { ELL(40, ty + 2, 6, 4, sk); R(tx + 4, ty, 6, 5, shade(shirt, 40)); R(tx + tw - 10, ty, 6, 5, shade(shirt, 40)); R(39, ty + 3, 3, 12, shade(shirt, -12)); R(40, ty + 5, 1, 1, '#f0ead8'); R(40, ty + 10, 1, 1, '#f0ead8'); }
+      else if (top === 'shirt') { R(39, ty, 2, 26, shade(shirt, 22)); for (let i = 0; i < 6; i++) R(39, 96 + i * 4, 2, 1, '#f0ead8'); R(tx + 4, ty, 8, 5, '#f0ead8'); R(tx + tw - 12, ty, 8, 5, '#f0ead8'); R(tx + tw - 9, 100, 6, 6, shade(shirt, -12)); R(tx + tw - 9, 100, 6, 1, shL); }
+      else if (top === 'sweater') { ELL(40, ty + 2, 7, 4, sk); R(tx + 6, ty, 12, 4, shade(shirt, -10)); for (let i = 0; i < 6; i++) R(tx + 6 + i * 2, ty, 1, 4, shade(shirt, -30)); for (let i = 0; i < 5; i++) R(tx + 3 + i * 5, 98, 1, 12, shade(shirt, -12)); R(tx, 114, tw, 4, shade(shirt, -14)); for (let i = 0; i < tw; i += 2) R(tx + i, 114, 1, 4, shade(shirt, -32)); }
+      else if (top === 'hoodie') {
+        R(tx + 1, ty - 2, tw - 2, 7, shade(shirt, -22)); R(tx + 3, ty - 1, tw - 6, 4, shade(shirt, -8)); ELL(40, ty + 3, 7, 4, '#241a22'); ELL(40, ty + 2, 6, 3, sk);
+        R(36, ty + 7, 1, 10, '#d8d0c0'); R(43, ty + 7, 1, 10, '#d8d0c0'); R(36, ty + 17, 1, 2, '#b0a898'); R(43, ty + 17, 1, 2, '#b0a898');
+        BX(tx + 4, 105, 16, 9, shade(shirt, -10)); R(tx + 4, 105, 16, 1, shade(shirt, 18)); R(40, 96, 1, 9, shade(shirt, -30));
+        R(tx, 114, tw, 4, shD); R(tx, 114, tw, 1, shade(shirt, -40)); for (let i = 0; i < tw; i += 2) R(tx + i, 115, 1, 3, shade(shirt, -40));
+      }
+      else if (top === 'jacket') { const inn = p.inner || '#e8e0d0'; R(37, ty, 6, 26, inn); R(39, ty, 2, 26, shade(inn, -34)); BX(tx, ty, 9, 26, shirt); BX(tx + tw - 9, ty, 9, 26, shirt); R(tx + 7, ty - 1, 5, 8, shade(shirt, 26)); R(tx + tw - 12, ty - 1, 5, 8, shade(shirt, 14)); R(tx, 114, tw, 4, shD); BX(tx + 1, 106, 6, 6, shade(shirt, -10)); BX(tx + tw - 7, 106, 6, 6, shade(shirt, -10)); }
+      else { ELL(40, ty + 2, 7, 4, sk); R(tx + 4, ty, 16, 1, shade(shirt, -24)); if (top === 'longtee') R(tx, 114, tw, 3, shD); R(tx + 3, 106, 1, 8, shade(shirt, -10)); R(tx + tw - 6, 104, 1, 9, shade(shirt, -10)); }
+      if (['tee', 'longtee', 'tank', 'polo', 'sweater', 'hoodie'].indexOf(top) >= 0 && prt !== 'none' && top !== 'hoodie') print();
+      if (top === 'hoodie' && prt !== 'none') print();
+    } else if (back) {
+      ELL(40, ty + 2, 7, 4, skD);
+      if (top === 'hoodie') { R(tx + 1, ty - 2, tw - 2, 9, shade(shirt, -22)); R(tx + 4, ty - 1, tw - 8, 6, shade(shirt, -8)); R(tx, 114, tw, 4, shD); R(tx + 5, 104, tw - 10, 1, shade(shirt, -22)); }
+      else if (top === 'jacket') { R(39, ty, 2, 26, shade(shirt, -30)); R(tx + 2, ty, tw - 4, 4, shade(shirt, 22)); R(tx, 114, tw, 4, shD); R(tx + 3, 108, 5, 1, shade(shirt, -26)); R(tx + tw - 8, 108, 5, 1, shade(shirt, -26)); }
+      else if (top === 'shirt') { R(tx + 2, ty, tw - 4, 4, '#f0ead8'); R(tx, 98, tw, 1, shade(shirt, -22)); R(39, 100, 2, 16, shade(shirt, -12)); }
+      else if (top === 'sweater') { R(tx + 6, ty, 12, 4, shade(shirt, -10)); R(tx, 114, tw, 4, shade(shirt, -14)); for (let i = 0; i < 5; i++) R(tx + 3 + i * 5, 98, 1, 14, shade(shirt, -12)); }
+      else if (top === 'tank') { R(tx, ty, tw, 8, sk); R(tx + 2, ty, 5, 8, shirt); R(tx + tw - 7, ty, 5, 8, shirt); }
+      else if (top === 'vest') { R(tx, ty, tw, 26, shade(shirt, -6)); R(39, 94, 2, 20, shade(shirt, -26)); R(tx, 114, tw, 4, shD); }
+      else { R(tx + 4, ty, 16, 1, shade(shirt, -24)); R(tx + 3, 100, 1, 10, shade(shirt, -10)); R(tx + tw - 6, 102, 1, 9, shade(shirt, -10)); if (top === 'polo') { R(tx + 4, ty, 6, 4, shade(shirt, 36)); R(tx + tw - 10, ty, 6, 4, shade(shirt, 36)); } }
+    } else {
+      R(tx + 3, ty, 9, 2, shade(shirt, -22)); if (top === 'hoodie') R(tx + 7, ty - 2, 10, 8, shade(shirt, -22)); if (top === 'jacket') R(tx, ty, 4, 26, shade(shirt, 14)); if (hem) R(tx, 114, tw, 4, shD);
+      if (top === 'hoodie') BX(tx + 1, 105, 9, 8, shade(shirt, -10));
+    }
+    if (ac === 'apron' && !side) { BX(32, 100, 16, 20, '#f4f0e6'); R(32, 119, 16, 1, '#d8d0c0'); BX(34, 108, 6, 5, '#e4dccb'); R(33, 94, 2, 7, '#f4f0e6'); R(45, 94, 2, 7, '#f4f0e6'); }
+    if (ac === 'tie' && !side && !back) { const tc = p.accent || '#d9534f'; BX(38, ty + 3, 4, 4, tc); BX(38, ty + 7, 4, 14, tc); R(39, ty + 7, 1, 14, shade(tc, 30)); R(38, ty + 20, 4, 1, shade(tc, -40)); }
+    if (ac === 'scarf') { const sc = p.scarfC || p.accent || '#d9534f'; BX(tx - 2, ty - 3, tw + 4, 8, sc); for (let i = 0; i < tw + 4; i += 3) R(tx - 2 + i, ty - 3, 1, 8, shade(sc, -22)); if (!side) BX(tx + tw - 9, ty + 5, 7, 14, sc); else BX(tx - 3, ty + 5, 7, 14, sc); }
+    if (ac === 'backpack' && !back && !side) { const pk = p.pack || '#c8453a'; R(tx + 2, ty, 4, 18, shade(pk, -30)); R(tx + tw - 6, ty, 4, 18, shade(pk, -30)); R(tx + 2, ty + 17, 4, 2, '#d8d0c0'); R(tx + tw - 6, ty + 17, 4, 2, '#d8d0c0'); }
+    // пояс
+    if (!dress && !skirt) { R(tx, 117, tw, 2, pants); R(tx, 117, tw, 1, pL); if (!side && !back && bot0 === 'jeans') R(38, 117, 4, 2, '#e8c84a'); if (!side) R(tx + 1, 118, tw - 2, 1, '#1c1118'); }
+    if (back && !dress && !skirt) { R(tx + 3, 119, 6, 4, pD); R(tx + tw - 9, 119, 6, 4, pD); }
+  };
+  /* ---------- голова ---------- */
+  const faceBase = () => {
+    R(36, 87, 8, 8, skD);
+    ELL(40, HY, 14, 14, skD); ELL(40, HY - 1, 13, 13, sk); ELL(35, HY - 7, 7, 5, skL);
+    if (!side) { ELL(26, HY + 2, 2, 4, sk); ELL(54, HY + 2, 2, 4, sk); R(25, HY + 1, 1, 4, skD); R(54, HY + 1, 1, 4, skD); }
+  };
+  const eyeF = (ex, i) => {
+    const E = eyeC; const y = 78;
+    if (fE === 2) { R(ex - 2, y + 3, 1, 1, DK); R(ex - 1, y + 1, 3, 2, DK); R(ex + 2, y + 3, 1, 1, DK); return; }
+    if (fE === 3) { R(ex - 2, y + 1, 5, 1, DK); R(ex - 2, y + 2, 5, 1, skD); R(ex - 1, y + 3, 3, 3, DK); R(ex - 1, y + 3, 1, 1, '#fff'); return; }
+    if (fE === 1) { R(ex - 2, y, 5, 7, DK); R(ex - 1, y + 5, 3, 1, shade(E, 40)); R(ex - 2, y + 1, 2, 2, '#ffffff'); R(ex + 1, y + 4, 1, 1, '#ffffff'); return; }
+    R(ex - 2, y, 4, 6, DK); R(ex - 2, y + 4, 4, 2, shade(E, 10)); R(ex - 1, y + 5, 2, 1, shade(E, 60)); R(ex - 2, y + 1, 1, 2, '#dfe6f4'); R(ex + 1, y + 1, 1, 1, '#9aa6c0'); R(ex - 3, y - 1, 6, 1, DK);
+  };
+  const faceFront = () => {
+    eyeF(34, 0); eyeF(46, 1);
+    const hb = hD, by = fB === 2 ? 73 : 75;
+    if (fB === 1) { R(30, by + 1, 4, 1, hb); R(34, by, 3, 1, hb); R(43, by, 3, 1, hb); R(46, by + 1, 4, 1, hb); } else if (fB === 2) { R(30, by + 1, 3, 1, hb); R(33, by, 4, 1, hb); R(43, by, 4, 1, hb); R(47, by + 1, 3, 1, hb); } else { R(30, by, 6, 1, hb); R(44, by, 6, 1, hb); }
+    R(40, 83, 1, 2, skD); R(39, 85, 3, 1, skDD);
+    const M = '#7a3a3a';
+    if (fM === 0) { R(37, 87, 6, 1, M); R(36, 86, 1, 1, M); R(43, 86, 1, 1, M); }
+    else if (fM === 1) { R(38, 87, 5, 1, M); }
+    else if (fM === 2) { R(38, 86, 5, 3, M); R(39, 86, 3, 1, '#f8eee8'); }
+    else { R(38, 87, 3, 1, M); R(41, 86, 3, 1, M); }
+    R(29, 84, 3, 2, 'rgba(240,140,150,.5)'); R(49, 84, 3, 2, 'rgba(240,140,150,.5)');
+    if (fx === 'freckles') [[30, 83], [33, 85], [47, 85], [50, 83], [35, 84], [45, 84]].forEach((a) => R(a[0], a[1], 1, 1, shade(sk, -40)));
+    if (fx === 'mole') R(50, 87, 2, 2, '#4a2a1a');
+    if (fx === 'plaster') { R(47, 82, 6, 3, '#f4d8b0'); R(49, 80, 3, 7, '#f4d8b0'); R(50, 82, 1, 3, '#e0b88a'); }
+    if (fx === 'scar') { R(50, 72, 2, 12, shade(sk, -50)); R(50, 77, 2, 2, '#f4e0e0'); }
+  };
+  const faceSide = () => {
+    R(25, 82, 3, 4, sk); R(24, 83, 2, 2, skL); R(26, 85, 2, 1, skD);
+    const E = eyeC; R(31, 77, 4, 6, DK); R(31, 81, 4, 2, shade(E, 10)); R(31, 78, 1, 2, '#dfe6f4'); R(30, 76, 5, 1, DK);
+    R(29, 75, 6, 1, hD); R(29, 87, 4, 1, '#7a3a3a'); R(32, 84, 3, 2, 'rgba(240,140,150,.5)');
+    if (fx === 'freckles') [[32, 83], [34, 85]].forEach((a) => R(a[0], a[1], 1, 1, shade(sk, -40)));
+    if (fx === 'scar') R(32, 72, 2, 11, shade(sk, -50));
+  };
+  const earSide = () => { ELL(44, HY + 2, 3, 4, sk); R(43, HY, 2, 4, skD); R(45, HY + 2, 1, 2, skDD); };
+  /* ---------- волосы поверх головы (взъерошенные, как на референсе) ---------- */
+  const tufts = (xs, y0, c, cl) => xs.forEach((x, i) => { const h = 3 + (i % 3); for (let k = 0; k < h; k++) row(y0 - k, x + (k >> 1), x + 3 - (k >> 1), c); R(x + 1, y0 - h + 1, 1, 1, cl); });
+  const hairFront = () => {
+    if (st === 'bald') { ELL(36, 68, 6, 3, skL); return; }
+    if (st === 'cap') {
+      ELC(40, HY - 2, 16, 14, capC, 71); R(24, 69, 32, 3, shade(capC, -34)); R(27, 61, 12, 3, shade(capC, 36)); R(38, 52, 4, 3, shade(capC, 40));
+      if (!side) { BX(23, 71, 34, 4, shade(capC, -24)); R(24, 71, 32, 1, shade(capC, -4)); R(22, 72, 3, 7, hc); R(55, 72, 3, 7, hc); } else { BX(17, 70, 24, 4, shade(capC, -24)); R(54, 72, 3, 8, hc); }
+      return;
+    }
+    if (st === 'beanie') {
+      ELC(40, HY - 2, 15, 13, capC, 74); for (let i = 0; i < 15; i++) R(25 + i * 2, 62, 1, 9, shade(capC, -18)); R(24, 68, 32, 7, shade(capC, 22)); R(24, 69, 32, 1, shade(capC, 44)); R(24, 74, 32, 1, shade(capC, -26)); ELL(40, 52, 4, 4, shade(capC, 52)); R(22, 74, 3, 7, hc); R(55, 74, 3, 7, hc); return;
+    }
+    if (st === 'afro') { ELC(40, 66, 20, 14, hc, 72); R(21, 66, 6, 18, hc); R(54, 66, 6, 18, hc); R(26, 56, 12, 2, hL); tufts([24, 32, 40, 48, 54], 58, hc, hL); }
+    else if (st === 'curly') { [[28, 66], [34, 58], [40, 55], [46, 58], [52, 66], [31, 72], [49, 72]].forEach((c) => { ELL(c[0], c[1], 7, 6, hc); ELL(c[0] - 2, c[1] - 2, 3, 2, hL); }); }
+    else {
+      // купол и боковые пряди
+      ELC(40, HY - 5, 16, 15, hc, 74); R(24, 68, 32, 6, hc); R(23, 70, 4, 14, hc); R(53, 70, 4, 14, hc); R(23, 82, 2, 3, hc); R(55, 82, 2, 3, hc);
+      R(27, 59, 12, 2, hL); R(30, 61, 8, 1, hLL); for (let i = 0; i < 6; i++) R(28 + i * 5, 60 + Math.abs(i - 2) * 1, 1, 9, hD);
+      tufts([25, 30, 35, 40, 45, 50], 61, hc, hL);
+      if (st === 'bob' || st === 'long') { R(23, 70, 5, 26, hc); R(52, 70, 5, 26, hc); R(23, 94, 5, 2, hD); R(52, 94, 5, 2, hD); }
+      if (st === 'twin') { R(24, 76, 4, 8, hc); R(52, 76, 4, 8, hc); R(21, 78, 4, 3, p.accent || '#e07aa8'); R(55, 78, 4, 3, p.accent || '#e07aa8'); }
+      if (st === 'ponytail') R(52, 68, 6, 6, p.accent || '#e07aa8');
+      if (st === 'bun') { ELL(40, 54, 6, 4, hL); R(37, 51, 6, 1, hLL); }
+      if (st === 'spiky') tufts([26, 31, 36, 41, 46, 51], 58, hc, hL);
+      if (st === 'mohawk') { R(37, 44, 6, 16, hc); R(37, 44, 2, 4, hL); R(24, 62, 32, 8, sk); R(24, 62, 32, 1, skL); }
+    }
+    // чёлка: рваная, как на референсе
+    if (!side && !back && st !== 'mohawk') {
+      if (st === 'afro' || st === 'curly') R(27, 68, 26, 4, hc);
+      else {
+        [[26, 7, 8], [32, 6, 10], [37, 5, 6], [41, 6, 9], [46, 6, 7], [51, 4, 9]].forEach((f) => { for (let k = 0; k < f[2]; k++) row(66 + k, f[0] + (k > 5 ? 1 : 0), f[0] + f[1] - 1 - (k > f[2] - 4 ? 1 : 0) - (k > f[2] - 2 ? 1 : 0), k > f[2] - 2 ? hD : hc); });
+        R(36, 64, 5, 9, hc); R(38, 66, 1, 6, hD); R(29, 68, 6, 1, hL); R(43, 69, 5, 1, hL); R(34, 70, 1, 4, hD); R(47, 70, 1, 5, hD);
+      }
+    }
+    if (side) {
+      if (st !== 'afro' && st !== 'curly' && st !== 'bald') { ELC(47, 72, 12, 15, hc, 86); R(40, 64, 18, 6, hc); R(46, 64, 8, 1, hL); for (let i = 0; i < 4; i++) R(42 + i * 4, 66, 1, 16, hD); }
+      earSide();
+      if (st !== 'afro' && st !== 'curly') { [[27, 6, 9], [32, 7, 7], [37, 6, 8]].forEach((f) => { for (let k = 0; k < f[2]; k++) row(66 + k, f[0], f[0] + f[1] - 1 - (k > f[2] - 3 ? 1 : 0), k > f[2] - 2 ? hD : hc); }); }
+    }
+  };
+  const hairBackView = () => {
+    ELL(40, HY, 15, 15, hc); R(25, 66, 30, 14, hc); ELL(40, 66, 15, 10, hc);
+    R(28, 59, 12, 2, hL); R(30, 61, 8, 1, hLL); for (let i = 0; i < 7; i++) R(27 + i * 4, 64 + (i % 2), 1, 20, hD); R(38, 62, 2, 7, hDD); R(36, 70, 8, 1, hD); R(39, 58, 2, 5, hD);
+    tufts([25, 30, 35, 40, 45, 50], 61, hc, hL);
+    if (st === 'bald') { ELL(40, HY, 14, 14, sk); ELL(36, 68, 6, 3, skL); }
+    if (st === 'cap') { ELL(40, HY - 2, 17, 15, capC); R(36, 54, 8, 3, shade(capC, 40)); R(30, 62, 8, 4, shade(capC, 30)); R(24, 80, 32, 3, shade(capC, -26)); R(34, 84, 12, 3, '#e0d8c0'); }
+    if (st === 'beanie') { ELL(40, HY - 2, 17, 15, capC); for (let i = 0; i < 17; i++) R(24 + i * 2, 60, 1, 18, shade(capC, -18)); R(23, 78, 34, 6, shade(capC, 22)); ELL(40, 52, 4, 4, shade(capC, 52)); }
+    if (st === 'long' || st === 'bob') { R(24, 80, 32, st === 'long' ? 40 : 14, hc); R(25, st === 'long' ? 118 : 92, 30, 2, hD); for (let i = 0; i < 6; i++) R(28 + i * 5, 82, 1, st === 'long' ? 34 : 8, hD); }
+    if (st === 'afro') { ELL(40, 68, 21, 19, hc); R(25, 56, 30, 3, hL); }
+    if (st === 'curly') { [[28, 66], [34, 58], [40, 55], [46, 58], [52, 66], [29, 78], [51, 78], [40, 70]].forEach((c) => { ELL(c[0], c[1], 7, 6, hc); ELL(c[0] - 2, c[1] - 2, 3, 2, hL); }); }
+    if (st === 'bun') { ELL(40, 54, 7, 5, hc); ELL(38, 52, 3, 2, hL); }
+    if (st === 'mohawk') { R(37, 44, 6, 36, hc); R(37, 44, 2, 6, hL); }
+  };
+  const accHead = () => {
+    if (ac === 'glasses' && !back) { const f1 = '#22252f'; if (!side) { R(28, 76, 12, 2, f1); R(28, 76, 2, 11, f1); R(38, 76, 2, 11, f1); R(28, 85, 12, 2, f1); R(40, 76, 12, 2, f1); R(40, 76, 2, 11, f1); R(50, 76, 2, 11, f1); R(40, 85, 12, 2, f1); R(38, 78, 4, 2, f1); R(30, 78, 3, 1, 'rgba(255,255,255,.6)'); R(42, 78, 3, 1, 'rgba(255,255,255,.6)'); R(25, 78, 4, 1, f1); R(52, 78, 4, 1, f1); } else { R(28, 76, 10, 2, f1); R(28, 76, 2, 11, f1); R(36, 76, 2, 11, f1); R(28, 85, 10, 2, f1); R(37, 78, 14, 1, f1); R(30, 78, 3, 1, 'rgba(255,255,255,.6)'); } }
+    if (ac === 'beard' && !back) { const bc = shade(hc, -6); if (!side) { ELL(40, 88, 12, 7, bc); R(35, 86, 10, 3, skD); R(37, 88, 6, 1, '#7a3a3a'); R(29, 80, 3, 8, bc); R(49, 80, 3, 8, bc); R(30, 92, 20, 2, shade(bc, -30)); } else { ELL(33, 88, 8, 7, bc); R(29, 88, 4, 1, '#7a3a3a'); } }
+    if (ac === 'headphones') { const hp = '#33374a'; R(26, 62, 28, 3, hp); R(25, 64, 3, 10, hp); R(52, 64, 3, 10, hp); BX(21, 72, 7, 14, hp); BX(52, 72, 7, 14, hp); R(22, 74, 2, 8, '#d9534f'); R(56, 74, 2, 8, '#d9534f'); if (side) BX(40, 72, 8, 14, hp); }
+    if (ac === 'earring' && !back) { R(side ? 44 : 25, 82, 2, 6, '#ffd24d'); R(side ? 44 : 25, 87, 2, 2, '#c8a030'); if (!side) R(54, 82, 2, 6, '#ffd24d'); }
+    if (ac === 'mask' && !back && !side) { BX(30, 82, 20, 9, '#24242c'); R(30, 83, 20, 1, '#3a3a46'); }
+  };
+  /* ---------- сборка ---------- */
+  hairBack();
+  if (!side) {
+    legs(); const sw = A ? 2 * Sg : 0;
+    if (back) { arm(20, 95 - sw, 8, false); arm(52, 95 + sw, 8, true); } else { arm(20, 95 + sw, 8, false); arm(52, 95 - sw, 8, true); }
+    torso();
+    if (back) { faceBase(); hairBackView(); } else { faceBase(); faceFront(); hairFront(); }
+    accHead();
+  } else {
+    legs(); torso(); faceBase(); faceSide(); hairFront(); accHead();
+    const sw = A * 4 * Sg; arm(36 - sw, 95, 8, false);
+  }
+  g.restore();
+  if (dir === 'r') { const f = document.createElement('canvas'); f.width = 80; f.height = 152; const fg = f.getContext('2d'); fg.translate(80, 0); fg.scale(-1, 1); fg.drawImage(cv, 0, 0); return f; }
+  return cv;
+}
+const PXL2 = {};
+function charXL(dir, fr, p) {
+  const key = dir + '|' + fr + '|' + JSON.stringify(p); let o = PXL2[key]; if (o) return o;
+  const src = charNew(dir, fr, p), W = 80, H = 152;
+  const sd = src.getContext('2d').getImageData(0, 0, W, H); const d = sd.data;
+  o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d');
+  // мягкая тень под ногами
+  og.fillStyle = 'rgba(30,15,5,.28)'; og.beginPath(); og.ellipse(40, 143, 20, 4, 0, 0, 6.2832); og.fill();
+  const od = og.getImageData(0, 0, W, H), q = od.data;
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : (y * W + x) * 4;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    if (d[i + 3] > 40) { q[i] = d[i]; q[i + 1] = d[i + 1]; q[i + 2] = d[i + 2]; q[i + 3] = 255; continue; }
+    let best = -1; const nb = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
+    for (let k = 0; k < 4; k++) { const j = nb[k]; if (j >= 0 && d[j + 3] > 40) { best = j; if (k >= 2) break; } }
+    if (best >= 0) { q[i] = d[best] * 0.3 + 12; q[i + 1] = d[best + 1] * 0.28 + 8; q[i + 2] = d[best + 2] * 0.32 + 14; q[i + 3] = 255; }
+  }
+  og.putImageData(od, 0, 0); o.lw = 20; o.lh = 38; PXL2[key] = o; return o;
+}
+function personHi(ctx, x, y, dir, fr, look) { ctx.drawImage(charXL(dir, fr, look), x - 2, y - 11, 20, 38); }
+function person(c, x, y, dir, fr, p) { c.save(); const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(charXL(dir, fr, p), x - 2, y - 11, 20, 38); c.imageSmoothingEnabled = sm; c.restore(); }
 
 /* ===== story.js: многосценные анимированные кат-сцены и сюжет ===== */
 const ST_NAME = { mom: 'Мама', hero: 'Ты', teacher: 'Игорь Власов', n: '' };
