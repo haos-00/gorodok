@@ -115,8 +115,9 @@ canvas#bc{width:100%;aspect-ratio:160/112;display:block;image-rendering:pixelate
 .bar{height:16px;border-radius:8px;border:2px solid var(--wood);background:#d3dcf7;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);transition:width .1s}
 .res{text-align:center;padding:10px 4px}.res h3{font:400 24px 'Russo One';color:#b3541c;margin:4px 0}.big-stars{font-size:44px;color:#c3cdf0;letter-spacing:4px}.big-stars .on{color:#f2b01e;text-shadow:0 2px 0 #c94f17}
 .lookprev{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.lookprev canvas{width:108px;height:100px;border:3px solid #8f5427;border-radius:10px;image-rendering:pixelated}.swrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sw{width:32px;height:32px;border:2px solid #2a3470;border-radius:8px;padding:0}.sw.sel{box-shadow:0 0 0 3px var(--teal)}.opt{background:var(--cream);border:2px solid #c3cdf0;border-radius:10px;padding:6px 10px;font:600 13px 'IBM Plex Sans';color:#2a3470}.opt.sel{border-color:var(--teal);background:#dff3ee;box-shadow:0 0 0 2px var(--teal)}#joy{position:absolute;left:16px;bottom:calc(22px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,190,.22),rgba(60,34,20,.45));border:3px solid rgba(255,225,160,.55);touch-action:none;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#joyk{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#d98a3a);border:3px solid #6a3e1c;box-shadow:0 3px 6px rgba(0,0,0,.4);pointer-events:none}
-#act{position:absolute;right:18px;bottom:calc(40px + env(safe-area-inset-bottom));width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#d98a3a);border:3px solid #6a3e1c;font-size:30px;z-index:4;box-shadow:0 4px 10px rgba(0,0,0,.4);touch-action:manipulation}
+#joyk{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:linear-gradient(#8f7df0,#5a48b8);border:3px solid #1a1c3a;box-shadow:0 3px 6px rgba(0,0,0,.4);pointer-events:none}
+#act{position:absolute;right:18px;bottom:calc(40px + env(safe-area-inset-bottom));width:72px;height:72px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:24px;background:linear-gradient(#8f7df0,#5a48b8);border:3px solid #1a1c3a;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.22),0 0 0 3px rgba(255,255,255,.55),0 7px 12px rgba(0,0,0,.45);z-index:4;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#act svg{display:block;pointer-events:none}#act:active{transform:translateY(3px) scale(.95);filter:brightness(1.15)}
 #zoomc{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:4}
 .zb{width:44px;height:44px;border-radius:12px;border:3px solid #6a3e1c;background:#f6e2b4;font-size:22px;font-weight:700;color:#4a2a12;box-shadow:0 3px 6px rgba(0,0,0,.35);touch-action:manipulation}
 body.set-nojoy #joy,body.set-noact #act,body.set-nozoom #zoomc,body.nojoy #joy,body.nojoy #act,body.nojoy #zoomc{display:none}
@@ -203,7 +204,7 @@ html,body{height:100dvh}
 <button class="hbtn" id="btn-edit" style="display:none">🛠 Обустроить дом</button>
 <div id="zoomc"><button class="zb" id="zin">＋</button><button class="zb" id="zout">－</button><button class="zb" id="zhome" style="display:none">◎</button></div>
 <div id="joy"><div id="joyk"></div></div>
-<button id="act">✋</button>
+<button id="act" aria-label="Действие"><svg viewBox="0 0 12 12" width="38" height="38" shape-rendering="crispEdges"><rect x="4" y="0" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="5" y="0" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="1" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="1" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="1" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="1" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="2" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="2" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="2" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="2" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="3" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="3" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="3" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="3" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="7" y="3" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="8" y="3" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="4" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="4" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="4" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="4" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="7" y="4" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="4" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="4" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="10" y="4" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="0" y="5" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="1" y="5" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="5" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="5" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="5" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="5" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="7" y="5" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="5" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="5" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="10" y="5" width="1.02" height="1.02" fill="#fff4de"/><rect x="11" y="5" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="0" y="6" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="1" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="2" y="6" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="6" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="7" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="10" y="6" width="1.02" height="1.02" fill="#fff4de"/><rect x="11" y="6" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="0" y="7" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="1" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="2" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="3" y="7" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="7" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="10" y="7" width="1.02" height="1.02" fill="#fff4de"/><rect x="11" y="7" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="1" y="8" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="2" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="3" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="4" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="7" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="8" width="1.02" height="1.02" fill="#fff4de"/><rect x="10" y="8" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="2" y="9" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="4" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="7" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="9" width="1.02" height="1.02" fill="#fff4de"/><rect x="10" y="9" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="10" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="10" width="1.02" height="1.02" fill="#fff4de"/><rect x="5" y="10" width="1.02" height="1.02" fill="#fff4de"/><rect x="6" y="10" width="1.02" height="1.02" fill="#fff4de"/><rect x="7" y="10" width="1.02" height="1.02" fill="#fff4de"/><rect x="8" y="10" width="1.02" height="1.02" fill="#fff4de"/><rect x="9" y="10" width="1.02" height="1.02" fill="#fff4de"/><rect x="10" y="10" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="3" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="4" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="5" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="6" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="7" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="8" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="9" y="11" width="1.02" height="1.02" fill="#1a1c3a"/><rect x="10" y="11" width="1.02" height="1.02" fill="#1a1c3a"/></svg></button>
 <div id="toast"></div>
 <div id="dlg" class="panel hidden"><div id="dlg-name"></div><div id="dlg-sub"></div><div id="dlg-text"></div><div id="dlg-ch"></div></div>
 <div id="sheet" class="hidden"><div class="panel"><div class="sh-h"><h3 id="sheet-t"></h3><button class="btn ghost small" id="sheet-x">Закрыть</button></div><div id="sheet-b"></div></div></div>
@@ -1916,7 +1917,7 @@ hdef('fountain', { w: 3, h: 3, solid: [[0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [
   rrp(c, 30, 20, 65, 34, 5, '#2a2420'); rrp(c, 31, 21, 64, 32, 4, '#e4d8c0'); hr(c, 34, 23, 28, 5, '#4aa0c0'); hr(c, 31, 21, 34, 1, '#fff6e0');
   hr(c, 45, -14, 6, 10, '#2a2420'); disc3(c, 48, -14, 5, '#2a2420'); disc3(c, 48, -14, 4, '#e4d8c0'); hr(c, 46, -17, 2, 2, '#fff');
 }, over(c, t) {
-  const on = S.proj && S.proj.fountain;
+  const on = projOk('fountain');
   if (!on) { c.fillStyle = 'rgba(70,96,52,.55)'; c.fillRect(15, 42, 66, 36); c.fillStyle = '#4a7a30'; for (let i = 0; i < 7; i++) c.fillRect(20 + i * 8, 48 + (i * 5) % 22, 5, 3); c.fillStyle = '#c8a030'; c.fillRect(30, 54, 3, 2); c.fillRect(60, 62, 3, 2); return; }
   const k = t * 8;
   for (let i = 0; i < 9; i++) { const f = ((k + i * 0.9) % 6) / 6, x = 48 + (i - 4) * 4 * f * 1.6, y = 2 + f * f * 46 - (1 - f) * 8; c.fillStyle = 'rgba(214,244,255,' + (0.95 - f * 0.4) + ')'; c.fillRect(Math.round(x), Math.round(y), 2, 3); }
@@ -1939,7 +1940,7 @@ hdef('clocktower', { w: 2, h: 5, mx: 4, solid: [[0, 3], [1, 3], [0, 4], [1, 4]],
   hr(c, 22, 86, 20, 30, '#2a2420'); rrp(c, 23, 87, 40, 114, 6, '#6fb8d0'); hr(c, 31, 87, 2, 27, '#2a2420'); hr(c, 24, 88, 5, 5, '#cdeef8'); hr(c, 20, 114, 24, 4, '#2a2420'); hr(c, 21, 115, 22, 2, '#b8a878');
   hr(c, 20, 120, 24, 32, '#2a2420'); rrp(c, 21, 121, 42, 150, 8, '#7a4a24'); hr(c, 31, 121, 2, 29, '#2a2420'); hr(c, 22, 126, 8, 22, '#8a5a30'); hr(c, 34, 126, 8, 22, '#8a5a30'); hr(c, 28, 138, 2, 3, '#f0c040'); hr(c, 34, 138, 2, 3, '#f0c040');
 }, over(c, t) {
-  const on = S.proj && S.proj.clock, m = on ? S.t : 195, ha = ((m / 60) % 12) / 12 * 6.283, ma = (m % 60) / 60 * 6.283, cy = 58;
+  const on = projOk('clock'), m = on ? S.t : 195, ha = ((m / 60) % 12) / 12 * 6.283, ma = (m % 60) / 60 * 6.283, cy = 58;
   c.lineCap = 'round'; c.strokeStyle = '#2e1c10'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(32, cy); c.lineTo(32 + Math.sin(ha) * 7, cy - Math.cos(ha) * 7); c.stroke();
   c.strokeStyle = '#a8392e'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(32, cy); c.lineTo(32 + Math.sin(ma) * 10, cy - Math.cos(ma) * 10); c.stroke(); c.fillStyle = '#2e1c10'; c.fillRect(31, cy - 1, 3, 3);
   if (!on) { c.fillStyle = 'rgba(80,80,90,.18)'; c.fillRect(19, cy - 13, 26, 26); }
@@ -2498,7 +2499,9 @@ function refreshJobs(force) {
     if (force || Math.random() < 0.55) S.jobs[id] = newJob(NPCS.find((n) => n.id === id));
   });
 }
-function projAvail(p) { return !S.proj[p.id] && S.repairs >= p.need; }
+/* фонтан, часы и фонари сломаны только если герой выучился на ЦТ и ещё не починил их */
+function projOk(id) { return !!(S.proj && S.proj[id]) || !(S.edu && S.edu.tech >= 1); }
+function projAvail(p) { return !projOk(p.id) && S.repairs >= p.need; }
 
 /* ---- maps ---- */
 function loadMap(id, tx, ty, dir, quiet) {
@@ -2742,7 +2745,7 @@ function render() {
   }
   // walk-on and wall objects first
   const draw = [];
-  const projOn = (id) => !!S.proj[id];
+  const projOn = projOk;
   M.objs.forEach((o) => {
     const d = OBJ[o.t];
     if (o.x * T > cx + VW || (o.x + d.w) * T < cx || (o.y + d.h) * T < cy || (o.y - 1) * T > cy + VH) return;
@@ -2769,7 +2772,7 @@ function render() {
     nctx.fillStyle = 'rgba(14,16,58,' + (0.62 * night).toFixed(3) + ')'; nctx.fillRect(0, 0, VW, VH);
     nctx.globalCompositeOperation = 'destination-out';
     const glow = (x, y, r, a) => { const g = nctx.createRadialGradient(x - cx, y - cy, 2, x - cx, y - cy, r); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); nctx.fillStyle = g; nctx.fillRect(x - cx - r, y - cy - r, r * 2, r * 2); };
-    if (S.proj.lamps) M.objs.forEach((o) => { if (OBJ[o.t].lamp) glow(o.x * T + 8, o.y * T, 38, 0.95); });
+    if (projOk('lamps')) M.objs.forEach((o) => { if (OBJ[o.t].lamp) glow(o.x * T + 8, o.y * T, 38, 0.95); });
     M.blds.forEach((b) => { if (b.glow) (b.wins || []).forEach((w) => glow((b.x + w) * T + 8, (b.y + 2) * T - 4, 20, 0.7)); });
     glow(P.px + 8, P.py + 4, 26, 0.55);
     ctx.drawImage(nightCv, 0, 0);
@@ -2792,11 +2795,11 @@ function drawObj(o, d, night, frame) {
   else if (d.wall) { ctx.fillStyle = 'rgba(25,10,0,.16)'; ctx.fillRect(X + 2, Y + d.h * T - 1, d.w * T - 2, 2); }
   if (d.anim) {
     ctx.save(); ctx.translate(X, Y);
-    if (k === 'fountain') d.draw(ctx, clock, !!S.proj.fountain);
-    else if (k === 'clocktower') d.draw(ctx, clock, !!S.proj.clock, S.t);
+    if (k === 'fountain') d.draw(ctx, clock, projOk('fountain'));
+    else if (k === 'clocktower') d.draw(ctx, clock, projOk('clock'), S.t);
     else d.draw(ctx, clock);
     ctx.restore();
-  } else if (d.lamp) hiBlit(ctx, objSprite(d, k, S.proj.lamps && night > 0.3 ? 'lit' : ''), X, Y - 8);
+  } else if (d.lamp) hiBlit(ctx, objSprite(d, k, projOk('lamps') && night > 0.3 ? 'lit' : ''), X, Y - 8);
   else if (k === 'window' || k === 'window2') hiBlit(ctx, objSprite(d, k, nightAmt() > 0.5 ? 'night' : ''), X, Y - 8);
   else hiBlit(ctx, objSprite(d, k), X, Y - 8);
   if (d.over) { ctx.save(); ctx.translate(X, Y); ctx.scale(0.5, 0.5); d.over(ctx, clock); ctx.restore(); }
@@ -3295,7 +3298,7 @@ function journalHtml() {
 function applySettings() { const s = S.set || {}; const b = document.body.classList; b.toggle('set-nojoy', s.joy === false); b.toggle('set-noact', s.act === false); b.toggle('set-nozoom', s.zoom === false); }
 function openSettings() {
   const s = S.set = S.set || {}; const row = (k, t, d) => '<div class="row" style="align-items:center"><span><b>' + t + '</b><br><small style="opacity:.7">' + d + '</small></span><button class="btn ' + (s[k] === false ? 'ghost' : 'go') + ' small" data-set="' + k + '">' + (s[k] === false ? 'Выкл' : 'Вкл') + '</button></div>';
-  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка ✋', 'Взаимодействие с тем, на что смотрит герой') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
+  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
   document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); openSettings(); }; });
 }
 function openJournal() { openSheet(journalTitle(), '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; if ($('btn-story')) $('btn-story').onclick = replayStory; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
@@ -3496,7 +3499,7 @@ function mapTap(wx, wy) {
 }
 function projectTap(id, cells) {
   const p = PROJECTS.find((q) => q.id === id);
-  if (S.proj[id]) { toast(p.done); return; }
+  if (projOk(id)) { toast(S.proj[id] ? p.done : { fountain: 'Фонтан журчит, всё в порядке.', clock: 'Часы идут точно.', lamps: 'Фонарь исправен, вечером горит.' }[id]); return; }
   if (S.repairs < p.need) { toast('Пока рано: нужно ещё ремонтов — ' + (p.need - S.repairs)); return; }
   S.pjob = S.pjob || {}; const prog = S.pjob[id] ? ' Ты уже начал, прогресс сохранён.' : '';
   goInteract(cells, () => say('Проект', p.name + '. Это большой ремонт из нескольких поломок. Награда: ' + fmt(p.pay) + ' монет и подарок городка.' + prog, [{ t: '🔧 ' + (prog ? 'Продолжить' : 'Начать'), cls: 'go', f: () => { if (!S.pjob[id]) S.pjob[id] = { dev: p.dev, faults: p.faults.slice(), dx: false, fi: 0 }; startRepair(S.pjob[id], id, { project: true, pay: p.pay, title: p.name }); } }, { t: 'Позже', cls: 'ghost' }]));
@@ -3505,7 +3508,7 @@ function projectTap(id, cells) {
 /* ---- boot ---- */
 function introOld() {
   S.tut = 1;
-  say('Городок', 'Добро пожаловать! Ты — городской техник. Это твой дом. Двигайся джойстиком слева или тапай по земле. Тап по человеку или вещи — поговорить, кнопка ✋ работает с тем, что перед тобой. Карту можно двигать пальцем и приближать двумя пальцами.', [{
+  say('Городок', 'Добро пожаловать! Ты — городской техник. Это твой дом. Двигайся джойстиком слева или тапай по земле. Тап по человеку или вещи — поговорить, кнопка с рукой работает с тем, что перед тобой. Карту можно двигать пальцем и приближать двумя пальцами.', [{
     t: 'Дальше', f: () => say('Городок', 'Над теми, у кого что-то сломалось, горит жёлтый «!». Чини технику, зарабатывай, дружи с жителями и обустраивай дом: вещи покупаются в каталоге (кнопка «Обустроить» дома) и дарятся друзьями.', [{ t: 'Начать', cls: 'go', f: () => { save(); } }])
   }]);
 }
@@ -3928,7 +3931,7 @@ function openEdu() {
     return '<div class="row"><b>' + PROFS[p].ico + ' ' + PROFS[p].n + '</b><span>' + (e === 0 ? 'не изучено' : e === 1 ? 'курс пройден' : 'диплом') + ' · уровень ' + effLevel(p) + ' из ' + (e >= 2 ? 5 : 3) + ' · дел: ' + n + '</span>' + btn + '</div>';
   }).join('');
   openSheet('Колледж: образование', '<p class="mut">Курс открывает профессию (уровни 1–3). Диплом даёт уровни до 5 и доплату 25%. Деньги: <b>' + fmt(S.money) + '</b></p>' + rows);
-  document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const p = b.dataset.c; if (S.money < PRICE_COURSE) { toast('Не хватает денег'); return; } S.money -= PRICE_COURSE; quizRun('Курс: ' + PROFS[p].n, p, 3, 2, () => { S.edu[p] = 1; save(); toast('Курс пройден: ' + PROFS[p].n); }); }; });
+  document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const p = b.dataset.c; if (S.money < PRICE_COURSE) { toast('Не хватает денег'); return; } S.money -= PRICE_COURSE; quizRun('Курс: ' + PROFS[p].n, p, 3, 2, () => { S.edu[p] = 1; save(); toast(p === 'tech' && PROJECTS.some((q) => !S.proj[q.id]) ? 'Курс пройден! Беда: в городке сломались фонтан, часы и фонари. Загляни в журнал.' : 'Курс пройден: ' + PROFS[p].n); }); }; });
   document.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { const p = b.dataset.d; if (S.money < PRICE_DIPLOMA) { toast('Не хватает денег'); return; } S.money -= PRICE_DIPLOMA; quizRun('Диплом: ' + PROFS[p].n, p, 5, 4, () => { S.edu[p] = 2; save(); toast('Диплом получен: ' + PROFS[p].n); }); }; });
 }
 function openProfSheet() {
@@ -5497,6 +5500,7 @@ function storyEnd() {
   const p = S.prof || 'tech'; S.tut = 1; S.story = 1; migrateProf();
   const tgt = { tech: 'home', doctor: 'hospital', cook: 'cafe' }[p]; const b = BLD.find((x) => x.id === tgt);
   if (!S.jobs) S.jobs = {};
+  if (!(S.edu.tech >= 1)) { S.jobs = {}; S.at = {}; refreshJobs(true); }
   fade(() => { loadMap('town', b.x + b.dx, b.y + b.h, 'd'); save(); setTimeout(() => storyTips(p), 300); });
 }
 function storyTips(p) {
@@ -5509,8 +5513,41 @@ function storyTips(p) {
 }
 function intro() { stPlay(storyShots(false), storyEnd); }
 function replayStory() { closeSheet && closeSheet(); setTimeout(() => stPlay(storyShots(true), storyEnd), 80); }
-boot();
-
+/* ===== заставка Haos creations ===== */
+function haosSplash(done) {
+  const F = { H: '10001 10001 10001 11111 10001 10001 10001', A: '01110 10001 10001 11111 10001 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110', S: '01111 10000 10000 01110 00001 00001 11110',
+    C: '01110 10001 10000 10000 10000 10001 01110', R: '11110 10001 10001 11110 10100 10010 10001', E: '11111 10000 10000 11110 10000 10000 11111', T: '11111 00100 00100 00100 00100 00100 00100',
+    I: '11111 00100 00100 00100 00100 00100 11111', N: '10001 11001 10101 10101 10011 10001 10001' };
+  const el = document.createElement('div'); el.id = 'haos';
+  el.style.cssText = 'position:fixed;inset:0;z-index:200;background:#0b0a18;touch-action:none;transition:opacity .45s';
+  const c = document.createElement('canvas'); c.style.cssText = 'width:100%;height:100%;display:block'; el.appendChild(c); document.body.appendChild(el);
+  const k = window.devicePixelRatio || 1, W = c.width = Math.round(innerWidth * k), H = c.height = Math.round(innerHeight * k), g = c.getContext('2d');
+  const dots = [], cols = ['#ff5fa2', '#c86bff', '#7a8cff', '#4fd8e8'];
+  const word = (text, px, cy, delay, color) => {
+    const w = (text.length * 6 - 1) * px, x0 = (W - w) / 2;
+    [...text].forEach((ch, i) => F[ch].split(' ').forEach((row, y) => [...row].forEach((b, x) => {
+      if (b !== '1') return; const a = Math.random() * 6.283, r = Math.max(W, H) * (0.3 + Math.random() * 0.5);
+      dots.push({ x: x0 + (i * 6 + x) * px, y: cy + y * px, sx: W / 2 + Math.cos(a) * r, sy: H / 2 + Math.sin(a) * r, s: px, d: delay + Math.random() * 0.35, col: color || cols[i % 4] });
+    })));
+  };
+  const big = Math.floor(Math.min(W * 0.78, 520 * k) / 23), small = Math.max(2, Math.floor(big * 23 * 0.86 / 53));
+  word('HAOS', big, H / 2 - big * 6, 0); word('CREATIONS', small, H / 2 + big * 3, 0.55, '#f4f0ff');
+  let start = null, over = false;
+  const draw = (now) => {
+    if (over) return; if (start === null) start = now; const t = (now - start) / 1000;
+    g.fillStyle = '#0b0a18'; g.fillRect(0, 0, W, H);
+    dots.forEach((p) => {
+      const q = Math.max(0, Math.min(1, (t - p.d) / 0.9)), e = 1 - Math.pow(1 - q, 3), x = p.sx + (p.x - p.sx) * e, y = p.sy + (p.y - p.sy) * e;
+      g.globalAlpha = 0.25 + 0.75 * e; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x, y + p.s * 0.6, p.s, p.s); g.fillStyle = p.col; g.fillRect(x, y, p.s + 0.5, p.s + 0.5);
+    });
+    g.globalAlpha = 1; requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  const end = () => { if (over) return; over = true; el.style.opacity = '0'; done(); setTimeout(() => el.remove(), 480); };
+  const timer = setTimeout(end, 3000);
+  el.addEventListener('pointerup', () => { clearTimeout(timer); end(); });
+}
+haosSplash(boot);
 
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body>
