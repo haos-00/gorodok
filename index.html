@@ -2529,7 +2529,7 @@ function loadMap(id, tx, ty, dir, quiet) {
   if (isTown && m.blk[ty] && m.blk[ty][tx]) { for (let d = 1; d < 8; d++) { if (ty + d < m.h && !m.blk[ty + d][tx]) { ty += d; break; } } }
   m.decals = [];
   if (!isTown) {
-    const rr = rnd(m.id.length * 977 + m.w * 31 + m.h); const want = m.deco ? 0 : 2;
+    const rr = rnd(m.id.length * 977 + m.w * 31 + m.h); const want = 0; // на полу ничего не валяется
     for (let k = 0, tries = 0; k < want && tries < 200; tries++) {
       const x = (rr() * m.w) | 0, y = 2 + ((rr() * (m.h - 3)) | 0);
       if (m.blk[y][x] || (x === m.door && y >= m.h - 3) || m.decals.some((d) => d.x === x && d.y === y)) continue;
@@ -2772,10 +2772,10 @@ function render() {
   });
   M.blds.forEach((b) => { if (b.x * T > cx + VW || (b.x + b.w) * T < cx || (b.y + b.h) * T < cy || (b.y - 1) * T > cy + VH) return; draw.push({ b: (b.y + b.h) * T, f: () => { ctx.fillStyle = 'rgba(20,35,10,.28)'; ctx.fillRect(b.x * T + 4, (b.y + b.h) * T - 3, b.w * T, 7); ctx.fillStyle = 'rgba(20,35,10,.14)'; ctx.fillRect(b.x * T + 6, (b.y + b.h) * T + 3, b.w * T - 2, 3); hiBlit(ctx, buildingSprite(b, night > 0.4 && b.glow), b.x * T - 8, b.y * T - 30); if (WINTER) houseLights(b); } }); });
   if (wild) wild.forEach((w) => draw.push({ b: (w.y + 2) * T, f: () => hiBlit(ctx, objSprite(OBJ[w.k], w.k), w.x * T, w.y * T - 8) }));
+  if (M.id === 'town') { catStep(); draw.push({ b: CAT.py + 15, f: catDraw }); }
   NP.forEach((n) => draw.push({ b: n.py + 16, f: () => { personHi(ctx, Math.round(n.px), Math.round(n.py) - 8, n.dir, n.fr, n.def.look); bubbleFor(n); } }));
   draw.push({ b: P.py + 16.01, f: () => personHi(ctx, Math.round(P.px), Math.round(P.py) - 8, P.dir, P.fr, PLAYER_LOOK) });
   draw.sort((a, b) => a.b - b.b).forEach((d) => d.f());
-  if (WINTER && M.outdoor) snowFall();
   // project markers
   if (M.outdoor) PROJECTS.forEach((p) => { if (projAvail(p)) { const o = M.objs.find((o) => o.id === (p.id === 'fountain' ? 'fountain' : p.id === 'clock' ? 'clock' : '')); const pos = p.id === 'lamps' ? { x: 17, y: 11 } : o ? { x: o.x + OBJ[o.t].w / 2 - 0.5, y: o.y - 0.4 } : null; if (pos) star(pos.x * T + 4, pos.y * T - 2 + Math.sin(clock * 4) * 2); } });
   // marker
@@ -2802,6 +2802,7 @@ function render() {
     ctx.fillStyle = 'rgba(255,190,110,0.07)'; ctx.fillRect(0, 0, VW, VH);
     const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.72); g.addColorStop(0, 'rgba(30,10,0,0)'); g.addColorStop(1, 'rgba(30,10,0,0.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
+  overlayFx(cx, cy);
 }
 function star(x, y) { ctx.fillStyle = '#2e2433'; ctx.fillRect(x - 1, y + 1, 10, 6); ctx.fillRect(x + 2, y - 2, 4, 12); ctx.fillStyle = '#ffd24d'; ctx.fillRect(x, y + 2, 8, 4); ctx.fillRect(x + 3, y - 1, 2, 10); ctx.fillStyle = '#fff6b0'; ctx.fillRect(x + 3, y + 2, 2, 4); }
 function bubbleFor(n) {
@@ -3324,8 +3325,8 @@ function journalHtml() {
 function applySettings() { const s = S.set || {}; const b = document.body.classList; b.toggle('set-nojoy', s.joy === false); b.toggle('set-noact', s.act === false); b.toggle('set-nozoom', s.zoom === false); }
 function openSettings() {
   const s = S.set = S.set || {}; const row = (k, t, d) => '<div class="row" style="align-items:center"><span><b>' + t + '</b><br><small style="opacity:.7">' + d + '</small></span><button class="btn ' + (s[k] === false ? 'ghost' : 'go') + ' small" data-set="' + k + '">' + (s[k] === false ? 'Выкл' : 'Вкл') + '</button></div>';
-  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('winter', 'Зимнее оформление', 'Снег и ёлка с декабря по февраль') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
-  document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); if (k === 'winter') loadMap(M.id, P.x, P.y, P.dir, true); openSettings(); }; });
+  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('music', 'Музыка', 'Тихое сопровождение. Зимой с колокольчиками') + row('winter', 'Зимнее оформление', 'Снег и ёлка с декабря по февраль') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
+  document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); if (k === 'music') musicApply(); if (k === 'winter') loadMap(M.id, P.x, P.y, P.dir, true); openSettings(); }; });
 }
 function openJournal() { openSheet(journalTitle(), '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; if ($('btn-story')) $('btn-story').onclick = replayStory; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
 const LOOK_HAIR = ['#1a1517', '#3a2624', '#c9c6d6', '#f0eef4', '#2e2119', '#4a3022', '#6b4429', '#8b5a2b', '#b07a3a', '#d4a85a', '#e8d08a', '#9a3a22', '#8a8a8e', '#d8d8d8'];
@@ -5629,14 +5630,6 @@ function wBulb(c, x, y, i, s) {
   if (on) { c.globalAlpha = 0.3; c.fillStyle = col; c.fillRect(x - s, y - s / 2, s * 3, s * 2); c.globalAlpha = 1; }
   c.fillStyle = col; c.fillRect(x, y, s, s + 1); if (on) { c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1); }
 }
-function houseLights(b) {
-  const H = b.h * 32, wallH = b.h >= 6 ? 116 : b.h === 5 ? 80 : 68;
-  const x0 = b.x * T - 4, x1 = (b.x + b.w) * T + 4, y = Math.round(b.y * T - 30 + (60 + H - wallH + 12) / 2), span = 24;
-  for (let x = x0, i = 0; x < x1; x += 6, i++) {
-    const p = ((x - x0) % span) / span, sag = Math.round(Math.sin(p * Math.PI) * 4);
-    ctx.fillStyle = '#1f4a34'; ctx.fillRect(x, y + sag, 6, 1); wBulb(ctx, x + 2, y + sag + 1, i, 2);
-  }
-}
 /* ёлка вместо фонтана */
 let yolkaImg = null;
 const YT = [[36, 78, 47], [15, 58, 42], [-6, 37, 36], [-26, 15, 28], [-44, -7, 20]];
@@ -5722,11 +5715,218 @@ loadMap = function (id, tx, ty, dir, quiet) {
   loadMapSummer(id, tx, ty, dir, quiet);
   if (!WINTER || id !== 'town') return;
   M.objs.forEach((o) => { if (o.id === 'fountain') o.t = 'yolka'; });
-  [[10, 11], [18, 25], [27, 12], [14, 33], [6, 21], [23, 7], [35, 27], [26, 39]].forEach((p) => {
+  [[10, 11], [18, 25], [27, 12], [14, 33], [6, 21], [23, 7], [35, 27], [22, 38], [31, 33]].forEach((p) => {
     const x = p[0], y = p[1];
-    if (free(x, y) && free(x - 1, y) && free(x + 1, y) && free(x, y + 1) && !(P.x === x && P.y === y) && !NP.some((n) => n.x === x && n.y === y)) { M.objs.push({ t: 'snowman', x: x, y: y }); M.blk[y][x] = true; }
+    if (free(x, y) && free(x - 1, y) && free(x + 1, y) && free(x, y + 1) && !isStreet(M, x, y) && !atDoor(M, x, y) && !atDoor(M, x - 1, y) && !atDoor(M, x + 1, y) && !(P.x === x && P.y === y) && !NP.some((n) => n.x === x && n.y === y)) { M.objs.push({ t: 'snowman', x: x, y: y }); M.blk[y][x] = true; }
   });
 };
+
+/* ===================== чистые проходы, рыжий кот, гирлянды, музыка ===================== */
+/* ничего не стоит на дорогах и перед дверями */
+function isStreet(t, x, y) {
+  const g = t.ground[y] && t.ground[y][x];
+  if (x >= 13 && x <= 26 && y >= 18 && y <= 26) return false; // площадь
+  if (g === 'c' || g === 's') return true;
+  return g === 'p' && ((x >= 19 && x <= 20 && y <= 12) || (x >= 3 && x <= 12 && y >= 16 && y <= 23));
+}
+function atDoor(t, x, y) { return t.blds.some((b) => Math.abs(x - (b.x + b.dx)) <= 1 && y >= b.y + b.h && y <= b.y + b.h + 2); }
+const makeTownBase = makeTown;
+makeTown = function () {
+  const t = makeTownBase();
+  const small = /^(lamp|bench|signpost|barrel|crates|mailbox|gnome|bush|bush_f|flowerbed|rock)$/;
+  const taken = {};
+  t.objs.forEach((o) => solidCells(o.t, o.x, o.y).forEach((c) => { taken[c[0] + ',' + c[1]] = true; }));
+  const inBld = (x, y) => t.blds.some((b) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h - 1);
+  const ok = (x, y) => x > 1 && y > 1 && x < t.w - 2 && y < t.h - 2 && t.ground[y][x] === 'g' && !taken[x + ',' + y] && !atDoor(t, x, y) && !inBld(x, y);
+  t.objs = t.objs.filter((o) => {
+    if (o.t === 'cat') return false; // вместо сидячего кота теперь гуляющий
+    if (!small.test(o.t)) return true;
+    const blocks = solidCells(o.t, o.x, o.y).some((c) => isStreet(t, c[0], c[1]) || atDoor(t, c[0], c[1]));
+    if (!blocks) return true;
+    for (const d of [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2], [0, 2]]) {
+      const x = o.x + d[0], y = o.y + d[1];
+      const cells = solidCells(o.t, x, y);
+      if (cells.every((c) => ok(c[0], c[1]))) { o.x = x; o.y = y; cells.forEach((c) => { taken[c[0] + ',' + c[1]] = true; }); return true; }
+    }
+    return false;
+  });
+  return t;
+};
+
+/* ---- рыжий кот ---- */
+const CAT = { x: 17, y: 24, px: 17 * 16, py: 24 * 16, path: [], wait: 2, flip: false, pet: 0, t: 0 };
+function catRoute(tx, ty) {
+  const key = (x, y) => y * M.w + x, prev = new Map([[key(CAT.x, CAT.y), null]]), q = [[CAT.x, CAT.y]];
+  while (q.length && prev.size < 500) {
+    const c = q.shift(); if (c[0] === tx && c[1] === ty) break;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach((d) => { const x = c[0] + d[0], y = c[1] + d[1]; if (free(x, y) && !prev.has(key(x, y))) { prev.set(key(x, y), c); q.push([x, y]); } });
+  }
+  const path = []; let c = prev.has(key(tx, ty)) ? [tx, ty] : null;
+  while (c && prev.get(key(c[0], c[1]))) { path.unshift(c); c = prev.get(key(c[0], c[1])); }
+  return path;
+}
+function catStep() {
+  const dt = Math.max(0, Math.min(0.05, clock - CAT.t)); CAT.t = clock;
+  if (CAT.pet > 0) { CAT.pet -= dt; if (!CAT.path.length) return; }
+  if (CAT.path.length) {
+    const n = CAT.path[0], tx = n[0] * T, ty = n[1] * T, dx = tx - CAT.px, dy = ty - CAT.py, d = Math.hypot(dx, dy), step = 24 * dt;
+    if (dx) CAT.flip = dx < 0;
+    if (d <= step) { CAT.px = tx; CAT.py = ty; CAT.x = n[0]; CAT.y = n[1]; CAT.path.shift(); if (!CAT.path.length) CAT.wait = 2 + Math.random() * 5; }
+    else { CAT.px += dx / d * step; CAT.py += dy / d * step; }
+    return;
+  }
+  CAT.wait -= dt;
+  if (CAT.wait <= 0) {
+    const x = Math.max(3, Math.min(M.w - 4, CAT.x + ((Math.random() * 17) | 0) - 8)), y = Math.max(8, Math.min(M.h - 6, CAT.y + ((Math.random() * 13) | 0) - 6));
+    if (free(x, y)) CAT.path = catRoute(x, y);
+    CAT.wait = 1;
+  }
+}
+function catDraw() {
+  const walk = CAT.path.length > 0, f = walk ? Math.floor(clock * 7) % 2 : 0, X = Math.round(CAT.px), Y = Math.round(CAT.py);
+  ctx.save(); ctx.translate(X + 8, Y - 1); ctx.scale(CAT.flip ? -0.5 : 0.5, 0.5); ctx.translate(-16, 0);
+  const r = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+  const O = '#4a2410', A = '#f0983c', B = '#c8701e', C = '#fff0d8';
+  r(4, 29, 26, 3, 'rgba(20,10,0,.25)');
+  const head = (hx, hy, shut) => {
+    r(hx - 1, hy - 1, 16, 14, O); r(hx, hy - 6, 5, 6, O); r(hx + 9, hy - 6, 5, 6, O); r(hx + 1, hy - 4, 3, 4, A); r(hx + 10, hy - 4, 3, 4, A);
+    r(hx, hy, 14, 12, A); r(hx + 6, hy, 2, 4, B); r(hx + 3, hy + 7, 8, 5, C);
+    if (shut) { r(hx + 2, hy + 5, 4, 1, O); r(hx + 9, hy + 5, 4, 1, O); } else { r(hx + 3, hy + 4, 2, 3, O); r(hx + 10, hy + 4, 2, 3, O); }
+    r(hx + 6, hy + 7, 2, 2, '#e86a7a');
+  };
+  if (walk) {
+    const sway = f ? -2 : 0;
+    r(1, 9 + sway, 5, 14, O); r(2, 10 + sway, 3, 12, A); r(2, 10 + sway, 3, 3, C);
+    r(3, 17, 22, 10, O); r(4, 18, 20, 8, A); r(8, 18, 3, 4, B); r(14, 18, 3, 4, B); r(6, 24, 14, 2, C);
+    [[5, f], [10, 1 - f], [17, f], [22, 1 - f]].forEach((l) => { r(l[0], 25, 4, 6 - l[1] * 2, O); r(l[0] + 1, 25, 2, 4 - l[1] * 2, A); });
+    head(18, 8, false);
+  } else {
+    const wag = Math.floor(clock * 2) % 2 ? 2 : 0;
+    r(20, 24 - wag, 10, 5, O); r(21, 25 - wag, 8, 3, A); r(27, 20 - wag, 5, 7, O); r(28, 21 - wag, 3, 5, C);
+    r(8, 17, 17, 14, O); r(9, 18, 15, 12, A); r(20, 20, 4, 2, B); r(20, 24, 4, 2, B); r(12, 20, 8, 10, C); r(10, 28, 5, 3, C); r(17, 28, 5, 3, C);
+    head(9, 5 + (CAT.pet > 0 ? 1 : 0), CAT.pet > 0 || Math.floor(clock * 3) % 11 === 0);
+  }
+  ctx.restore();
+}
+function catHearts() {
+  if (CAT.pet <= 0) return;
+  for (let i = 0; i < 3; i++) {
+    const p = (clock * 0.8 + i / 3) % 1, x = Math.round(CAT.px + 4 + i * 4 + Math.sin(p * 6 + i) * 3), y = Math.round(CAT.py - 6 - p * 18);
+    ctx.globalAlpha = 1 - p; ctx.fillStyle = '#ff5d8a'; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y, 2, 2); ctx.fillRect(x, y + 1, 5, 2); ctx.fillRect(x + 1, y + 3, 3, 1); ctx.fillRect(x + 2, y + 4, 1, 1); ctx.globalAlpha = 1;
+  }
+}
+function petCat() {
+  CAT.pet = 3; CAT.path = []; CAT.wait = 2; CAT.flip = P.px < CAT.px; purr();
+  // кот садится сбоку, чтобы герой его не загораживал
+  if (CAT.x === P.x) { const d = [1, -1].find((v) => free(P.x + v, P.y)); if (d) { CAT.path = [[P.x + d, P.y]]; CAT.flip = d > 0; } }
+  toast(['Мур-р-р... Рыжий довольно жмурится.', 'Мур-мур. Кажется, ты ему нравишься.', 'Кот подставил ушко и громко заурчал.'][(Math.random() * 3) | 0]);
+}
+const mapTapBase = mapTap;
+mapTap = function (wx, wy) {
+  if (M.id === 'town' && !UI.edit && !UI.busy && !S.lock && Math.abs(wx - (CAT.px + 8)) < 13 && Math.abs(wy - (CAT.py + 6)) < 13) {
+    CAT.pet = 8; CAT.path = []; CAT.px = CAT.x * T; CAT.py = CAT.y * T; // кот ждёт, пока подойдёшь
+    goInteract([[CAT.x, CAT.y]], petCat); return;
+  }
+  mapTapBase(wx, wy);
+};
+
+/* ---- свечение гирлянд (рисуется поверх ночной темноты) ---- */
+const HALO = {};
+function halo(col) {
+  if (HALO[col]) return HALO[col];
+  const cv = mk(32, 32), c = cv.getContext('2d'), g = c.createRadialGradient(16, 16, 1, 16, 16, 16);
+  g.addColorStop(0, col + 'ee'); g.addColorStop(0.35, col + '77'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(0, 0, 32, 32);
+  return (HALO[col] = cv);
+}
+function eaveBulbs(b, fn) {
+  const H = b.h * 32, wallH = b.h >= 6 ? 116 : b.h === 5 ? 80 : 68;
+  const x0 = b.x * T - 4, x1 = (b.x + b.w) * T + 4, y = Math.round(b.y * T - 30 + (60 + H - wallH + 12) / 2), span = 24;
+  for (let x = x0, i = 0; x < x1; x += 6, i++) { const sag = Math.round(Math.sin(((x - x0) % span) / span * Math.PI) * 4); fn(x, y + sag, i); }
+}
+const bulbCol = (i) => BULBS[(i + Math.floor(clock * 1.6)) % BULBS.length];
+function houseLights(b) {
+  eaveBulbs(b, (x, y, i) => { ctx.fillStyle = '#123524'; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x + 2, y + 1, 2, 1); });
+}
+function winterLights(cx, cy) {
+  const big = (Math.floor(clock * 3) % 2);
+  const dot = (x, y, i, r) => {
+    const col = bulbCol(i), R = r + ((i + big) % 2) * 1.5;
+    ctx.drawImage(halo(col), x - R, y - R, R * 2, R * 2);
+    ctx.fillStyle = col; ctx.fillRect(x - 1.5, y - 1.5, 3, 4); ctx.fillStyle = '#fff'; ctx.fillRect(x - 0.5, y - 0.5, 1.5, 1.5);
+  };
+  M.blds.forEach((b) => { if (b.x * T > cx + VW || (b.x + b.w) * T < cx || (b.y + b.h) * T < cy || (b.y - 2) * T > cy + VH) return; eaveBulbs(b, (x, y, i) => dot(x + 3, y + 3, i, 6)); });
+  const tree = M.objs.find((o) => o.t === 'yolka');
+  if (tree && projOk('fountain')) {
+    let n = 0;
+    [[-20, 15], [0, 22], [22, 29], [44, 36], [64, 42]].forEach((row) => {
+      for (let x = -row[1]; x <= row[1]; x += 10, n++) {
+        const u = (x + row[1]) / (row[1] * 2), ly = row[0] + u * 8 + Math.sin(u * Math.PI) * 4 + 2;
+        dot(tree.x * T + (48 + x * 1.3) / 2, tree.y * T + (88 + (ly - 88) * 1.3) / 2, n, 5);
+      }
+    });
+    ctx.drawImage(halo('#ffd24d'), tree.x * T + 24 - 14, tree.y * T + (88 - 136 * 1.3) / 2 - 14, 28, 28);
+  }
+}
+function overlayFx(cx, cy) {
+  if (!M.outdoor) return;
+  ctx.save(); ctx.translate(-cx, -cy);
+  if (WINTER) winterLights(cx, cy);
+  if (M.id === 'town') catHearts();
+  ctx.restore();
+  if (WINTER) snowFall();
+}
+
+/* ---- музыка и мурчание (всё синтезируется, файлов нет) ---- */
+const SND = { ac: null, out: null, next: 0, step: 0, timer: null, noise: null };
+function musicOn() { return !(S && S.set && S.set.music === false); }
+function audioInit() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  if (!SND.ac) {
+    SND.ac = new AC(); SND.out = SND.ac.createGain(); SND.out.gain.value = musicOn() ? 0.5 : 0; SND.out.connect(SND.ac.destination);
+    const n = SND.ac.createBuffer(1, SND.ac.sampleRate, SND.ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; SND.noise = n;
+    SND.timer = setInterval(musicTick, 120);
+  }
+  if (SND.ac.state !== 'running' && !document.hidden) SND.ac.resume();
+  return SND.ac;
+}
+function tone(midi, at, dur, vol, type) {
+  const ac = SND.ac, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'triangle'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g); g.connect(SND.out); o.start(at); o.stop(at + dur + 0.05);
+}
+function hiss(at, dur, vol, freq, dest) {
+  const ac = SND.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = SND.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 2;
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  s.connect(f); f.connect(g); g.connect(dest || SND.out); s.start(at); s.stop(at + dur + 0.05);
+}
+/* свои мелодии: по 8 восьмых на такт, 0 — пауза */
+const TUNE_WINTER = { beat: 0.27, chords: [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [40, 43, 47], [41, 45, 48], [43, 47, 50]],
+  mel: [76, 0, 79, 76, 72, 0, 74, 76, 69, 0, 72, 76, 74, 0, 72, 0, 77, 0, 76, 74, 72, 0, 69, 72, 74, 0, 71, 74, 79, 0, 0, 0, 79, 0, 76, 79, 84, 0, 83, 79, 76, 0, 79, 83, 81, 0, 79, 0, 77, 0, 81, 79, 77, 76, 74, 72, 74, 0, 79, 71, 72, 0, 0, 0] };
+const TUNE_CALM = { beat: 0.34, chords: [[48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48]],
+  mel: [72, 0, 0, 76, 0, 79, 0, 0, 74, 0, 0, 71, 0, 67, 0, 0, 72, 0, 0, 76, 0, 81, 0, 79, 77, 0, 0, 76, 0, 72, 0, 0] };
+function musicTick() {
+  const ac = SND.ac; if (!ac || ac.state !== 'running' || !musicOn()) return;
+  const tune = WINTER ? TUNE_WINTER : TUNE_CALM, night = S && (S.t >= 21 * 60 || S.t < 6 * 60), beat = tune.beat * (night ? 1.2 : 1);
+  if (SND.next < ac.currentTime) SND.next = ac.currentTime + 0.05;
+  while (SND.next < ac.currentTime + 0.4) {
+    const i = SND.step % tune.mel.length, bar = Math.floor(i / 8), e = i % 8, ch = tune.chords[bar % tune.chords.length], at = SND.next, m = tune.mel[i];
+    if (m) { tone(m, at, beat * 2.4, night ? 0.07 : 0.1, 'triangle'); if (WINTER) tone(m + 12, at, beat * 1.6, 0.025, 'sine'); }
+    if (e === 0 || e === 4) tone(ch[0], at, beat * 3.5, 0.11, 'sine');
+    if (e === 2 || e === 6) { tone(ch[1] + 12, at, beat * 1.5, 0.03, 'triangle'); tone(ch[2] + 12, at, beat * 1.5, 0.03, 'triangle'); }
+    if (WINTER && !night && e % 2 === 1) hiss(at, 0.07, 0.035, 7000);
+    SND.next += beat; SND.step++;
+  }
+}
+function purr() {
+  const ac = audioInit(); if (!ac) return;
+  const at = ac.currentTime + 0.05, bus = ac.createGain(); bus.gain.value = 1; bus.connect(ac.destination);
+  for (let i = 0; i < 60; i++) { const t = at + i * 0.042, swell = 0.55 + 0.45 * Math.sin(i / 60 * Math.PI * 4) ** 2; hiss(t, 0.035, 0.5 * swell, 260, bus); hiss(t, 0.03, 0.16 * swell, 620, bus); }
+}
+['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (musicOn()) audioInit(); }, true));
+document.addEventListener('visibilitychange', () => { if (SND.ac) { if (document.hidden) SND.ac.suspend(); else SND.ac.resume(); } });
+function musicApply() { if (musicOn()) audioInit(); if (SND.out) SND.out.gain.value = musicOn() ? 0.5 : 0; }
 
 /* ===== заставка Haos creations ===== */
 function haosSplash(done) {
