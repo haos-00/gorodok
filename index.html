@@ -2500,7 +2500,7 @@ function refreshJobs(force) {
   });
 }
 /* фонтан, часы и фонари сломаны только если герой выучился на ЦТ и ещё не починил их */
-function projOk(id) { return !!(S.proj && S.proj[id]) || !(S.edu && S.edu.tech >= 1); }
+function projOk(id) { return !!(S.proj && S.proj[projKey(id)]) || !(S.edu && S.edu.tech >= 1); }
 function projAvail(p) { return !projOk(p.id) && S.repairs >= p.need; }
 
 /* ---- maps ---- */
@@ -2770,11 +2770,12 @@ function render() {
     if (o.x * T > cx + VW || (o.x + d.w) * T < cx || (o.y + d.h) * T < cy || (o.y - 1) * T > cy + VH) return;
     if (d.walk || d.wall) { drawObj(o, d, night, frame); } else draw.push({ b: (o.y + d.h) * T, f: () => drawObj(o, d, night, frame) });
   });
-  M.blds.forEach((b) => { if (b.x * T > cx + VW || (b.x + b.w) * T < cx || (b.y + b.h) * T < cy || (b.y - 1) * T > cy + VH) return; draw.push({ b: (b.y + b.h) * T, f: () => { ctx.fillStyle = 'rgba(20,35,10,.28)'; ctx.fillRect(b.x * T + 4, (b.y + b.h) * T - 3, b.w * T, 7); ctx.fillStyle = 'rgba(20,35,10,.14)'; ctx.fillRect(b.x * T + 6, (b.y + b.h) * T + 3, b.w * T - 2, 3); hiBlit(ctx, buildingSprite(b, night > 0.4 && b.glow), b.x * T - 8, b.y * T - 30); } }); });
+  M.blds.forEach((b) => { if (b.x * T > cx + VW || (b.x + b.w) * T < cx || (b.y + b.h) * T < cy || (b.y - 1) * T > cy + VH) return; draw.push({ b: (b.y + b.h) * T, f: () => { ctx.fillStyle = 'rgba(20,35,10,.28)'; ctx.fillRect(b.x * T + 4, (b.y + b.h) * T - 3, b.w * T, 7); ctx.fillStyle = 'rgba(20,35,10,.14)'; ctx.fillRect(b.x * T + 6, (b.y + b.h) * T + 3, b.w * T - 2, 3); hiBlit(ctx, buildingSprite(b, night > 0.4 && b.glow), b.x * T - 8, b.y * T - 30); if (WINTER) houseLights(b); } }); });
   if (wild) wild.forEach((w) => draw.push({ b: (w.y + 2) * T, f: () => hiBlit(ctx, objSprite(OBJ[w.k], w.k), w.x * T, w.y * T - 8) }));
   NP.forEach((n) => draw.push({ b: n.py + 16, f: () => { personHi(ctx, Math.round(n.px), Math.round(n.py) - 8, n.dir, n.fr, n.def.look); bubbleFor(n); } }));
   draw.push({ b: P.py + 16.01, f: () => personHi(ctx, Math.round(P.px), Math.round(P.py) - 8, P.dir, P.fr, PLAYER_LOOK) });
   draw.sort((a, b) => a.b - b.b).forEach((d) => d.f());
+  if (WINTER && M.outdoor) snowFall();
   // project markers
   if (M.outdoor) PROJECTS.forEach((p) => { if (projAvail(p)) { const o = M.objs.find((o) => o.id === (p.id === 'fountain' ? 'fountain' : p.id === 'clock' ? 'clock' : '')); const pos = p.id === 'lamps' ? { x: 17, y: 11 } : o ? { x: o.x + OBJ[o.t].w / 2 - 0.5, y: o.y - 0.4 } : null; if (pos) star(pos.x * T + 4, pos.y * T - 2 + Math.sin(clock * 4) * 2); } });
   // marker
@@ -2792,6 +2793,7 @@ function render() {
     nctx.fillStyle = 'rgba(14,16,58,' + (0.62 * night).toFixed(3) + ')'; nctx.fillRect(0, 0, VW, VH);
     nctx.globalCompositeOperation = 'destination-out';
     const glow = (x, y, r, a) => { const g = nctx.createRadialGradient(x - cx, y - cy, 2, x - cx, y - cy, r); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); nctx.fillStyle = g; nctx.fillRect(x - cx - r, y - cy - r, r * 2, r * 2); };
+    if (WINTER && projOk('fountain')) glow(20.5 * T, 21.6 * T, 56, 0.92);
     if (projOk('lamps')) M.objs.forEach((o) => { if (OBJ[o.t].lamp) glow(o.x * T + 8, o.y * T, 38, 0.95); });
     M.blds.forEach((b) => { if (b.glow) (b.wins || []).forEach((w) => glow((b.x + w) * T + 8, (b.y + 2) * T - 4, 20, 0.7)); });
     glow(P.px + 8, P.py + 4, 26, 0.55);
@@ -3117,6 +3119,10 @@ function drawClosed(dev) {
     bx(b, 106, 14, 40, 74, col, '#8a90ac', '#1a1c2c'); rc(b, 112, 22, 28, 8, OL); rc(b, 114, 24, 24, 4, '#2a2d40'); rc(b, 112, 36, 28, 8, OL); rc(b, 114, 38, 24, 4, '#2a2d40'); circ(b, 126, 60, 7, OL); circ(b, 126, 60, 5, '#2a2d40'); circ(b, 126, 60, 2, '#7be0ad'); led(130, 78, '#ffd24d');
   } else if (id === 'proj') {
     bx(b, 22, 34, 116, 46, col, '#fff', '#b0a48a'); circ(b, 60, 58, 17, OL); circ(b, 60, 58, 14, '#2a3a4a'); circ(b, 60, 58, 9, '#4a6a8a'); circ(b, 56, 54, 3, '#a8d0e8'); for (let i = 0; i < 5; i++) rc(b, 92, 42 + i * 6, 38, 2, '#b0a48a'); led(98, 70, '#7be0ad'); rc(b, 32, 80, 10, 6, OL); rc(b, 118, 80, 10, 6, OL);
+  } else if (id === 'garland') {
+    for (let i = 0; i < 132; i++) { const y = 40 + Math.round(Math.sin(i / 11) * 14); rc(b, 14 + i, y, 2, 3, '#1f5a38'); rc(b, 14 + i, y + 30 - Math.round(Math.sin(i / 11) * 8), 2, 3, '#2f7a48'); }
+    for (let i = 0; i < 9; i++) { const x = 18 + i * 14, y = 40 + Math.round(Math.sin((x - 14) / 11) * 14); rc(b, x, y + 2, 6, 4, OL); circ(b, x + 3, y + 10, 5, OL); circ(b, x + 3, y + 10, 4, ['#ff4d5e', '#ffd24d', '#4fc8ff'][i % 3]); px(b, x + 2, y + 8, '#fff'); }
+    bx(b, 62, 66, 36, 22, col, '#8ad09a', '#1a4a2c'); led(70, 73, '#ffd24d');
   } else if (id === 'pump') {
     rc(b, 14, 42, 22, 12, OL); rc(b, 15, 43, 20, 10, '#8aa0b0'); rc(b, 124, 42, 22, 12, OL); rc(b, 125, 43, 20, 10, '#8aa0b0');
     bx(b, 36, 26, 88, 56, col, '#98c0f0', '#1f4a8a'); circ(b, 80, 54, 18, OL); circ(b, 80, 54, 15, '#2a3a5a'); for (let i = 0; i < 4; i++) { const an = i * 1.57 + 0.4; for (let k = 3; k < 13; k++) px(b, Math.round(80 + Math.cos(an) * k), Math.round(54 + Math.sin(an) * k), '#98c0f0'); } circ(b, 80, 54, 3, '#cfd8e8'); rc(b, 40, 30, 10, 6, '#cfd8e8'); rc(b, 110, 30, 10, 6, '#cfd8e8'); led(106, 70, '#7be0ad'); rc(b, 50, 80, 60, 6, OL);
@@ -3211,7 +3217,7 @@ function finishRepair() {
   const tip = stars === 3 && !R.project ? Math.round(pay * 0.12 / 10) * 10 : 0;
   S.money += pay + tip; S.repairs++; S.stars += stars;
   let giftMsg = '', before = 0, after = 0;
-  if (R.project) { S.proj[owner] = true; if (S.pjob) delete S.pjob[owner]; const pr = PROJECTS.find((p) => p.id === owner); giveItem(pr.gift); giftMsg = 'Подарок городка: ' + OBJ[pr.gift].name; }
+  if (R.project) { S.proj[projKey(owner)] = true; if (S.pjob) delete S.pjob[owner]; const pr = PROJECTS.find((p) => p.id === owner); giveItem(pr.gift); giftMsg = 'Подарок городка: ' + OBJ[pr.gift].name; }
   else {
     before = friendLvl(owner); S.fr[owner] = (S.fr[owner] || 0) + (stars === 3 ? 2 : 1); after = friendLvl(owner); S.jobs[owner] = null;
     if (after === 4 && before < 4 && !(S.cs && S.cs[owner])) S.csq = owner;
@@ -3310,7 +3316,7 @@ function journalHtml() {
   const act = NPCS.filter((n) => S.jobs[n.id]);
   h += act.length ? act.map((n) => '<div class="row"><b>' + n.name + '</b><span>' + DEVICES[S.jobs[n.id].dev].n + ' · ' + where(n) + '</span></div>').join('') : '<p class="mut">Пока заказов нет. Жители скоро что-нибудь сломают.</p>';
   h += '<h4>Городок оживает</h4>';
-  h += PROJECTS.map((p) => '<div class="row ' + (S.proj[p.id] ? 'done' : '') + '"><b>' + (S.proj[p.id] ? '✓ ' : '') + p.name + '</b><span>' + (S.proj[p.id] ? 'готово' : S.repairs >= p.need ? 'можно начинать, ищи ★ в городе' : 'нужно ремонтов: ' + p.need + ' (сейчас ' + S.repairs + ')') + '</span></div>').join('');
+  h += PROJECTS.map((p) => '<div class="row ' + (S.proj[projKey(p.id)] ? 'done' : '') + '"><b>' + (S.proj[projKey(p.id)] ? '✓ ' : '') + p.name + '</b><span>' + (S.proj[projKey(p.id)] ? 'готово' : S.repairs >= p.need ? 'можно начинать, ищи ★ в городе' : 'нужно ремонтов: ' + p.need + ' (сейчас ' + S.repairs + ')') + '</span></div>').join('');
   h += '<h4>Сумка с деталями</h4><div class="parts">' + Object.keys(PARTS).map((k) => '<div class="part"><i style="background:' + PARTS[k].c + '"></i>' + PARTS[k].n + ' <b>×' + (S.parts[k] || 0) + '</b></div>').join('') + '</div>';
   h += '<h4>Друзья</h4>' + NPCS.map((n) => '<div class="row"><b>' + n.name + '</b><span>' + hearts(n.id) + (S.cs && S.cs[n.id] ? ' <button class="btn tiny" data-cs="' + n.id + '">★ сцена</button>' : '') + '</span></div>').join('');
   return h;
@@ -3318,8 +3324,8 @@ function journalHtml() {
 function applySettings() { const s = S.set || {}; const b = document.body.classList; b.toggle('set-nojoy', s.joy === false); b.toggle('set-noact', s.act === false); b.toggle('set-nozoom', s.zoom === false); }
 function openSettings() {
   const s = S.set = S.set || {}; const row = (k, t, d) => '<div class="row" style="align-items:center"><span><b>' + t + '</b><br><small style="opacity:.7">' + d + '</small></span><button class="btn ' + (s[k] === false ? 'ghost' : 'go') + ' small" data-set="' + k + '">' + (s[k] === false ? 'Выкл' : 'Вкл') + '</button></div>';
-  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
-  document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); openSettings(); }; });
+  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('winter', 'Зимнее оформление', 'Снег и ёлка с декабря по февраль') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
+  document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); if (k === 'winter') loadMap(M.id, P.x, P.y, P.dir, true); openSettings(); }; });
 }
 function openJournal() { openSheet(journalTitle(), '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; if ($('btn-story')) $('btn-story').onclick = replayStory; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
 const LOOK_HAIR = ['#1a1517', '#3a2624', '#c9c6d6', '#f0eef4', '#2e2119', '#4a3022', '#6b4429', '#8b5a2b', '#b07a3a', '#d4a85a', '#e8d08a', '#9a3a22', '#8a8a8e', '#d8d8d8'];
@@ -3501,9 +3507,10 @@ function mapTap(wx, wy) {
   if (best) { const n = best; goInteract([[n.x, n.y]], () => talk(n)); return; }
   // objects
   for (let i = M.objs.length - 1; i >= 0; i--) {
-    const o = M.objs[i], d = OBJ[o.t];
+    let o = M.objs[i]; const d = OBJ[o.t];
     if (wx >= o.x * T && wx < (o.x + d.w) * T && wy >= o.y * T - (d.wall ? 0 : 8) && wy < (o.y + d.h) * T) {
       const cells = solidCells(o.t, o.x, o.y);
+      if (o.t === 'yolka') o = { t: 'fountain', x: o.x, y: o.y };
       if (o.t === 'fountain' || o.t === 'clocktower' || d.lamp && S.repairs >= 0 && M.outdoor && o.street) { projectTap(o.t === 'fountain' ? 'fountain' : o.t === 'clocktower' ? 'clock' : 'lamps', cells.length ? cells : [[o.x, o.y + d.h - 1]]); return; }
       if (o.t === 'club_pc') { goInteract(cells, openArcade); return; }
       if (o.t === 'workbench') { goInteract([[o.x, o.y], [o.x + 1, o.y], [o.x + 2, o.y]], openJournal); return; }
@@ -3519,7 +3526,7 @@ function mapTap(wx, wy) {
 }
 function projectTap(id, cells) {
   const p = PROJECTS.find((q) => q.id === id);
-  if (projOk(id)) { toast(S.proj[id] ? p.done : { fountain: 'Фонтан журчит, всё в порядке.', clock: 'Часы идут точно.', lamps: 'Фонарь исправен, вечером горит.' }[id]); return; }
+  if (projOk(id)) { toast(S.proj[projKey(id)] ? p.done : { fountain: WINTER ? 'Ёлка сияет огнями. С наступающим!' : 'Фонтан журчит, всё в порядке.', clock: 'Часы идут точно.', lamps: 'Фонарь исправен, вечером горит.' }[id]); return; }
   if (S.repairs < p.need) { toast('Пока рано: нужно ещё ремонтов — ' + (p.need - S.repairs)); return; }
   S.pjob = S.pjob || {}; const prog = S.pjob[id] ? ' Ты уже начал, прогресс сохранён.' : '';
   goInteract(cells, () => say('Проект', p.name + '. Это большой ремонт из нескольких поломок. Награда: ' + fmt(p.pay) + ' монет и подарок городка.' + prog, [{ t: '🔧 ' + (prog ? 'Продолжить' : 'Начать'), cls: 'go', f: () => { if (!S.pjob[id]) S.pjob[id] = { dev: p.dev, faults: p.faults.slice(), dx: false, fi: 0 }; startRepair(S.pjob[id], id, { project: true, pay: p.pay, title: p.name }); } }, { t: 'Позже', cls: 'ghost' }]));
@@ -3951,7 +3958,7 @@ function openEdu() {
     return '<div class="row"><b>' + PROFS[p].ico + ' ' + PROFS[p].n + '</b><span>' + (e === 0 ? 'не изучено' : e === 1 ? 'курс пройден' : 'диплом') + ' · уровень ' + effLevel(p) + ' из ' + (e >= 2 ? 5 : 3) + ' · дел: ' + n + '</span>' + btn + '</div>';
   }).join('');
   openSheet('Колледж: образование', '<p class="mut">Курс открывает профессию (уровни 1–3). Диплом даёт уровни до 5 и доплату 25%. Деньги: <b>' + fmt(S.money) + '</b></p>' + rows);
-  document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const p = b.dataset.c; if (S.money < PRICE_COURSE) { toast('Не хватает денег'); return; } S.money -= PRICE_COURSE; quizRun('Курс: ' + PROFS[p].n, p, 3, 2, () => { S.edu[p] = 1; save(); toast(p === 'tech' && PROJECTS.some((q) => !S.proj[q.id]) ? 'Курс пройден! Беда: в городке сломались фонтан, часы и фонари. Загляни в журнал.' : 'Курс пройден: ' + PROFS[p].n); }); }; });
+  document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const p = b.dataset.c; if (S.money < PRICE_COURSE) { toast('Не хватает денег'); return; } S.money -= PRICE_COURSE; quizRun('Курс: ' + PROFS[p].n, p, 3, 2, () => { S.edu[p] = 1; save(); toast(p === 'tech' && PROJECTS.some((q) => !S.proj[projKey(q.id)]) ? 'Курс пройден! Беда: в городке сломались ' + (WINTER ? 'гирлянда на ёлке' : 'фонтан') + ', часы и фонари. Загляни в журнал.' : 'Курс пройден: ' + PROFS[p].n); }); }; });
   document.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { const p = b.dataset.d; if (S.money < PRICE_DIPLOMA) { toast('Не хватает денег'); return; } S.money -= PRICE_DIPLOMA; quizRun('Диплом: ' + PROFS[p].n, p, 5, 4, () => { S.edu[p] = 2; save(); toast('Диплом получен: ' + PROFS[p].n); }); }; });
 }
 function openProfSheet() {
@@ -4111,7 +4118,7 @@ function journalHtml() {
     const ids = NPCS.filter((n) => (p === 'tech' ? S.jobs[n.id] : S.calls[n.id] && S.calls[n.id].kind === p));
     h += '<h4>' + PROFS[p].ico + ' ' + (p === 'tech' ? 'Заказы на ремонт' : p === 'doctor' ? 'Пациенты и вызовы' : 'Заказы на кухню') + '</h4>' + rows(ids, p === 'tech' ? 'Пока заказов нет. Жители скоро что-нибудь сломают.' : p === 'doctor' ? 'Пациентов нет. Загляни в больницу или подожди вызова.' : 'Заказов нет. Загляни в кафе «Уют» к Анне.');
   });
-  if (S.edu.tech >= 1) h += '<h4>Городок оживает</h4>' + PROJECTS.map((p) => '<div class="row ' + (S.proj[p.id] ? 'done' : '') + '"><b>' + (S.proj[p.id] ? '✓ ' : '') + p.name + '</b><span>' + (S.proj[p.id] ? 'готово' : S.repairs >= p.need ? 'можно начинать, ищи ★ в городе' : 'нужно ремонтов: ' + p.need + ' (сейчас ' + S.repairs + ')') + '</span></div>').join('');
+  if (S.edu.tech >= 1) h += '<h4>Городок оживает</h4>' + PROJECTS.map((p) => '<div class="row ' + (S.proj[projKey(p.id)] ? 'done' : '') + '"><b>' + (S.proj[projKey(p.id)] ? '✓ ' : '') + p.name + '</b><span>' + (S.proj[projKey(p.id)] ? 'готово' : S.repairs >= p.need ? 'можно начинать, ищи ★ в городе' : 'нужно ремонтов: ' + p.need + ' (сейчас ' + S.repairs + ')') + '</span></div>').join('');
   if (mp === 'tech' || S.edu.tech >= 1) h += '<h4>Сумка с деталями</h4><div class="parts">' + Object.keys(PARTS).map((k) => '<div class="part"><i style="background:' + PARTS[k].c + '"></i>' + PARTS[k].n + ' <b>×' + (S.parts[k] || 0) + '</b></div>').join('') + '</div>';
   h += '<h4>Друзья</h4>' + NPCS.map((n) => '<div class="row"><b>' + n.name + '</b><span>' + hearts(n.id) + (S.cs && S.cs[n.id] ? ' <button class="btn tiny" data-cs="' + n.id + '">★ сцена</button>' : '') + '</span></div>').join('');
   h += '<button class="btn ghost" id="btn-story" style="width:100%;margin-top:10px">🎬 Пересмотреть вступление</button>';
@@ -5533,6 +5540,194 @@ function storyTips(p) {
 }
 function intro() { stPlay(storyShots(false), storyEnd); }
 function replayStory() { closeSheet && closeSheet(); setTimeout(() => stPlay(storyShots(true), storyEnd), 80); }
+/* ===================== ЗИМА и НОВЫЙ ГОД (декабрь, январь, февраль) ===================== */
+var WINTER = false;
+const WSC = {}, WBC = {}, SUMMER = {};
+const SNOWY = /^(tree|tree_o|tree_y|tree_b|tree_w|pine|bush|bush_f|bench|fence_h|lamp|veg|haybale|woodpile|cart|well|barrel|crates|stall_a|stall_b|rock|signpost|mailbox|flowerbed|clocktower|gnome)$/;
+function winterNow() { if (S && S.set && S.set.winter === false) return false; const m = new Date().getMonth(); return m === 11 || m <= 1; }
+function seasonYear() { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); }
+/* гирлянда на ёлке хранится отдельно от фонтана и каждую зиму ломается заново */
+function projKey(id) { return id === 'fountain' && WINTER ? 'garland' + seasonYear() : id; }
+
+function wCopy(src) { const cv = mk(src.width, src.height); cv.getContext('2d').drawImage(src, 0, 0); cv.lw = src.lw; cv.lh = src.lh; cv.ox = src.ox; return cv; }
+function wPixels(cv, fn) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height, id = c.getImageData(0, 0, w, h), d = id.data, src = new Uint8ClampedArray(d);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (src[i + 3] < 40) continue; const o = fn(x, y, src[i], src[i + 1], src[i + 2], src, w); if (o) { d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; } }
+  c.putImageData(id, 0, 0); return cv;
+}
+const wMix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+const wLum = (r, g, b) => (r * 3 + g * 6 + b) / 10;
+
+function snowTile(src, kind, seed) {
+  return wPixels(wCopy(src), (x, y, r, g, b) => {
+    const l = wLum(r, g, b), n = hsh((x >> 2) + seed, y >> 2), f = hsh(x + seed * 7, y);
+    if (kind === 'grass') { let c = wMix([190, 208, 232], [248, 251, 255], Math.max(0, Math.min(1, (l - 60) / 110))); c = wMix(c, [232, 240, 251], 0.45); if (f > 0.985) c = [255, 255, 255]; return c; }
+    if (kind === 'path') return wMix([r, g, b], [214, 222, 236], 0.66);
+    if (kind === 'ice') return f > 0.975 ? [240, 250, 255] : wMix([134, 176, 214], [206, 232, 246], Math.max(0, Math.min(1, (l - 80) / 110)));
+    return n > 0.86 ? wMix([r, g, b], [236, 243, 253], 0.6) : wMix([r, g, b], [186, 202, 228], 0.24);
+  });
+}
+function buildSnowTiles() {
+  const out = {};
+  Object.keys(TILES).forEach((k) => {
+    let kind = null;
+    if (/^[gf]\d$/.test(k)) kind = 'grass'; else if (/^(p\d|dirt)$/.test(k)) kind = 'path'; else if (/^w\d$/.test(k)) kind = 'ice'; else if (/^([csmb]\d|n0)$/.test(k)) kind = 'stone';
+    if (kind) out[k] = snowTile(TILES[k], kind, k.charCodeAt(0) + (k.charCodeAt(1) || 0));
+  });
+  return out;
+}
+function snowSprite(cv, key) {
+  const tree = /^(tree|pine|bush)/.test(key);
+  return wPixels(cv, (x, y, r, g, b, s, w) => {
+    const A = (yy) => yy < 0 ? 0 : s[(yy * w + x) * 4 + 3];
+    const l = wLum(r, g, b), leaf = tree && ((g > r * 1.04 && g > b) || (r > 150 && g > 80 && b < 110));
+    const cap = 4 + ((hsh(x >> 2, key.length) * 5) | 0);
+    if (A(y - 2) >= 60 && A(y - cap) < 60) return A(y - cap + 2) < 60 ? [250, 253, 255] : [208, 224, 244];
+    if (leaf) {
+      const j = y - 5; const above = j < 0 ? 0 : wLum(s[(j * w + x) * 4], s[(j * w + x) * 4 + 1], s[(j * w + x) * 4 + 2]);
+      if (hsh(x >> 2, y >> 2) > 0.45 && above < l - 14) return [236, 244, 253];
+      return wMix([52, 92, 104], [186, 214, 222], Math.max(0, Math.min(1, (l - 40) / 150)));
+    }
+    return null;
+  });
+}
+function snowRoof(cv, b) {
+  const H = b.h * 32, wallH = b.h >= 6 ? 116 : b.h === 5 ? 80 : 68, eave = 60 + H - wallH + 4;
+  const n = parseInt(b.roof.slice(1), 16), R = [n >> 16, (n >> 8) & 255, n & 255], rs = R[0] + R[1] + R[2] + 1, rl = wLum(R[0], R[1], R[2]);
+  wPixels(cv, (x, y, r, g, bl, s, w) => {
+    if (y >= eave) return null;
+    const t = r + g + bl + 1, dist = Math.abs(r / t - R[0] / rs) + Math.abs(g / t - R[1] / rs) + Math.abs(bl / t - R[2] / rs), l = wLum(r, g, bl);
+    if (y < 7 || s[((y - 7) * w + x) * 4 + 3] < 60) return l < 45 ? null : [248, 252, 255];
+    if (dist > 0.16 || l < 30) return null;
+    let f = 0.98 - 0.26 * Math.max(0, y / eave); if (hsh(x >> 3, y >> 3) > 0.72) f = Math.min(1, f + 0.3);
+    const k = Math.max(0.8, Math.min(1.05, 1 + (l - rl) / 300));
+    return wMix([r, g, bl], [236 * k, 243 * k, 254 * k], f);
+  });
+  // сосульки под карнизом
+  const c = cv.getContext('2d'), W = b.w * 32, rr = rnd(W + b.x * 7);
+  for (let x = 6; x < W + 26; x += 7 + ((rr() * 6) | 0)) { const len = 4 + ((rr() * 9) | 0); c.fillStyle = '#cfe6fb'; c.fillRect(x, eave + 7, 3, Math.ceil(len * 0.55)); c.fillRect(x + 1, eave + 7, 1, len); c.fillStyle = '#ffffff'; c.fillRect(x, eave + 7, 1, 3); }
+  return cv;
+}
+const objSpriteSummer = objSprite;
+objSprite = function (o, key, extra) {
+  const base = objSpriteSummer(o, key, extra);
+  if (!WINTER || !M || !M.outdoor || !SNOWY.test(key)) return base;
+  const k = key + (extra || '');
+  return WSC[k] || (WSC[k] = snowSprite(wCopy(base), key));
+};
+const buildingSpriteSummer = buildingSprite;
+buildingSprite = function (b, glow) {
+  const base = buildingSpriteSummer(b, glow);
+  if (!WINTER) return base;
+  const k = b.id + (glow ? 'g' : '');
+  return WBC[k] || (WBC[k] = snowRoof(wCopy(base), b));
+};
+
+const BULBS = ['#ff4d5e', '#ffd24d', '#4fe08a', '#4fc8ff', '#e07aff'];
+function wBulb(c, x, y, i, s) {
+  const on = (Math.floor(clock * 2.5) + i) % 3 !== 0, col = BULBS[i % BULBS.length];
+  if (on) { c.globalAlpha = 0.3; c.fillStyle = col; c.fillRect(x - s, y - s / 2, s * 3, s * 2); c.globalAlpha = 1; }
+  c.fillStyle = col; c.fillRect(x, y, s, s + 1); if (on) { c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1); }
+}
+function houseLights(b) {
+  const H = b.h * 32, wallH = b.h >= 6 ? 116 : b.h === 5 ? 80 : 68;
+  const x0 = b.x * T - 4, x1 = (b.x + b.w) * T + 4, y = Math.round(b.y * T - 30 + (60 + H - wallH + 12) / 2), span = 24;
+  for (let x = x0, i = 0; x < x1; x += 6, i++) {
+    const p = ((x - x0) % span) / span, sag = Math.round(Math.sin(p * Math.PI) * 4);
+    ctx.fillStyle = '#1f4a34'; ctx.fillRect(x, y + sag, 6, 1); wBulb(ctx, x + 2, y + sag + 1, i, 2);
+  }
+}
+/* ёлка вместо фонтана */
+let yolkaImg = null;
+const YT = [[36, 78, 47], [15, 58, 42], [-6, 37, 36], [-26, 15, 28], [-44, -7, 20]];
+function yolkaArt() {
+  if (yolkaImg) return yolkaImg;
+  const cv = mk(128, 160), c = cv.getContext('2d'), r = rnd(2027); c.translate(16, 58);
+  hr(c, 41, 70, 14, 18, '#2a1c14'); hr(c, 43, 70, 10, 16, '#7a4a28'); hr(c, 43, 70, 3, 16, '#9a6236');
+  YT.forEach((t, n) => {
+    const top = t[0], bot = t[1], hw = t[2];
+    const half = (y) => Math.round(3 + (hw - 3) * Math.pow((y - top) / (bot - top), 0.9));
+    for (let y = top - 2; y <= bot; y++) { const q = half(Math.max(top, y)); hr(c, 48 - q - 2, y, q * 2 + 4, 1, '#0f2b22'); }
+    for (let y = top; y < bot - 1; y++) { const q = half(y); hr(c, 48 - q, y, q * 2, 1, y > bot - 8 ? '#1c5a3c' : '#27744a'); hr(c, 48 - q, y, Math.round(q * 0.7), 1, '#34885a'); }
+    for (let i = 0; i < hw * 2.2; i++) { const y = top + 6 + ((r() * (bot - top - 12)) | 0), q = half(y) - 3; hr(c, 48 - q + ((r() * q * 2) | 0), y, 2, 3, r() > 0.5 ? '#3f9a64' : '#1a4e36'); }
+    for (let x = -hw; x < hw; x += 9) { const d = 4 + ((r() * 4) | 0); hr(c, 48 + x, bot - 3, 8, d, '#0f2b22'); hr(c, 49 + x, bot - 4, 6, d, '#27744a'); hr(c, 49 + x, bot - 4, 6, 3, '#f4f9ff'); hr(c, 50 + x, bot - 1, 4, 1, '#c4d8ee'); }
+    hr(c, 48 - 7, top, 14, 3, '#f4f9ff'); hr(c, 48 - 11, top + 3, 8, 2, '#f4f9ff'); hr(c, 48 + 4, top + 3, 7, 2, '#e4eefa');
+  });
+  [[36, -16], [58, 0], [30, 8], [52, 24], [24, 30], [68, 32], [40, 46], [62, 52], [18, 52], [78, 58], [30, 66], [56, 70]].forEach((p, i) => { disc3(c, p[0], p[1], 4, '#3a1420'); disc3(c, p[0], p[1], 3, ['#e0394a', '#f0c040', '#3f8fe0'][i % 3]); hr(c, p[0] - 1, p[1] - 2, 1, 1, '#fff'); });
+  return (yolkaImg = cv);
+}
+function yolkaLive(c, t) {
+  const on = projOk('fountain');
+  c.save(); c.translate(48, 88); c.scale(1.3, 1.3); c.translate(-48, -88);
+  c.drawImage(yolkaArt(), -16, -58);
+  let n = 0;
+  [[-20, 15], [0, 22], [22, 29], [44, 36], [64, 42]].forEach((row, k) => {
+    const y0 = row[0], hw = row[1];
+    for (let x = -hw; x <= hw; x += 7, n++) {
+      const u = (x + hw) / (hw * 2), y = Math.round(y0 + u * 8 + Math.sin(u * Math.PI) * 4);
+      c.fillStyle = on ? '#e8c860' : '#3a3f46'; c.fillRect(48 + x, y, 7, 1);
+      if (on) wBulb(c, 49 + x, y + 1, n + k, 3); else { c.fillStyle = '#767e88'; c.fillRect(49 + x, y + 1, 3, 4); }
+    }
+  });
+  // звезда
+  const gold = on ? '#ffe45a' : '#8a8f98';
+  if (on) { c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 4); disc3(c, 48, -46, 12, '#ffe45a'); c.globalAlpha = 1; }
+  [[47, -56, 2, 5], [45, -51, 6, 4], [39, -48, 18, 3], [43, -45, 10, 3], [42, -42, 4, 3], [50, -42, 4, 3]].forEach((q) => { c.fillStyle = gold; c.fillRect(q[0], q[1], q[2], q[3]); });
+  if (!on) { c.fillStyle = '#3a3f46'; c.fillRect(70, 46, 1, 30); c.fillRect(68, 76, 5, 3); if (Math.floor(t * 5) % 4 === 0) { c.fillStyle = '#fff3a0'; c.fillRect(65, 74, 3, 3); c.fillRect(74, 79, 3, 3); c.fillRect(73, 72, 2, 2); } }
+  // подарки
+  [[6, 74, 18, 16, '#d8404e', '#ffd24d'], [70, 78, 16, 14, '#3f7fd0', '#fff'], [24, 84, 13, 11, '#4aa860', '#ff7a8a']].forEach((g) => {
+    hr(c, g[0] - 1, g[1] - 1, g[2] + 2, g[3] + 2, '#2a1c20'); hr(c, g[0], g[1], g[2], g[3], g[4]); hr(c, g[0] + g[2] / 2 - 1, g[1], 3, g[3], g[5]); hr(c, g[0], g[1] + 3, g[2], 2, g[5]); hr(c, g[0] + g[2] / 2 - 4, g[1] - 4, 3, 3, g[5]); hr(c, g[0] + g[2] / 2 + 2, g[1] - 4, 3, 3, g[5]); hr(c, g[0], g[1] - 2, g[2], 2, '#f4f9ff');
+  });
+  c.restore();
+}
+hdef('yolka', { w: 3, h: 3, solid: [[0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]], draw(c) {
+  [[48, 76, 46, 18, '#8a96ac'], [48, 74, 44, 17, '#f4f9ff'], [48, 76, 36, 12, '#dce8f8']].forEach((e) => { for (let y = -e[3]; y <= e[3]; y++) { const q = Math.round(e[2] * Math.sqrt(1 - (y * y) / (e[3] * e[3]))); hr(c, e[0] - q, e[1] + y, q * 2, 1, e[4]); } });
+}, over: yolkaLive });
+hdef('snowman', { w: 1, h: 1, mx: 8, solid: 'all', name: 'Снеговик. Кажется, он тебе подмигнул.', draw(c) {
+  hr(c, 2, 27, 28, 5, 'rgba(30,50,90,.25)');
+  [[16, 19, 12], [16, 4, 9], [16, -9, 8]].forEach((b) => { disc3(c, b[0], b[1], b[2] + 1, '#3a4660'); disc3(c, b[0], b[1], b[2], '#d4e2f6'); disc3(c, b[0] - 1, b[1] - 1, b[2] - 2, '#f8fbff'); });
+  hr(c, -2, -1, 10, 2, '#5a3a22'); hr(c, -4, -4, 2, 4, '#5a3a22'); hr(c, 24, -1, 10, 2, '#5a3a22'); hr(c, 33, -4, 2, 4, '#5a3a22');
+  hr(c, 8, -4, 16, 5, '#d8404e'); hr(c, 19, 0, 5, 9, '#d8404e'); hr(c, 8, -4, 16, 2, '#f06470');
+  hr(c, 8, -18, 16, 4, '#2a2a3a'); hr(c, 11, -22, 10, 5, '#3a3a52'); hr(c, 11, -18, 10, 2, '#d8404e');
+  hr(c, 12, -12, 2, 2, '#1a1a22'); hr(c, 18, -12, 2, 2, '#1a1a22'); hr(c, 16, -9, 8, 3, '#f08a2a'); hr(c, 12, -5, 2, 1, '#1a1a22'); hr(c, 16, 6, 2, 2, '#1a1a22'); hr(c, 16, 17, 2, 2, '#1a1a22');
+} });
+function snowFall() {
+  const n = Math.round(VW * VH / 1500);
+  for (let i = 0; i < n; i++) {
+    const h = hsh(i, 11), v = 8 + 18 * h;
+    let x = (hsh(i, 1) * VW * 3 + Math.sin(clock * (0.6 + h) + i) * 7 - cam.x) % VW, y = (hsh(i, 2) * VH * 3 + clock * v - cam.y) % VH;
+    if (x < 0) x += VW; if (y < 0) y += VH;
+    ctx.fillStyle = h > 0.55 ? 'rgba(255,255,255,.95)' : 'rgba(235,244,255,.6)'; const s = h > 0.86 ? 2 : 1; ctx.fillRect(x, y, s, s);
+  }
+}
+
+const YEAR_FOUNTAIN = PROJECTS[0];
+const YOLKA_PROJ = { id: 'fountain', name: 'Зажечь гирлянду на ёлке', need: 2, dev: 'garland', faults: ['fuse', 'cable'], pay: 5000, gift: 'wshelf', desc: 'Новогодняя ёлка на площади стоит тёмная. Нужны 2 выполненных ремонта, чтобы жители доверили тебе гирлянду.', done: 'Гирлянда горит! Весь городок сбежался к ёлке. С наступающим!' };
+DEVICES.garland = { n: 'гирлянда ёлки', g: 'f', acc: 'гирлянду с ёлки', k: 'pc', col: '#2f8f4a' };
+let snowTiles = null;
+function applySeason() {
+  const w = winterNow();
+  if (w !== WINTER) {
+    WINTER = w;
+    if (w) { snowTiles = snowTiles || buildSnowTiles(); Object.keys(snowTiles).forEach((k) => { SUMMER[k] = TILES[k]; TILES[k] = snowTiles[k]; }); }
+    else Object.keys(SUMMER).forEach((k) => { TILES[k] = SUMMER[k]; });
+    if (window.EDGEG) ['u', 'd', 'l', 'r'].forEach((d) => { const e = window.EDGEG[d], c = window.EDGEC[d]; if (w) { SUMMER['eg' + d] = e; SUMMER['ec' + d] = c; window.EDGEG[d] = snowTile(e, 'grass', 3); window.EDGEC[d] = snowTile(c, 'stone', 5); } else if (SUMMER['eg' + d]) { window.EDGEG[d] = SUMMER['eg' + d]; window.EDGEC[d] = SUMMER['ec' + d]; } });
+    PROJECTS[0] = w ? YOLKA_PROJ : YEAR_FOUNTAIN;
+  }
+  if (S.pjob && S.pjob.fountain && S.pjob.fountain.dev !== PROJECTS[0].dev) delete S.pjob.fountain;
+}
+const loadMapSummer = loadMap;
+loadMap = function (id, tx, ty, dir, quiet) {
+  applySeason();
+  loadMapSummer(id, tx, ty, dir, quiet);
+  if (!WINTER || id !== 'town') return;
+  M.objs.forEach((o) => { if (o.id === 'fountain') o.t = 'yolka'; });
+  [[10, 11], [18, 25], [27, 12], [14, 33], [6, 21], [23, 7], [35, 27], [26, 39]].forEach((p) => {
+    const x = p[0], y = p[1];
+    if (free(x, y) && free(x - 1, y) && free(x + 1, y) && free(x, y + 1) && !(P.x === x && P.y === y) && !NP.some((n) => n.x === x && n.y === y)) { M.objs.push({ t: 'snowman', x: x, y: y }); M.blk[y][x] = true; }
+  });
+};
+
 /* ===== заставка Haos creations ===== */
 function haosSplash(done) {
   const F = { H: '10001 10001 10001 11111 10001 10001 10001', A: '01110 10001 10001 11111 10001 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110', S: '01111 10000 10000 01110 00001 00001 11110',
