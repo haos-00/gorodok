@@ -2520,7 +2520,7 @@ function loadMap(id, tx, ty, dir, quiet) {
   for (let y = 0; y < m.h; y++) { m.blk.push([]); for (let x = 0; x < m.w; x++) m.blk[y].push(false); }
   const setb = (x, y) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.blk[y][x] = true; };
   if (isTown) {
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.ground[y][x] === 'w') m.blk[y][x] = true;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.ground[y][x] === 'w' && !WINTER) m.blk[y][x] = true;
     m.blds.forEach((b) => { for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) if (!(j === b.h - 1 && i === b.dx)) setb(b.x + i, b.y + j); });
   } else {
     for (let y = 0; y < 2; y++) for (let x = 0; x < m.w; x++) m.blk[y][x] = true;
@@ -2719,7 +2719,7 @@ function wildAround(cx, cy) {
     const h = hsh(x, y), g = M.ground[Math.max(0, Math.min(M.h - 1, y))][Math.max(0, Math.min(M.w - 1, x))];
     const run = !(ox && oy) && (g === 'c' || g === 's' || g === 'p' || g === 'w' || g === 'm');
     let tl = TILES['g' + ((h * 6) | 0)];
-    if (run) tl = g === 'c' ? TILES['c' + ((h * 4) | 0)] : g === 's' || g === 'm' ? TILES[g + ((x + y) & 1)] : g === 'p' ? TILES['p' + (h > 0.5 ? 1 : 0)] : TILES['w' + ((Math.floor(clock * 1.2) + x + y) & 1)];
+    if (run) tl = g === 'c' ? TILES['c' + ((h * 4) | 0)] : g === 's' || g === 'm' ? TILES[g + ((x + y) & 1)] : g === 'p' ? TILES['p' + (h > 0.5 ? 1 : 0)] : TILES['w' + (((WINTER ? 0 : Math.floor(clock * 1.2)) + x + y) & 1)];
     hiBlit(ctx, tl, x * T, y * T);
     if (!run) trees.push({ x: x, y: y - 1, k: WILD[(hsh(x + 71, y + 33) * WILD.length) | 0] });
   }
@@ -2743,7 +2743,7 @@ function render() {
       if (g === 'g') { tl = TILES['g' + ((h * 6) | 0)]; if (h > 0.93) tl = TILES['f' + ((h * 300) | 0) % 3]; }
       else if (g === 'p') tl = TILES['p' + (h > 0.5 ? 1 : 0)];
       else if (g === 's') tl = TILES['s' + ((x + y) & 1)];
-      else if (g === 'w') tl = TILES['w' + ((Math.floor(clock * 1.2) + x + y) & 1)];
+      else if (g === 'w') tl = TILES['w' + (((WINTER ? 0 : Math.floor(clock * 1.2)) + x + y) & 1)];
       else if (g === 'c') tl = TILES['c' + ((h * 4) | 0)];
       else if (g === 'm') tl = TILES['m' + ((x + y) & 1)];
       else if (g === 'b') tl = TILES['b' + (x & 1)];
@@ -3325,7 +3325,7 @@ function journalHtml() {
 function applySettings() { const s = S.set || {}; const b = document.body.classList; b.toggle('set-nojoy', s.joy === false); b.toggle('set-noact', s.act === false); b.toggle('set-nozoom', s.zoom === false); }
 function openSettings() {
   const s = S.set = S.set || {}; const row = (k, t, d) => '<div class="row" style="align-items:center"><span><b>' + t + '</b><br><small style="opacity:.7">' + d + '</small></span><button class="btn ' + (s[k] === false ? 'ghost' : 'go') + ' small" data-set="' + k + '">' + (s[k] === false ? 'Выкл' : 'Вкл') + '</button></div>';
-  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('music', 'Музыка', 'Тихое сопровождение. Зимой с колокольчиками') + row('winter', 'Зимнее оформление', 'Снег и ёлка с декабря по февраль') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
+  openSheet('Настройки', row('joy', 'Джойстик', 'Управление героя пальцем в углу экрана') + row('act', 'Кнопка действия', 'Взаимодействие с тем, на что смотрит герой') + row('music', 'Музыка', 'Тихое сопровождение. Мелодию выбери ниже') + row('winter', 'Зимнее оформление', 'Снег и ёлка с декабря по февраль') + row('zoom', 'Кнопки + / −', 'Масштаб карты. Щипок двумя пальцами работает всегда') + '<p style="font-size:12px;opacity:.7;margin-top:8px">Двигать карту можно, просто перетаскивая её пальцем. Герой идёт и по нажатию на карту.</p>');
   document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { const k = b.dataset.set; s[k] = s[k] === false; save(); applySettings(); if (k === 'music') musicApply(); if (k === 'winter') loadMap(M.id, P.x, P.y, P.dir, true); openSettings(); }; });
 }
 function openJournal() { openSheet(journalTitle(), '<button class="btn go" id="btn-prof" style="width:100%;margin-bottom:8px">💼 Профессии и квесты</button><button class="btn go" id="btn-look" style="width:100%;margin-bottom:8px">👤 Внешность героя</button><button class="btn ghost" id="btn-set" style="width:100%;margin-bottom:8px">⚙ Настройки</button>' + journalHtml()); $('btn-prof').onclick = () => { closeSheet(); setTimeout(openProfSheet, 60); }; if ($('btn-story')) $('btn-story').onclick = replayStory; $('btn-look').onclick = openLook; $('btn-set').onclick = () => { closeSheet(); setTimeout(openSettings, 60); }; document.querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => { const id = b.dataset.cs; closeSheet(); setTimeout(() => csPlay(id), 200); }; }); }
@@ -5564,7 +5564,12 @@ function snowTile(src, kind, seed) {
     const l = wLum(r, g, b), n = hsh((x >> 2) + seed, y >> 2), f = hsh(x + seed * 7, y);
     if (kind === 'grass') { let c = wMix([190, 208, 232], [248, 251, 255], Math.max(0, Math.min(1, (l - 60) / 110))); c = wMix(c, [232, 240, 251], 0.45); if (f > 0.985) c = [255, 255, 255]; return c; }
     if (kind === 'path') return wMix([r, g, b], [214, 222, 236], 0.66);
-    if (kind === 'ice') return f > 0.975 ? [240, 250, 255] : wMix([134, 176, 214], [206, 232, 246], Math.max(0, Math.min(1, (l - 80) / 110)));
+    if (kind === 'ice') { // гладкий лёд: пятна, блики и трещинки, без волн
+      const d = (x + y * 2 + seed * 5) % 32;
+      if ((seed & 1) && x > 6 && x < 22 && y === 9 + ((x >> 2) & 3)) return [142, 184, 218];
+      if (!(seed & 1) && d < 2 && x > 10 && x < 26 && y > 12) return [228, 243, 253];
+      return wMix([168, 205, 233], [184, 217, 240], hsh((x >> 3) + seed, y >> 3));
+    }
     return n > 0.86 ? wMix([r, g, b], [236, 243, 253], 0.6) : wMix([r, g, b], [186, 202, 228], 0.24);
   });
 }
@@ -5713,6 +5718,13 @@ const loadMapSummer = loadMap;
 loadMap = function (id, tx, ty, dir, quiet) {
   applySeason();
   loadMapSummer(id, tx, ty, dir, quiet);
+  if (!WINTER && id === 'town' && !free(P.x, P.y)) {
+    for (let r = 1; r < 14; r++) {
+      let spot = null;
+      for (let y = P.y - r; y <= P.y + r; y++) for (let x = P.x - r; x <= P.x + r; x++) if (!spot && free(x, y)) spot = [x, y];
+      if (spot) { loadMapSummer(id, spot[0], spot[1], dir, quiet); break; }
+    }
+  }
   if (!WINTER || id !== 'town') return;
   M.objs.forEach((o) => { if (o.id === 'fountain') o.t = 'yolka'; });
   [[10, 11], [18, 25], [27, 12], [14, 33], [6, 21], [23, 7], [35, 27], [22, 38], [31, 33]].forEach((p) => {
@@ -5740,8 +5752,9 @@ makeTown = function () {
   const ok = (x, y) => x > 1 && y > 1 && x < t.w - 2 && y < t.h - 2 && t.ground[y][x] === 'g' && !taken[x + ',' + y] && !atDoor(t, x, y) && !inBld(x, y);
   t.objs = t.objs.filter((o) => {
     if (o.t === 'cat') return false; // вместо сидячего кота теперь гуляющий
-    if (!small.test(o.t)) return true;
-    const blocks = solidCells(o.t, o.x, o.y).some((c) => isStreet(t, c[0], c[1]) || atDoor(t, c[0], c[1]));
+    const cells = solidCells(o.t, o.x, o.y), wet = cells.some((c) => t.ground[c[1]] && t.ground[c[1]][c[0]] === 'w');
+    if (!wet && !small.test(o.t)) return true;
+    const blocks = wet || cells.some((c) => isStreet(t, c[0], c[1]) || atDoor(t, c[0], c[1]));
     if (!blocks) return true;
     for (const d of [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2], [0, 2]]) {
       const x = o.x + d[0], y = o.y + d[1];
@@ -5902,20 +5915,48 @@ function hiss(at, dur, vol, freq, dest) {
   s.connect(f); f.connect(g); g.connect(dest || SND.out); s.start(at); s.stop(at + dur + 0.05);
 }
 /* свои мелодии: по 8 восьмых на такт, 0 — пауза */
-const TUNE_WINTER = { beat: 0.27, chords: [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [40, 43, 47], [41, 45, 48], [43, 47, 50]],
+const TUNE_WINTER = { bells: true, beat: 0.27, chords: [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [40, 43, 47], [41, 45, 48], [43, 47, 50]],
   mel: [76, 0, 79, 76, 72, 0, 74, 76, 69, 0, 72, 76, 74, 0, 72, 0, 77, 0, 76, 74, 72, 0, 69, 72, 74, 0, 71, 74, 79, 0, 0, 0, 79, 0, 76, 79, 84, 0, 83, 79, 76, 0, 79, 83, 81, 0, 79, 0, 77, 0, 81, 79, 77, 76, 74, 72, 74, 0, 79, 71, 72, 0, 0, 0] };
 const TUNE_CALM = { beat: 0.34, chords: [[48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48]],
   mel: [72, 0, 0, 76, 0, 79, 0, 0, 74, 0, 0, 71, 0, 67, 0, 0, 72, 0, 0, 76, 0, 81, 0, 79, 77, 0, 0, 76, 0, 72, 0, 0] };
+const TUNE_WALTZ = { bells: true, beat: 0.25, bar: 6, chords: [[45, 48, 52], [41, 45, 48], [48, 52, 55], [43, 47, 50], [45, 48, 52], [38, 41, 45], [40, 44, 47], [45, 48, 52]],
+  mel: [81, 0, 0, 84, 0, 83, 81, 0, 0, 77, 0, 0, 79, 0, 0, 76, 0, 79, 74, 0, 0, 0, 0, 0, 76, 0, 0, 81, 0, 84, 86, 0, 84, 81, 0, 77, 80, 0, 0, 83, 0, 80, 81, 0, 0, 0, 0, 0] };
+const TUNE_WALK = { beat: 0.21, drum: true, chords: [[48, 52, 55], [41, 45, 48], [43, 47, 50], [48, 52, 55]],
+  mel: [72, 76, 79, 0, 76, 0, 79, 81, 77, 0, 81, 0, 84, 81, 77, 0, 74, 0, 79, 83, 0, 79, 74, 76, 72, 0, 76, 74, 72, 0, 0, 0] };
+const TUNE_EVENING = { beat: 0.4, soft: true, chords: [[41, 45, 48], [40, 43, 47], [38, 41, 45], [48, 52, 55]],
+  mel: [0, 69, 72, 76, 0, 0, 74, 0, 0, 67, 71, 74, 0, 72, 0, 0, 0, 65, 69, 72, 0, 0, 76, 74, 72, 0, 0, 0, 0, 0, 0, 0] };
+const TRACKS = [['auto', 'По сезону'], ['winter', 'Колокольчики'], ['waltz', 'Снежный вальс'], ['walk', 'Прогулка'], ['calm', 'Тихий городок'], ['evening', 'Тёплый вечер']];
+const TUNES = { winter: TUNE_WINTER, waltz: TUNE_WALTZ, walk: TUNE_WALK, calm: TUNE_CALM, evening: TUNE_EVENING };
+function trackNow() { return (S && S.set && TUNES[S.set.track]) || (WINTER ? TUNE_WINTER : TUNE_CALM); }
+const openSettingsBase = openSettings;
+openSettings = function () {
+  openSettingsBase();
+  const btn = document.querySelector('[data-set="music"]'); if (!btn) return;
+  const cur = S.set.track || 'auto';
+  btn.closest('.row').insertAdjacentHTML('afterend', '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px">' + TRACKS.map((t) => '<button class="btn ' + (t[0] === cur ? 'go' : 'ghost') + ' small" data-track="' + t[0] + '">♪ ' + t[1] + '</button>').join('') + '</div>');
+  document.querySelectorAll('[data-track]').forEach((b) => { b.onclick = () => {
+    S.set.track = b.dataset.track; S.set.music = true; save(); musicApply();
+    musicRestart(); const top = $('sheet-b').scrollTop; openSettings(); $('sheet-b').scrollTop = top;
+  }; });
+};
+/* старая мелодия замолкает сразу, новая начинается с начала */
+function musicRestart() {
+  if (!SND.ac) return;
+  const old = SND.out; old.gain.setValueAtTime(0, SND.ac.currentTime); setTimeout(() => old.disconnect(), 500);
+  SND.out = SND.ac.createGain(); SND.out.gain.value = musicOn() ? 0.5 : 0; SND.out.connect(SND.ac.destination);
+  SND.step = 0; SND.next = 0;
+}
 function musicTick() {
   const ac = SND.ac; if (!ac || ac.state !== 'running' || !musicOn()) return;
-  const tune = WINTER ? TUNE_WINTER : TUNE_CALM, night = S && (S.t >= 21 * 60 || S.t < 6 * 60), beat = tune.beat * (night ? 1.2 : 1);
+  const tune = trackNow(), night = S && (S.t >= 21 * 60 || S.t < 6 * 60), beat = tune.beat * (night ? 1.2 : 1);
   if (SND.next < ac.currentTime) SND.next = ac.currentTime + 0.05;
   while (SND.next < ac.currentTime + 0.4) {
-    const i = SND.step % tune.mel.length, bar = Math.floor(i / 8), e = i % 8, ch = tune.chords[bar % tune.chords.length], at = SND.next, m = tune.mel[i];
-    if (m) { tone(m, at, beat * 2.4, night ? 0.07 : 0.1, 'triangle'); if (WINTER) tone(m + 12, at, beat * 1.6, 0.025, 'sine'); }
-    if (e === 0 || e === 4) tone(ch[0], at, beat * 3.5, 0.11, 'sine');
-    if (e === 2 || e === 6) { tone(ch[1] + 12, at, beat * 1.5, 0.03, 'triangle'); tone(ch[2] + 12, at, beat * 1.5, 0.03, 'triangle'); }
-    if (WINTER && !night && e % 2 === 1) hiss(at, 0.07, 0.035, 7000);
+    const len = tune.bar || 8, i = SND.step % tune.mel.length, bar = Math.floor(i / len), e = i % len, ch = tune.chords[bar % tune.chords.length], at = SND.next, m = tune.mel[i];
+    if (m) { tone(m, at, beat * 2.4, night ? 0.07 : 0.1, 'triangle'); if (tune.bells) tone(m + 12, at, beat * 1.6, 0.025, 'sine'); }
+    if (e === 0 || (len === 8 && e === 4)) tone(ch[0], at, beat * 3.5, 0.11, 'sine');
+    if (len === 6 ? (e === 2 || e === 4) : (e === 2 || e === 6)) { tone(ch[1] + 12, at, beat * 1.5, 0.03, 'triangle'); tone(ch[2] + 12, at, beat * 1.5, 0.03, 'triangle'); }
+    if (tune.bells && len === 8 && !night && e % 2 === 1) hiss(at, 0.07, 0.035, 7000);
+    if (tune.drum && e % 2 === 0) hiss(at, 0.05, e % 4 ? 0.09 : 0.05, e % 4 ? 2500 : 180);
     SND.next += beat; SND.step++;
   }
 }
@@ -5927,6 +5968,9 @@ function purr() {
 ['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (musicOn()) audioInit(); }, true));
 document.addEventListener('visibilitychange', () => { if (SND.ac) { if (document.hidden) SND.ac.suspend(); else SND.ac.resume(); } });
 function musicApply() { if (musicOn()) audioInit(); if (SND.out) SND.out.gain.value = musicOn() ? 0.5 : 0; }
+
+/* настройки: подписи слева, переключатель справа */
+document.head.insertAdjacentHTML('beforeend', '<style>#sheet-b .row[style*="align-items"]{flex-wrap:nowrap;gap:10px}#sheet-b .row[style*="align-items"]>span{flex:1;min-width:0;text-align:left}#sheet-b .row[style*="align-items"]>button{flex:none}</style>');
 
 /* ===== заставка Haos creations ===== */
 function haosSplash(done) {
